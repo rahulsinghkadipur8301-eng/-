@@ -106,10 +106,15 @@ function openPosterInvitation() {
     '<div class="poster-actions">' +
     '<button type="button" class="act" id="see">' + tr('कार्यक्रम देखें', 'कार्यक्रम पहा', 'View programme') + '</button>' +
     '<button type="button" class="act act-secondary" id="zoomPosterBtn">' + tr('पत्रक ज़ूम करें', 'पत्रक झूम करा', 'Zoom poster') + '</button>' +
-    '</div></div>',
+    '</div>' +
+    '<button type="button" class="m-enter" id="mEnterHome">' +
+    tr('होमपेज देखें', 'मुख्यपृष्ठ पहा', 'View homepage') +
+    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"></path></svg></button>' +
+    '</div>',
     'poster'
   )
   q('#see').onclick = eventInfo
+  q('#mEnterHome').onclick = () => info.close()
   q('#zoomPoster').onclick = () => openZoom('poster.webp', posterAlt, openPosterInvitation)
   q('#zoomPosterBtn').onclick = () => openZoom('poster.webp', posterAlt, openPosterInvitation)
 }
@@ -300,3 +305,268 @@ fetch('/api/health', { cache: 'no-store' })
 
 q('#installDialog h2').textContent = tr('होम स्क्रीन पर जोड़ें', 'होम स्क्रीनवर जोडा', 'Add to Home Screen')
 q('#installDialog button').textContent = tr('ठीक है', 'ठीक आहे', 'OK')
+
+// --- Mobile & Installed PWA Homepage Makeover ---
+;(function initMobileMakeover() {
+  const mShell = q('#mShell')
+  if (!mShell) return
+
+  const mBrandName = q('#mBrandName')
+  const mLang = q('#m-lang')
+  const mMenuBtn = q('#m-menu')
+  const mLinks = q('#m-links')
+  const mOpening = q('#mOpening')
+  const mSmall = q('#mSmall')
+  const mDisplayName = q('#mDisplayName')
+  const mSubtitle = q('#mSubtitle')
+  const mPortrait = q('#mPortrait')
+  const mSlogan = q('#mSlogan')
+  const mInviteBtn = q('#mInviteBtn')
+  const mInviteLabel = q('#mInviteLabel')
+  const mMotion = q('#m-motion')
+  const mSend = q('#m-send')
+  const mDock = q('#mDock')
+  const mToast = q('#mToast')
+  const mBrand = q('#mBrand')
+
+  // Exact localized text from makeover kit
+  mBrandName.textContent = tr('अमित दुबे', 'अमित दुबे', 'Amit Dube')
+  mSmall.textContent = tr(
+    'जनसेवा · नालासोपारा',
+    'जनसेवा · नालासोपारा',
+    'Community service · Nalasopara'
+  )
+  mDisplayName.textContent = tr('अमित दुबे', 'अमित दुबे', 'Amit Dube')
+  mSubtitle.innerHTML = tr(
+    'आस्था का <em>साथ</em>\u3000·\u3000सेवा का <em>संकल्प</em>',
+    'श्रद्धेची <em>साथ</em>\u3000·\u3000सेवेचा <em>संकल्प</em>',
+    'Rooted in <em>faith</em>\u3000·\u3000United in <em>service</em>'
+  )
+  mPortrait.alt = tr('अमित ओमप्रकाश दुबे', 'अमित ओमप्रकाश दुबे', 'Amit Omprakash Dube')
+  mSlogan.innerHTML = tr(
+    'जनसेवा ही <em>प्रभु सेवा</em>',
+    'जनसेवा हीच <em>ईश्वरसेवा</em>',
+    'Serving people, <em>serving God</em>'
+  )
+  mInviteLabel.textContent = tr('रामकथा कार्यक्रम', 'रामकथा कार्यक्रम', 'Ramkatha schedule')
+  mSend.setAttribute('aria-label', tr('साझा करें', 'शेअर करा', 'Share'))
+  mMenuBtn.setAttribute('aria-label', tr('मेनू', 'मेनू', 'Menu'))
+  mLinks.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
+  mDock.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
+
+  // Language selector synced with existing localStorage.language (never clears sessionStorage.invited)
+  mLang.value = lang
+  mLang.onchange = () => {
+    localStorage.language = mLang.value
+    location.reload()
+  }
+
+  function closeMenu() {
+    mLinks.hidden = true
+    mMenuBtn.setAttribute('aria-expanded', 'false')
+  }
+
+  function openGallery() {
+    openAbout()
+    const galleryHeading = q('#info article h3')
+    if (galleryHeading) {
+      setTimeout(() => {
+        galleryHeading.scrollIntoView({ behavior: 'instant', block: 'start' })
+      }, 0)
+    }
+  }
+
+  function openContact() {
+    show(
+      '<h2>' + more + '</h2>' +
+      contactPhones +
+      '<p>' +
+      tr(
+        'जय ॐ सेवा संस्था · दुबे इस्टेट, नालासोपारा पूर्व (संपर्क संदर्भ)',
+        'जय ॐ सेवा संस्था · दुबे इस्टेट, नालासोपारा पूर्व (संपर्क संदर्भ)',
+        'Jai Om Seva Sanstha · Dube Estate, Nalasopara East (contact reference)'
+      ) +
+      '</p>' +
+      '<div class="btn-row">' +
+      '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/?hl=en">Instagram @amitodube</a>' +
+      '</div>'
+    )
+  }
+
+  // Mobile hamburger dropdown items mapped to existing site handlers
+  const isStandalone =
+    navigator.standalone || matchMedia('(display-mode: standalone)').matches
+  mLinks.innerHTML =
+    '<button type="button" data-action="home" aria-current="location">' +
+      tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home') +
+    '</button>' +
+    '<button type="button" data-action="about">' +
+      tr('परिचय', 'परिचय', 'About') +
+    '</button>' +
+    '<button type="button" data-action="work">' +
+      tr('जनसेवा', 'जनसेवा', 'Public work') +
+    '</button>' +
+    '<button type="button" data-action="event">' +
+      tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha') +
+    '</button>' +
+    '<button type="button" data-action="photos">' +
+      tr('तस्वीरें', 'छायाचित्रे', 'Gallery') +
+    '</button>' +
+    '<button type="button" data-action="contact">' +
+      tr('संपर्क', 'संपर्क', 'Contact') +
+    '</button>' +
+    '<a href="jap.html">' +
+      tr('राम नाम जप', 'रामनाम जप', 'Ram Jap') +
+    '</a>' +
+    (!isStandalone
+      ? '<button type="button" class="m-install-row" data-action="install">' +
+          tr('ऐप इंस्टॉल करें', 'अॅप इंस्टॉल करा', 'Install app') +
+        '</button>'
+      : '')
+
+  function runAction(action) {
+    closeMenu()
+    if (action === 'home') {
+      if (info.open) info.close()
+    } else if (action === 'about' || action === 'work') {
+      openAbout()
+    } else if (action === 'event') {
+      eventInfo()
+    } else if (action === 'photos') {
+      openGallery()
+    } else if (action === 'contact') {
+      openContact()
+    } else if (action === 'install') {
+      installBtn.click()
+    }
+  }
+
+  mLinks.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.onclick = () => runAction(btn.dataset.action)
+  })
+  mBrand.onclick = e => {
+    e.preventDefault()
+    runAction('home')
+  }
+  mMenuBtn.onclick = () => {
+    const nextOpen = mLinks.hidden
+    mLinks.hidden = !nextOpen
+    mMenuBtn.setAttribute('aria-expanded', String(nextOpen))
+  }
+  document.addEventListener('click', e => {
+    if (!mLinks.hidden && !mLinks.contains(e.target) && !mMenuBtn.contains(e.target)) {
+      closeMenu()
+    }
+  })
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !mLinks.hidden) closeMenu()
+  })
+
+  // Mobile 5-item bottom dock with exact SVGs from makeover kit
+  const malaSvg =
+    '<svg aria-hidden="true" viewBox="0 0 32 32">' +
+    '<circle fill="currentColor" stroke="none" cx="16" cy="24.7" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="20.352" cy="23.775" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="23.952" cy="21.16" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="26.176" cy="17.306" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="26.641" cy="12.882" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="25.266" cy="8.65" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="22.289" cy="5.344" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="18.225" cy="3.534" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="13.775" cy="3.534" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="9.711" cy="5.344" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="6.734" cy="8.65" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="5.359" cy="12.882" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="5.824" cy="17.306" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="8.048" cy="21.16" r="1.85"></circle>' +
+    '<circle fill="currentColor" stroke="none" cx="11.648" cy="23.775" r="1.85"></circle>' +
+    '<path d="M16 25V30M13 30L16 26L19 30"></path></svg>'
+
+  mDock.innerHTML =
+    '<button type="button" data-action="home" aria-current="location">' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"></path></svg>' +
+      tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home') +
+    '</button>' +
+    '<button type="button" data-action="event">' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"></path></svg>' +
+      tr('रामकथा', 'रामकथा', 'Ramkatha') +
+    '</button>' +
+    '<a href="jap.html">' +
+      malaSvg +
+      tr('राम नाम जप', 'रामनाम जप', 'Ram Jap') +
+    '</a>' +
+    '<button type="button" data-action="photos">' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM3 17L9 10L13 15L16 12L21 17M16 8H17"></path></svg>' +
+      tr('तस्वीरें', 'छायाचित्रे', 'Gallery') +
+    '</button>' +
+    '<button type="button" data-action="contact">' +
+      '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4Q3 2 8 3L10 8 7 10Q9 15 14 17L16 14 21 16Q22 21 19 21Q5 20 3 4Z"></path></svg>' +
+      tr('संपर्क', 'संपर्क', 'Contact') +
+    '</button>'
+
+  mDock.querySelectorAll('button[data-action]').forEach(btn => {
+    btn.onclick = () => runAction(btn.dataset.action)
+  })
+  mInviteBtn.onclick = eventInfo
+
+  // Motion control: respects user toggle, prefers-reduced-motion, hidden tab, and open dialogs
+  let userPaused = matchMedia('(prefers-reduced-motion: reduce)').matches
+  function syncMotion() {
+    const dialogOpen = info.open || q('#installDialog').open
+    const paused = userPaused || document.hidden || dialogOpen
+    mOpening.classList.toggle('paused', paused)
+    const iconPath = mMotion.querySelector('path')
+    if (iconPath) {
+      iconPath.setAttribute('d', userPaused ? 'M6 4V20L20 12Z' : 'M8 5V19M16 5V19')
+    }
+    mMotion.setAttribute('aria-pressed', String(userPaused))
+    mMotion.setAttribute(
+      'aria-label',
+      userPaused
+        ? tr('चलाएँ', 'सुरू करा', 'Play')
+        : tr('रोकें', 'थांबवा', 'Pause')
+    )
+  }
+  mMotion.onclick = () => {
+    userPaused = !userPaused
+    syncMotion()
+  }
+  document.addEventListener('visibilitychange', syncMotion)
+  const dlgObserver = new MutationObserver(syncMotion)
+  dlgObserver.observe(info, { attributes: true, attributeFilter: ['open'] })
+  dlgObserver.observe(q('#installDialog'), { attributes: true, attributeFilter: ['open'] })
+  syncMotion()
+
+  // Share button using Web Share API with clipboard + toast feedback fallback
+  let toastTimer = null
+  function showToast(msg) {
+    mToast.textContent = msg
+    mToast.hidden = false
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => {
+      mToast.hidden = true
+    }, 2600)
+  }
+  mSend.onclick = async () => {
+    const shareUrl = location.origin + location.pathname
+    const shareText = tr(
+      'अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था, नालासोपारा | श्री रामकथा 2027',
+      'अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था, नालासोपारा | श्रीरामकथा 2027',
+      'Amit Omprakash Dube · Jai Om Seva Sanstha, Nalasopara | Shri Ramkatha 2027'
+    )
+    if (navigator.share) {
+      try {
+        await navigator.share({ title, text: shareText, url: shareUrl })
+        return
+      } catch {}
+    }
+    if (navigator.clipboard) {
+      try {
+        await navigator.clipboard.writeText(shareUrl)
+        showToast(tr('लिंक कॉपी हो गया है।', 'लिंक कॉपी झाली आहे.', 'Link copied.'))
+        return
+      } catch {}
+    }
+    showToast(shareUrl)
+  }
+})()
