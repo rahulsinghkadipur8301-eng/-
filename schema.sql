@@ -23,4 +23,34 @@ BEGIN
  INSERT INTO shards VALUES(day_id,hashtext(person)&127,delta) ON CONFLICT(d,slot) DO UPDATE SET n=shards.n+excluded.n;
  RETURN upto_n;
 END $$;
+CREATE TABLE IF NOT EXISTS registrations(
+ id bigserial PRIMARY KEY,
+ kind text NOT NULL CHECK(kind IN ('kalash','volunteer')),
+ full_name text NOT NULL CHECK(length(full_name) BETWEEN 1 AND 70),
+ phone text NOT NULL CHECK(phone ~ '^[+]91[6-9][0-9]{9}$'),
+ members int NOT NULL DEFAULT 1 CHECK(members BETWEEN 1 AND 10),
+ role text NOT NULL DEFAULT 'general' CHECK(length(role) <= 32),
+ area text NOT NULL DEFAULT '' CHECK(length(area) <= 120),
+ notes text NOT NULL DEFAULT '' CHECK(length(notes) <= 300),
+ status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','confirmed','cancelled')),
+ consent boolean NOT NULL DEFAULT true,
+ created_at timestamptz NOT NULL DEFAULT now(),
+ UNIQUE(kind, phone)
+);
+CREATE TABLE IF NOT EXISTS announcements(
+ id bigserial PRIMARY KEY,
+ title_hi text NOT NULL CHECK(length(title_hi) BETWEEN 1 AND 160),
+ title_mr text NOT NULL DEFAULT '' CHECK(length(title_mr) <= 160),
+ title_en text NOT NULL DEFAULT '' CHECK(length(title_en) <= 160),
+ body_hi text NOT NULL CHECK(length(body_hi) BETWEEN 1 AND 600),
+ body_mr text NOT NULL DEFAULT '' CHECK(length(body_mr) <= 600),
+ body_en text NOT NULL DEFAULT '' CHECK(length(body_en) <= 600),
+ active boolean NOT NULL DEFAULT true,
+ created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE IF NOT EXISTS event_config(
+ key text PRIMARY KEY CHECK(length(key) BETWEEN 1 AND 64),
+ value text NOT NULL CHECK(length(value) <= 800),
+ updated_at timestamptz NOT NULL DEFAULT now()
+);
 COMMIT;

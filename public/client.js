@@ -578,11 +578,49 @@ $('#history').onclick = () => {
     '</p>' +
     rowsHtml +
     '<div class="btn-group">' +
+    (!local && Object.values(person.days || {}).reduce((a, b) => a + Number(b || 0), 0) > 0
+      ? '<button type="button" id="dlCert">' + t('प्रमाणपत्र डाउनलोड', 'प्रमाणपत्र डाउनलोड', 'Download certificate') + '</button>'
+      : '') +
     '<button type="button" id="leave">' + t('लॉग आउट', 'बाहेर पडा', 'Sign out') + '</button>' +
     (!local ? '<button type="button" id="delAcc" class="danger">' + t('खाता हटाएँ', 'खाते हटवा', 'Delete account') + '</button>' : '') +
     '</div>'
   )
   $('#histName').textContent = person.name
+  const certBtn = $('#dlCert')
+  if (certBtn) {
+    certBtn.onclick = async () => {
+      await document.fonts.ready
+      const verifiedSum = Object.values(person.days || {}).reduce((a, b) => a + Number(b || 0), 0)
+      const verifiedMalas = Math.floor(verifiedSum / 108)
+      const c = document.createElement('canvas')
+      c.width = 1200; c.height = 850
+      const g = c.getContext('2d')
+      const grad = g.createLinearGradient(0, 0, 1200, 850)
+      grad.addColorStop(0, '#081830'); grad.addColorStop(1, '#3c0b0e')
+      g.fillStyle = grad; g.fillRect(0, 0, 1200, 850)
+      g.strokeStyle = '#ffd68a'; g.lineWidth = 10; g.strokeRect(32, 32, 1136, 786)
+      g.lineWidth = 2; g.strokeRect(52, 52, 1096, 746)
+      g.textAlign = 'center'
+      g.fillStyle = '#ffd68a'; g.font = '700 32px Jai, sans-serif'
+      g.fillText('जय ॐ सेवा संस्था · नालासोपारा (पूर्व)', 600, 130)
+      g.fillStyle = '#fff8eb'; g.font = '700 62px Eczar, serif'
+      g.fillText(t('राम नाम जप साधना प्रमाणपत्र', 'रामनाम जप साधना प्रमाणपत्र', 'Ram Naam Jap Certificate'), 600, 235)
+      g.fillStyle = '#e7eef8'; g.font = '600 28px Jai, sans-serif'
+      g.fillText(t('सत्यापित साधना प्रगति', 'पडताळलेली साधना प्रगती', 'Verified Devotional Progress'), 600, 315)
+      g.fillStyle = '#ffc477'; g.font = '700 54px Eczar, serif'
+      g.fillText(String(person.name).slice(0, 36), 600, 415)
+      g.fillStyle = '#fff8eb'; g.font = '700 40px Jai, sans-serif'
+      g.fillText(fmt(verifiedSum) + ' ' + t('जाप', 'जप', 'Jap') + '  ·  ' + fmt(verifiedMalas) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'Completed Malas'), 600, 515)
+      g.fillStyle = '#e7eef8'; g.font = '500 24px Jai, sans-serif'
+      g.fillText(t('संगीतमय श्री रामकथा 2027 · पूज्य श्री राजन जी महाराज', 'संगीतमय श्रीरामकथा 2027 · पूज्य श्री राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Shri Rajan Ji Maharaj'), 600, 625)
+      g.fillStyle = '#ffd68a'; g.font = '600 22px Jai, sans-serif'
+      g.fillText(day() + ' IST  ·  ' + t('आयोजक: अमित ओमप्रकाश दुबे', 'आयोजक: अमित ओमप्रकाश दुबे', 'Organiser: Amit Omprakash Dube'), 600, 710)
+      const a = document.createElement('a')
+      a.download = 'ram-naam-jap-certificate.png'
+      a.href = c.toDataURL('image/png')
+      a.click()
+    }
+  }
   $('#leave').onclick = async () => {
     if (pending && !local) {
       confirmSignOut(pending)

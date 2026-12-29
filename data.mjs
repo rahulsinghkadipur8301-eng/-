@@ -12,6 +12,15 @@ const poolConfig = {
   statement_timeout: 6500,
 }
 
+const wantsSsl =
+  process.env.PGSSLMODE === 'require' ||
+  process.env.DATABASE_SSL === 'true' ||
+  (typeof process.env.DATABASE_URL === 'string' && /[?&]sslmode=require\b/i.test(process.env.DATABASE_URL))
+
+if (wantsSsl) {
+  poolConfig.ssl = { rejectUnauthorized: process.env.DATABASE_SSL_REJECT_UNAUTHORIZED !== 'false' }
+}
+
 if (process.env.DATABASE_URL) {
   poolConfig.connectionString = process.env.DATABASE_URL
 } else if (hasStructuredSql) {
@@ -94,3 +103,77 @@ export async function totals() {
     after: +r.rows[0].after,
   }
 }
+
+export async function saveRegistration({ kind, fullName, phone, members, role, area, notes }) {
+  const r = await pool.query(
+    `INSERT INTO registrations(kind, full_name, phone, members, role, area, notes, consent)
+     VALUES($1,$2,$3,$4,$5,$6,$7,true)
+     RETURNING id, kind, status, created_at`,
+    [kind, fullName, phone, members, role, area, notes]
+  )
+  return r.rows[0]
+}
+
+export async function listRegistrations() {
+  const r = await pool.query(
+    `SELECT id, kind, full_name, phone, members, role, area, notes, status, created_at
+     FROM registrations
+     ORDER BY created_at DESC
+     LIMIT 500`
+  )
+  return r.rows
+}
+
+export async function updateRegistrationStatus(id, status) {
+  const r = await pool.query(
+    'UPDATE registrations SET status=$2 WHERE id=$1 RETURNING id, status',
+    [id, status]
+  )
+  return r.rows[0] || null
+}
+
+export async function listAnnouncements(onlyActive = true) {
+  const r = onlyActive
+    ? await pool.query(
+        'SELECT id, title_hi, title_mr, title_en, body_hi, body_mr, body_en, active, created_at FROM announcements WHERE active=true ORDER BY created_at DESC LIMIT 30'
+      )
+    : await pool.query(
+        'SELECT id, title_hi, title_mr, title_en, body_hi, body_mr, body_en, active, created_at FROM announcements ORDER BY created_at DESC LIMIT 100'
+      )
+  return r.rows
+}
+
+export async function createAnnouncement({ titleHi, titleMr, titleEn, bodyHi, bodyMr, bodyEn }) {
+  const r = await pool.query(
+    `INSERT INTO announcements(title_hi, title_mr, title_en, body_hi, body_mr, body_en, active)
+     VALUES($1,$2,$3,$4,$5,$6,true)
+     RETURNING id, title_hi, title_mr, title_en, body_hi, body_mr, body_en, active, created_at`,
+    [titleHi, titleMr, titleEn, bodyHi, bodyMr, bodyEn]
+  )
+  return r.rows[0]
+}
+
+export async function deleteAnnouncement(id) {
+  const r = await pool.query('DELETE FROM announcements WHERE id=$1 RETURNING id', [id])
+  return r.rowCount > 0
+}
+
+export async function getEventConfigMap() {
+  const r = await pool.query('SELECT key, value FROM event_config')
+  const map = {}
+  for (const row of r.rows) map[row.key] = row.value
+  return map
+}
+
+export async function setEventConfigEntry(key, value) {
+  if (!value) {
+    await pool.query('DELETE FROM event_config WHERE key=$1', [key])
+    return
+  }
+  await pool.query(
+    `INSERT INTO event_config(key, value, updated_at) VALUES($1,$2,now())
+     ON CONFLICT(key) DO UPDATE SET value=excluded.value, updated_at=now()`,
+    [key, value]
+  )
+}
+

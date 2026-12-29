@@ -453,52 +453,56 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
     position:absolute;
     inset:0;
     z-index:-2;
-    display:flex;
+    display:grid;
+    grid-template-rows:repeat(3,minmax(0,1fr));
     width:100%;
     height:100%;
-    gap:5px;
-    opacity:.87;
+    gap:4px;
+    opacity:.91;
     pointer-events:none;
-  }
-  .m-wall > div{
-    flex:1 1 0%;
-    min-width:0;
     overflow:hidden;
   }
-  .m-wall > div > div{
-    width:100%;
+  .m-row{
+    position:relative;
+    overflow:hidden;
+    min-height:0;
+  }
+  .m-belt{
     display:flex;
-    flex-direction:column;
-    height:auto;
-    animation:m-rain 84s linear infinite;
+    height:100%;
+    width:max-content;
     will-change:transform;
+    animation:m-flow-left var(--m-time,50s) linear infinite;
+    animation-delay:var(--m-start,0s);
   }
-  .m-wall > div:nth-child(2) > div{
-    animation-duration:96s;
-    animation-delay:-32s;
+  .m-row:nth-child(2) .m-belt{
+    animation-name:m-flow-right;
   }
-  .m-wall > div:nth-child(3) > div{
-    animation-duration:77s;
-    animation-delay:-47s;
+  .m-set{
+    display:flex;
+    height:100%;
+    width:max-content;
+    flex-shrink:0;
   }
-  .m-wall img{
+  .m-set img{
     display:block;
-    width:100%;
-    height:clamp(140px,46vw,265px);
-    min-height:18svh;
-    margin:0 0 5px;
-    flex:0 0 auto;
-    border-radius:5px;
+    height:100%;
+    width:auto;
+    margin-right:4px;
+    border-radius:4px;
     object-fit:cover;
-    object-position:center 12%;
+    object-position:center 16%;
+    flex-shrink:0;
   }
-  .m-wall > div:first-child img{object-position:25% 13%}
-  .m-wall > div:nth-child(3) img{object-position:32% 14%}
-  @keyframes m-rain{
-    0%{transform:translate3d(0,-50%,0)}
+  @keyframes m-flow-left{
+    0%{transform:translate3d(0,0,0)}
+    100%{transform:translate3d(-50%,0,0)}
+  }
+  @keyframes m-flow-right{
+    0%{transform:translate3d(-50%,0,0)}
     100%{transform:translate3d(0,0,0)}
   }
-  .m-opening.paused .m-wall > div > div{
+  .m-opening.paused .m-belt{
     animation-play-state:paused;
   }
   .m-home{
@@ -960,6 +964,6 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
 }
 
 @media (prefers-reduced-motion:reduce){
-  .m-opening .m-wall > div > div{animation:none!important}
+  .m-opening .m-belt{animation:none!important}
 }
 

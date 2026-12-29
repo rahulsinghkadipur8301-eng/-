@@ -283,7 +283,7 @@ buttons[2].onclick = () =>
     ) +
     '</p>' +
     '<div class="btn-row">' +
-    '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/?hl=en">Instagram @amitodube</a>' +
+    '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/">Instagram @amitodube</a>' +
     '</div>'
   )
 
@@ -388,12 +388,82 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
       ) +
       '</p>' +
       '<div class="btn-row">' +
-      '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/?hl=en">Instagram @amitodube</a>' +
+      '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/">Instagram @amitodube</a>' +
       '</div>'
     )
   }
 
-  // Mobile hamburger dropdown items mapped to existing site handlers
+  // Build 3 seamless HORIZONTAL photo rows (Row 1 left, Row 2 right, Row 3 left; excludes scene-1 & scene-5)
+  const mWall = q('#mWall')
+  if (mWall) {
+    const mobileRowDefs = [
+      { ids: [2, 13, 3, 16, 8, 19], speed: 26, start: -4 },
+      { ids: [18, 10, 20, 12, 7, 14], speed: 22, start: -18 },
+      { ids: [6, 15, 9, 11, 17, 4], speed: 30, start: -11 },
+    ]
+    mobileRowDefs.forEach(def => {
+      const row = document.createElement('div')
+      const belt = document.createElement('div')
+      const initial = document.createElement('div')
+      row.className = 'm-row'
+      belt.className = 'm-belt'
+      initial.className = 'm-set'
+      const waiters = def.ids.map(num => {
+        const img = new Image()
+        img.src = `scene-${num}.webp`
+        img.alt = ''
+        img.loading = 'eager'
+        const done = new Promise(resolve => {
+          const finish = () => {
+            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
+              img.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight
+            }
+            resolve(img)
+          }
+          if (img.complete && img.naturalWidth > 0) return finish()
+          img.addEventListener('load', finish, { once: true })
+          img.addEventListener('error', finish, { once: true })
+        })
+        initial.append(img)
+        return done
+      })
+      belt.append(initial)
+      row.append(belt)
+      mWall.append(row)
+
+      Promise.all(waiters).then(imgs => {
+        const valid = imgs.filter(im => im.naturalWidth > 0 && im.naturalHeight > 0)
+        if (!valid.length) return
+        const base = document.createElement('div')
+        base.className = 'm-set'
+        valid.forEach(im => {
+          const c = im.cloneNode(true)
+          c.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight
+          base.append(c)
+        })
+        const ratioSum = valid.reduce((s, im) => s + im.naturalWidth / im.naturalHeight, 0)
+        const fill = () => {
+          const rowH = row.clientHeight || Math.max(160, Math.round(window.innerHeight / 3))
+          const rowW = row.clientWidth || window.innerWidth
+          const groupW = ratioSum * rowH + valid.length * 4
+          if (groupW <= 0) return
+          const copies = Math.max(1, Math.min(8, Math.ceil((rowW + 120) / groupW)))
+          const group = document.createElement('div')
+          group.className = 'm-set'
+          for (let i = 0; i < copies; i++) {
+            for (const ch of base.children) group.append(ch.cloneNode(true))
+          }
+          belt.replaceChildren(group, group.cloneNode(true))
+          belt.style.setProperty('--m-time', (groupW * copies) / def.speed + 's')
+          belt.style.setProperty('--m-start', def.start + 's')
+        }
+        fill()
+        new ResizeObserver(fill).observe(row)
+      })
+    })
+  }
+
+  // Mobile hamburger dropdown items mapped to full pages & existing modals
   const isStandalone =
     navigator.standalone || matchMedia('(display-mode: standalone)').matches
   mLinks.innerHTML =
@@ -403,15 +473,15 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     '<button type="button" data-action="about">' +
       tr('परिचय', 'परिचय', 'About') +
     '</button>' +
-    '<button type="button" data-action="work">' +
+    '<a href="seva.html">' +
       tr('जनसेवा', 'जनसेवा', 'Public work') +
-    '</button>' +
-    '<button type="button" data-action="event">' +
+    '</a>' +
+    '<a href="ramkatha.html">' +
       tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha') +
-    '</button>' +
-    '<button type="button" data-action="photos">' +
+    '</a>' +
+    '<a href="gallery.html">' +
       tr('तस्वीरें', 'छायाचित्रे', 'Gallery') +
-    '</button>' +
+    '</a>' +
     '<button type="button" data-action="contact">' +
       tr('संपर्क', 'संपर्क', 'Contact') +
     '</button>' +
@@ -431,9 +501,9 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     } else if (action === 'about' || action === 'work') {
       openAbout()
     } else if (action === 'event') {
-      eventInfo()
+      location.href = 'ramkatha.html'
     } else if (action === 'photos') {
-      openGallery()
+      location.href = 'gallery.html'
     } else if (action === 'contact') {
       openContact()
     } else if (action === 'install') {
@@ -462,7 +532,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     if (e.key === 'Escape' && !mLinks.hidden) closeMenu()
   })
 
-  // Mobile 5-item bottom dock with exact SVGs from makeover kit
+  // Mobile 5-item bottom dock: Home | Ram Katha | Ram Jap | Gallery | Contact
   const malaSvg =
     '<svg aria-hidden="true" viewBox="0 0 32 32">' +
     '<circle fill="currentColor" stroke="none" cx="16" cy="24.7" r="1.85"></circle>' +
@@ -487,18 +557,18 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"></path></svg>' +
       tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home') +
     '</button>' +
-    '<button type="button" data-action="event">' +
+    '<a href="ramkatha.html">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"></path></svg>' +
       tr('रामकथा', 'रामकथा', 'Ramkatha') +
-    '</button>' +
+    '</a>' +
     '<a href="jap.html">' +
       malaSvg +
       tr('राम नाम जप', 'रामनाम जप', 'Ram Jap') +
     '</a>' +
-    '<button type="button" data-action="photos">' +
+    '<a href="gallery.html">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM3 17L9 10L13 15L16 12L21 17M16 8H17"></path></svg>' +
       tr('तस्वीरें', 'छायाचित्रे', 'Gallery') +
-    '</button>' +
+    '</a>' +
     '<button type="button" data-action="contact">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4Q3 2 8 3L10 8 7 10Q9 15 14 17L16 14 21 16Q22 21 19 21Q5 20 3 4Z"></path></svg>' +
       tr('संपर्क', 'संपर्क', 'Contact') +
@@ -507,7 +577,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   mDock.querySelectorAll('button[data-action]').forEach(btn => {
     btn.onclick = () => runAction(btn.dataset.action)
   })
-  mInviteBtn.onclick = eventInfo
+  mInviteBtn.onclick = () => { location.href = 'ramkatha.html' }
 
   // Motion control: respects user toggle, prefers-reduced-motion, hidden tab, and open dialogs
   let userPaused = matchMedia('(prefers-reduced-motion: reduce)').matches

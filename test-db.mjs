@@ -16,7 +16,7 @@ await Promise.all([write('one',dev,d,20),write('one',dev,d,20),write('one',two,d
 assert.equal((await profile('one',p,randomUUID())).days[d],31)
 assert.equal(await profile('one','+919000000009',two),null)
 await write('one',dev,'2027-01-21',2)
-assert.deepEqual(await totals(),{event:31,practice:2})
+assert.deepEqual(await totals(),{event:31,practice:2,after:0})
 console.log('Unique phone, second-device history, concurrent duplicate replay, phase isolation, IST boundaries PASS')
 await pool.query("insert into devotees(uid,phone,display_name) select 'u'||i,'+918'||lpad(i::text,9,'0'),'test' from generate_series(1,5000) i")
 await pool.query("insert into shards values('2027-01-23',0,9999968)")
