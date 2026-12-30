@@ -395,7 +395,7 @@
     if ($('admPanel')) $('admPanel').hidden = false
     if ($('admLastRefresh')) $('admLastRefresh').textContent = 'अंतिम ताज़ा: ' + fmtDate(Date.now())
 
-    const combined = Number(globals?.event || 0) + Number(globals?.practice || 0)
+    const combined = Number(globals?.event || 0)
     const pct = Math.min(100, (combined / GOAL) * 100)
     const remaining = Math.max(0, GOAL - combined)
     if ($('stGoalPct')) $('stGoalPct').textContent = pct.toFixed(2) + '%'

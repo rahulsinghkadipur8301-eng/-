@@ -1,16 +1,31 @@
-const uniquePhotos = [
-  'scene-2.webp','scene-3.webp','scene-4.webp','scene-5.webp','scene-6.webp',
-  'scene-7.webp','scene-8.webp','scene-9.webp','scene-10.webp','scene-11.webp',
-  'scene-12.webp','scene-13.webp','scene-14.webp','scene-15.webp','scene-16.webp',
-  'scene-17.webp','scene-18.webp','scene-19.webp','scene-20.webp',
+const photoCatalog = [
+  { src: 'scene-2.webp', cat: 'events', pos: 'center 25%' },
+  { src: 'scene-3.webp', cat: 'events', pos: 'center 20%' },
+  { src: 'scene-6.webp', cat: 'seva', pos: 'center 18%' },
+  { src: 'scene-7.webp', cat: 'events', pos: 'center 18%' },
+  { src: 'scene-8.webp', cat: 'seva', pos: 'center 18%' },
+  { src: 'scene-9.webp', cat: 'media', pos: 'center 20%' },
+  { src: 'scene-10.webp', cat: 'events', pos: 'center 18%' },
+  { src: 'scene-11.webp', cat: 'seva', pos: 'center 18%' },
+  { src: 'scene-12.webp', cat: 'media', pos: 'center 20%' },
+  { src: 'scene-13.webp', cat: 'events', pos: 'center 18%' },
+  { src: 'scene-14.webp', cat: 'seva', pos: 'center 20%' },
+  { src: 'scene-15.webp', cat: 'media', pos: 'center 20%' },
+  { src: 'scene-16.webp', cat: 'events', pos: 'center 18%' },
+  { src: 'scene-17.webp', cat: 'seva', pos: 'center 20%' },
+  { src: 'scene-18.webp', cat: 'media', pos: 'center 18%' },
+  { src: 'scene-19.webp', cat: 'events', pos: 'center 20%' },
+  { src: 'scene-20.webp', cat: 'seva', pos: 'center 20%' },
+  { src: 'scene-4.webp', cat: 'seva', pos: 'center 18%' },
+  { src: 'scene-5.webp', cat: 'seva', pos: 'center 18%' },
 ]
 
 const gTitle = tr('छायाचित्र दीर्घा', 'छायाचित्र दालन', 'Photo Gallery')
-const gKicker = tr('जय ॐ सेवा संस्था · नालासोपारा', 'जय ॐ सेवा संस्था · नालासोपारा', 'Jai Om Seva Sanstha · Nalasopara')
+const gKicker = tr('जय ॐ सेवा संस्था', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha')
 const gSub = tr(
-  'बिना काटे गए मूल चित्र। किसी भी चित्र को पूरा देखने, स्वाइप करने या ज़ूम करने के लिए स्पर्श करें।',
-  'न कापलेली मूळ छायाचित्रे. पूर्ण चित्र पाहण्यासाठी, स्वाइप करण्यासाठी किंवा झूम करण्यासाठी स्पर्श करा.',
-  'Complete uncropped original photographs. Tap any photo for fullscreen viewing, swipe navigation, and pinch zoom.'
+  'नालासोपारा में जनसेवा और आस्था से जुड़े मूल चित्र। पूरा देखने, स्वाइप करने या ज़ूम करने के लिए स्पर्श करें।',
+  'नालासोपाऱ्यातील जनसेवा व श्रद्धेशी निगडित मूळ छायाचित्रे. पूर्ण पाहण्यासाठी, स्वाइप किंवा झूम करण्यासाठी स्पर्श करा.',
+  'Original photographs of community service and devotion in Nalasopara. Tap any photo for fullscreen view, swipe, and zoom.'
 )
 applyDocumentMeta(gTitle + ' | ' + title)
 document.getElementById('gTitle').textContent = gTitle
@@ -23,17 +38,47 @@ document.getElementById('gZoomIn').setAttribute('aria-label', tr('ज़ूम �
 document.getElementById('gZoomOut').setAttribute('aria-label', tr('ज़ूम घटाएँ', 'झूम कमी करा', 'Zoom out'))
 document.getElementById('gHint').textContent = tr('स्वाइप करें या तीर बटन दबाएँ', 'स्वाइप करा किंवा बाण बटण वापरा', 'Swipe or use arrows')
 
+const filterDefs = [
+  ['all', tr('सभी', 'सर्व', 'All')],
+  ['seva', tr('जनसेवा', 'जनसेवा', 'Seva')],
+  ['events', tr('कार्यक्रम', 'कार्यक्रम', 'Events')],
+  ['media', tr('मीडिया', 'मीडिया', 'Media')],
+]
+
+const filtersEl = document.getElementById('gFilters')
 const rowsEl = document.getElementById('gRows')
 const loadedMeta = []
+let activeFilter = 'all'
+let visibleList = []
+
+function renderFilters() {
+  if (!filtersEl) return
+  filtersEl.replaceChildren()
+  filterDefs.forEach(([id, label]) => {
+    const b = document.createElement('button')
+    b.type = 'button'
+    b.textContent = label
+    b.setAttribute('role', 'tab')
+    const on = activeFilter === id
+    b.setAttribute('aria-selected', String(on))
+    if (on) b.classList.add('is-on')
+    b.onclick = () => {
+      activeFilter = id
+      renderFilters()
+      renderGrid()
+    }
+    filtersEl.append(b)
+  })
+}
 
 async function loadPhotos() {
   const results = await Promise.all(
-    uniquePhotos.map(src => new Promise(resolve => {
+    photoCatalog.map(item => new Promise(resolve => {
       const im = new Image()
-      im.src = src
+      im.src = item.src
       im.onload = () => {
         if (im.naturalWidth > 0 && im.naturalHeight > 0) {
-          resolve({ src, w: im.naturalWidth, h: im.naturalHeight, ratio: im.naturalWidth / im.naturalHeight })
+          resolve({ ...item, w: im.naturalWidth, h: im.naturalHeight })
         } else resolve(null)
       }
       im.onerror = () => resolve(null)
@@ -42,62 +87,35 @@ async function loadPhotos() {
   for (const item of results) {
     if (item) loadedMeta.push(item)
   }
-  renderRows()
+  renderGrid()
 }
 
-function renderRows() {
-  if (!loadedMeta.length) return
-  rowsEl.innerHTML = ''
-  const containerW = rowsEl.clientWidth || Math.min(window.innerWidth - 52, 920)
-  const gap = 10
-  const targetRatio = containerW < 460 ? 1.75 : containerW < 720 ? 2.6 : 3.5
+const expandIconSvg =
+  '<span class="v17-gal-expand" aria-hidden="true">' +
+  '<svg viewBox="0 0 24 24"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>' +
+  '</span>'
 
-  let row = []
-  let ratioSum = 0
-  const flush = (isLast) => {
-    if (!row.length) return
-    const div = document.createElement('div')
-    div.className = 'g-row'
-    const availW = containerW - gap * (row.length - 1)
-    const rowH = isLast
-      ? Math.min(availW / Math.max(ratioSum, 1.4), containerW < 460 ? 240 : 270)
-      : Math.max(120, Math.min(availW / ratioSum, containerW < 460 ? 270 : 320))
-    row.forEach(item => {
-      const btn = document.createElement('button')
-      btn.type = 'button'
-      btn.className = 'g-tile'
-      btn.style.flex = isLast ? `0 1 ${Math.round(rowH * item.ratio)}px` : `${item.ratio} 1 0%`
-      btn.style.height = `${Math.round(rowH)}px`
-      btn.setAttribute('aria-label', tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (item.idx + 1))
-      const img = document.createElement('img')
-      img.src = item.src
-      img.alt = tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (item.idx + 1)
-      img.loading = item.idx < 6 ? 'eager' : 'lazy'
-      btn.append(img)
-      btn.onclick = () => openLightbox(item.idx)
-      div.append(btn)
-    })
-    rowsEl.append(div)
-    row = []
-    ratioSum = 0
-  }
-
-  loadedMeta.forEach((item, idx) => {
-    const entry = { ...item, idx }
-    row.push(entry)
-    ratioSum += item.ratio
-    if (ratioSum >= targetRatio) flush(false)
+function renderGrid() {
+  visibleList = activeFilter === 'all' ? loadedMeta : loadedMeta.filter(p => p.cat === activeFilter)
+  rowsEl.replaceChildren()
+  visibleList.forEach((item, idx) => {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = 'v17-gal-tile' + (idx === 0 ? ' is-featured' : '')
+    btn.setAttribute('aria-label', tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (idx + 1))
+    const img = document.createElement('img')
+    img.src = item.src
+    img.alt = tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (idx + 1)
+    img.loading = idx < 6 ? 'eager' : 'lazy'
+    img.style.objectPosition = item.pos || 'center 20%'
+    btn.append(img)
+    btn.insertAdjacentHTML('beforeend', expandIconSvg)
+    btn.onclick = () => openLightbox(idx)
+    rowsEl.append(btn)
   })
-  flush(true)
 }
 
-let resizeTimer = null
-window.addEventListener('resize', () => {
-  clearTimeout(resizeTimer)
-  resizeTimer = setTimeout(renderRows, 160)
-})
-
-// Fullscreen Lightbox with swipe, pinch-zoom, double-tap zoom, arrow keys, and controls outside photo
+// Fullscreen Lightbox with swipe, pinch-zoom, double-tap zoom, arrow keys
 const lb = document.getElementById('gLightbox')
 const bigImg = document.getElementById('gBigImg')
 const countEl = document.getElementById('gCount')
@@ -118,12 +136,12 @@ function resetZoom() {
   applyTransform()
 }
 function showIndex(idx) {
-  if (!loadedMeta.length) return
-  currentIdx = (idx + loadedMeta.length) % loadedMeta.length
-  const item = loadedMeta[currentIdx]
+  if (!visibleList.length) return
+  currentIdx = (idx + visibleList.length) % visibleList.length
+  const item = visibleList[currentIdx]
   bigImg.src = item.src
   bigImg.alt = tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (currentIdx + 1)
-  countEl.textContent = `${currentIdx + 1} / ${loadedMeta.length}`
+  countEl.textContent = `${currentIdx + 1} / ${visibleList.length}`
   resetZoom()
 }
 function openLightbox(idx) {
@@ -163,7 +181,6 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowRight') showIndex(currentIdx + 1)
 })
 
-// Pointer swipe + pan + pinch-zoom
 const pointers = new Map()
 let startX = 0
 let startDist = 0
@@ -216,4 +233,5 @@ const endPtr = e => {
 stage.addEventListener('pointerup', endPtr)
 stage.addEventListener('pointercancel', endPtr)
 
+renderFilters()
 loadPhotos()

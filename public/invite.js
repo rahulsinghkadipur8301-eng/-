@@ -65,17 +65,18 @@ window.invitation = (() => {
     const guest = String(guestRaw || '').replace(/\s+/g, ' ').trim().slice(0, 50)
     line('✦   सादर आमंत्रण   ✦', 682, 782, 76, gold)
     if (guest) {
-      const greeting = 'प्रिय ' + guest + ' जी, आप सपरिवार सादर आमंत्रित हैं।'
-      const greetSize = guest.length > 26 ? 38 : guest.length > 16 ? 43 : 48
-      line(greeting, 682, 862, greetSize, ivory, 1240, 'Jai')
+      const greeting = 'प्रिय ' + guest + ' जी,'
+      const greetSize = guest.length > 26 ? 42 : guest.length > 16 ? 48 : 54
+      line(greeting, 682, 850, greetSize, ivory, 1240, 'Jai')
+      line('आप एवं आपका समस्त परिवार श्री रामकथा में सादर आमंत्रित हैं।', 682, 902, 36, ivory, 1240, 'Jai')
     } else {
-      line('आप सपरिवार सादर आमंत्रित हैं।', 682, 862, 50, ivory, 1240, 'Jai')
+      line('आप एवं आपका समस्त परिवार श्री रामकथा में सादर आमंत्रित हैं।', 682, 868, 42, ivory, 1240, 'Jai')
     }
 
-    line('॥ संगीतमय ॥', 682, 948, 60, gold)
-    line('श्री रामकथा', 682, 1116, 172, grad(972, 144, '#fff7ca', '#ffae29'))
-    line('पूज्य श्री राजन जी महाराज के श्रीमुख से', 682, 1208, 64)
-    line('आइए, मिलकर प्रभु श्रीराम की कथा सुनें और उनका आशीर्वाद पाएँ।', 682, 1282, 40, gold, 1250, 'Jai')
+    line('॥ संगीतमय ॥', 682, 962, 56, gold)
+    line('श्री रामकथा', 682, 1118, 170, grad(974, 144, '#fff7ca', '#ffae29'))
+    line('पूज्य श्री राजन जी महाराज के श्रीमुख से', 682, 1206, 62)
+    line('21–31 जनवरी 2027 · दुबे एस्टेट, नालासोपारा पूर्व · आयोजक अमित ओमप्रकाश दुबे', 682, 1280, 34, gold, 1260, 'Jai')
 
     // Original lower section with Amit Omprakash Dube portrait on right + original footer contact strip
     if (image.complete && image.naturalWidth > 0) {

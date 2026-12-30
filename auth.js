@@ -43,24 +43,8 @@ const OperationType = {
 
 function makeFirestoreErrorHandler(auth) {
   return function handleFirestoreError(error, operationType, path) {
-    const errInfo = {
-      error: error instanceof Error ? error.message : String(error),
-      authInfo: {
-        userId: auth.currentUser?.uid || null,
-        email: auth.currentUser?.email || null,
-        emailVerified: auth.currentUser?.emailVerified ?? null,
-        isAnonymous: auth.currentUser?.isAnonymous ?? null,
-        providerInfo:
-          auth.currentUser?.providerData?.map(p => ({
-            providerId: p.providerId,
-            email: p.email,
-          })) || [],
-      },
-      operationType,
-      path,
-    }
-    console.error('Firestore Error:', JSON.stringify(errInfo))
-    throw new Error(JSON.stringify(errInfo))
+    console.error('Firestore request failed',operationType,error?.code||'unknown')
+    throw error
   }
 }
 
@@ -93,6 +77,7 @@ function timestampToMs(ts) {
 export function mapAuthError(err, lang = 'hi') {
   const code = err?.code || ''
   const msgs = {
+    'auth/invalid-api-key':{hi:'Firebase सेटिंग जाँचें।',mr:'Firebase सेटिंग तपासा.',en:'Check Firebase web configuration.'},
     'auth/invalid-phone-number': {
       hi: 'कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।',
       mr: 'कृपया योग्य 10-अंकी भारतीय मोबाईल क्रमांक भरा.',
@@ -164,18 +149,26 @@ export function login(config, cb, language) {
     : getFirestore(app)
   if (language) auth.languageCode = language
 
-  setPersistence(auth, browserLocalPersistence).catch(() => {})
-
+  const ready = setPersistence(auth,browserLocalPersistence).catch(()=>console.warn('Local persistence unavailable')).then(()=>auth.authStateReady())
   const handleFirestoreError = makeFirestoreErrorHandler(auth)
-
-  if (typeof window !== 'undefined') {
-    getDocFromServer(doc(db, 'test', 'connection')).catch(error => {
-      if (error instanceof Error && error.message.includes('the client is offline')) {
-        console.error('Please check your Firebase configuration.')
-      }
+  function identity(){
+    const u=auth.currentUser
+    return u?.isAnonymous?'guest_'+u.uid:normalizePhone10(u?.phoneNumber||'')
+  }
+  async function rankKey(create=false){
+    const user=auth.currentUser
+    if(!user)return ''
+    const ref=doc(db,'rankKeys',user.uid)
+    if(!create)return (await getDoc(ref)).data()?.key||''
+    return runTransaction(db,async tx=>{
+      const old=await tx.get(ref)
+      if(old.exists())return old.data().key
+      const key=crypto.randomUUID()
+      tx.set(ref,{key})
+      tx.set(doc(db,'rankOwners',key),{uid:user.uid})
+      return key
     })
   }
-
   if (typeof cb === 'function') onAuthStateChanged(auth, cb)
 
   let activeRecaptcha = null
@@ -229,6 +222,8 @@ export function login(config, cb, language) {
   }
 
   async function signInAnonFirebase() {
+    await ready
+    if(auth.currentUser?.isAnonymous)return {user:auth.currentUser}
     return signInAnonymously(auth)
   }
 
@@ -314,7 +309,10 @@ export function login(config, cb, language) {
   async function upsertMember({ name, phone = '', guestId = '' }) {
     const phone10 = normalizePhone10(phone)
     const isGuest = !phone10
-    const memberId = isGuest ? String(guestId || '').trim() : phone10
+    await ready
+    if(isGuest && !auth.currentUser?.isAnonymous)await signInAnonFirebase()
+    const memberId = identity()
+    if(!memberId || (!isGuest && memberId!==phone10))throw Error('Verified phone required')
     if (isGuest && !/^guest_[a-zA-Z0-9_-]{8,48}$/.test(memberId)) {
       throw new Error('Invalid guest ID')
     }
@@ -386,8 +384,8 @@ export function login(config, cb, language) {
         }
 
         const m = memSnap.data()
-        const incEvent = delta
-        const incPractice = 0
+        const incEvent = phase === 'event' ? delta : 0
+        const incPractice = phase === 'practice' ? delta : 0
         const nextTotal = Number(m.totalJap || 0) + delta
         const nextMalas = Math.floor(nextTotal / 108)
         tx.update(memberRef, {
@@ -435,7 +433,7 @@ export function login(config, cb, language) {
     try {
       const field = period === 'today' ? 'todayJap' : 'totalJap'
       const snap = await getDocs(
-        query(collection(db, 'publicLeaderboards'), orderBy(field, 'desc'), limit(maxItems))
+        query(collection(db, 'publicRanks'), orderBy(field, 'desc'), limit(maxItems))
       )
       const rows = []
       snap.forEach(d => {
@@ -459,7 +457,9 @@ export function login(config, cb, language) {
 
   async function upsertLeaderboardEntry(entryId, { displayName, totalJap, todayJap, day, verified = false, consent = true }) {
     if (!entryId || !/^[a-zA-Z0-9_-]{6,64}$/.test(entryId)) return
-    const ref = doc(db, 'publicLeaderboards', entryId)
+    if(entryId!==identity())throw Error('Account changed')
+    entryId=await rankKey(true)
+    const ref = doc(db, 'publicRanks', entryId)
     if (!consent) {
       await deleteDoc(ref).catch(() => {})
       return
@@ -484,7 +484,8 @@ export function login(config, cb, language) {
 
   async function withdrawLeaderboardConsent(entryId) {
     if (!entryId) return
-    await deleteDoc(doc(db, 'publicLeaderboards', entryId)).catch(() => {})
+    const key=entryId===identity()?await rankKey():entryId
+    if(key)await deleteDoc(doc(db,'publicRanks',key))
   }
 
   async function saveCertificateRecord({ certId, displayName, totalJap, completedMalas, milestoneMalas, issuedDate, verified = false }) {
@@ -687,7 +688,7 @@ export function login(config, cb, language) {
   }
 
   return {
-    signInGoogle,
+    signInGoogle, ready, identity, rankKey,
     leave: () => signOut(auth),
     clear: () => {},
     currentUser: () => auth.currentUser,

@@ -82,7 +82,7 @@ async function runHttpChecks() {
     assert.equal(swRes.status, 200)
     assert.match(swRes.headers.get('cache-control') || '', /no-cache/)
     const swText = await swRes.text()
-    assert.ok(swText.includes("amit-dube-v15"), 'SW cache version not bumped to v15')
+    assert.ok(swText.includes("amit-dube-v17"), 'SW cache version not bumped to v17')
     assert.ok(swText.includes("startsWith('/api/')"), 'SW must bypass /api/')
     assert.ok(swText.includes('"rudraksha.webp"') && swText.includes('"dawn.webp"'), 'SW missing new Jap assets')
     assert.ok(swText.includes('"invite.js"') && swText.includes('"invite.css"') && swText.includes('"invite.html"') && swText.includes('"invitation.html"'), 'SW missing invitation assets')

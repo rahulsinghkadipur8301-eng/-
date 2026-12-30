@@ -35,11 +35,21 @@ service cloud.firestore {
     }
     function isAdmin() {
       return isSignedIn() && (
-        (request.auth.token.email == 'rahulsinghkadipur8301@gmail.com' && request.auth.token.email_verified == true) ||
+        (request.auth.token.get('email','') == 'rahulsinghkadipur8301@gmail.com' && request.auth.token.get('email_verified',false) == true) ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
     }
 
+    function ownsJap(id) {
+      return isSignedIn() && isValidMemberId(id) && (
+        (isValidPhoneKey(id) && request.auth.token.get('phone_number','') == '+91' + id) ||
+        (isValidGuestKey(id) && id == 'guest_' + request.auth.uid)
+      );
+    }
+    function inKatha(){
+      return request.time >= timestamp.date(2027,1,22) - duration.value(330,'m')
+        && request.time < timestamp.date(2027,1,31) - duration.value(330,'m');
+    }
     function isValidCounter(data) {
       return data.keys().hasAll(['eventTotal', 'practiceTotal', 'updatedAt'])
         && data.keys().hasOnly(['eventTotal', 'practiceTotal', 'updatedAt'])
@@ -118,14 +128,16 @@ service cloud.firestore {
     match /counters/{counterId} {
       allow get: if isValidId(counterId) && counterId == 'global';
       allow list: if false;
-      allow create: if isValidId(counterId) && counterId == 'global'
+      allow create: if isSignedIn() && isValidId(counterId) && counterId == 'global'
         && isValidCounter(incoming())
+        && (inKatha() || incoming().eventTotal == 0)
         && incoming().eventTotal <= 32
         && incoming().practiceTotal <= 32
         && incoming().updatedAt == request.time;
-      allow update: if isValidId(counterId) && counterId == 'global'
+      allow update: if isSignedIn() && isValidId(counterId) && counterId == 'global'
         && isValidCounter(incoming())
         && incoming().diff(existing()).affectedKeys().hasOnly(['eventTotal', 'practiceTotal', 'updatedAt'])
+        && (inKatha() || incoming().eventTotal == existing().eventTotal)
         && incoming().eventTotal >= existing().eventTotal
         && incoming().practiceTotal >= existing().practiceTotal
         && (incoming().eventTotal - existing().eventTotal) <= 32
@@ -137,9 +149,9 @@ service cloud.firestore {
     // No-OTP Name + Valid Indian Phone (or Guest) Jap members
     // Exact-key get lets devotees restore history across devices; list is strictly admin-only to protect phone numbers.
     match /japMembers/{memberId} {
-      allow get: if isValidMemberId(memberId) || isAdmin();
+      allow get: if ownsJap(memberId) || isAdmin();
       allow list: if isAdmin();
-      allow create: if isValidMemberId(memberId)
+      allow create: if ownsJap(memberId)
         && isValidJapMember(incoming(), memberId)
         && incoming().totalJap == 0
         && incoming().eventJap == 0
@@ -147,7 +159,7 @@ service cloud.firestore {
         && incoming().completedMalas == 0
         && incoming().createdAt == request.time
         && incoming().updatedAt == request.time;
-      allow update: if isValidMemberId(memberId)
+      allow update: if ownsJap(memberId)
         && isValidJapMember(incoming(), memberId)
         && incoming().memberId == existing().memberId
         && incoming().isGuest == existing().isGuest
@@ -169,25 +181,25 @@ service cloud.firestore {
             && (incoming().completedMalas - existing().completedMalas) <= 1
           )
         );
-      allow delete: if isAdmin() || isValidGuestKey(memberId);
+      allow delete: if isAdmin() || (ownsJap(memberId) && isValidGuestKey(memberId));
 
       // Daily counts per member
       match /days/{day} {
-        allow get: if isValidMemberId(memberId) && isValidDayId(day);
-        allow list: if isValidMemberId(memberId) && resource.data.memberId == memberId;
-        allow create: if isValidMemberId(memberId)
+        allow get: if (ownsJap(memberId) || isAdmin()) && isValidDayId(day);
+        allow list: if (ownsJap(memberId) || isAdmin()) && resource.data.memberId == memberId;
+        allow create: if ownsJap(memberId)
           && isValidDayId(day)
           && isValidMemberDayCount(incoming(), memberId, day)
           && incoming().count >= 1 && incoming().count <= 32
           && incoming().updatedAt == request.time;
-        allow update: if isValidMemberId(memberId)
+        allow update: if ownsJap(memberId)
           && isValidDayId(day)
           && isValidMemberDayCount(incoming(), memberId, day)
           && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
           && incoming().count >= existing().count
           && (incoming().count - existing().count) <= 32
           && incoming().updatedAt == request.time;
-        allow delete: if isAdmin() || isValidGuestKey(memberId);
+        allow delete: if isAdmin() || (ownsJap(memberId) && isValidGuestKey(memberId));
       }
     }
 
@@ -262,8 +274,23 @@ service cloud.firestore {
 
     // Public privacy-safe leaderboard (zero phone/email/uid exposure, opt-in consent only)
     match /publicLeaderboards/{entryId} {
+      allow read, delete: if isAdmin();
+    }
+    match /rankKeys/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && incoming().keys().hasOnly(['key']) && incoming().key.matches('^[a-f0-9-]{36}$');
+    }
+    match /rankOwners/{rank} {
+      allow create: if isSignedIn() && incoming().keys().hasOnly(['uid'])
+        && incoming().uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/rankKeys/$(request.auth.uid)).data.key == rank;
+    }
+    function rankOwner(key){
+      return isSignedIn() && get(/databases/$(database)/documents/rankOwners/$(key)).data.uid == request.auth.uid;
+    }
+    match /publicRanks/{entryId} {
       allow get, list: if true;
-      allow create, update: if isValidId(entryId)
+      allow create, update: if rankOwner(entryId)
         && incoming().keys().hasAll(['displayName', 'totalJap', 'completedMalas', 'todayJap', 'day', 'verified', 'consent', 'updatedAt'])
         && incoming().keys().hasOnly(['displayName', 'totalJap', 'completedMalas', 'todayJap', 'day', 'verified', 'consent', 'updatedAt'])
         && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 70
@@ -274,7 +301,7 @@ service cloud.firestore {
         && incoming().verified is bool
         && incoming().consent == true
         && incoming().updatedAt == request.time;
-      allow delete: if isAdmin() || isValidId(entryId);
+      allow delete: if isAdmin() || rankOwner(entryId);
     }
 
     // Digital certificates — public exact-ID verification, admin list/revoke only, zero phone/email PII

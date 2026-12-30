@@ -26,21 +26,7 @@ import {
 } from './data.mjs'
 import { IN_PHONE_RE, UUID_V4_RE, isHttpsUrl, isValidDisplayName, normalizeIndianPhone } from './domain.mjs'
 
-function getWebConfig() {
-  const raw = process.env.FIREBASE_WEB_CONFIG
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw)
-      if (parsed && typeof parsed === 'object' && parsed.projectId) return parsed
-    } catch {}
-  }
-  try {
-    const cfgPath = path.resolve('firebase-applet-config.json')
-    const parsed = JSON.parse(readFileSync(cfgPath, 'utf8'))
-    if (parsed && typeof parsed === 'object' && parsed.projectId && parsed.apiKey) return parsed
-  } catch {}
-  return null
-}
+import getWebConfig from "./web-config.cjs"
 
 function getFirebaseAuth() {
   const web = getWebConfig()

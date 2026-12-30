@@ -1,6 +1,8 @@
+const web=require('./web-config.cjs')()
 const fs = require('fs');
 const p = 'public/';
 const w = fs.writeFileSync;
+w(p+'firebase-applet-config.json',JSON.stringify(web))
 const r = f => fs.readFileSync(p + f, 'utf8');
 const manifest = JSON.parse(r('manifest.webmanifest'));
 Object.assign(manifest, {
@@ -16,11 +18,11 @@ Object.assign(manifest, {
 w(p + 'manifest.webmanifest', JSON.stringify(manifest, null, 2));
 const assets = fs
   .readdirSync(p)
-  .filter(s => s !== 'sw.js' && fs.statSync(p + s).isFile())
+  .filter(s => s !== 'firebase-applet-config.json' && s !== 'sw.js' && fs.statSync(p + s).isFile())
   .sort();
 w(
   p + 'sw.js',
-  `const name = 'amit-dube-v15';
+  `const name = 'amit-dube-v17';
 const files = ${JSON.stringify(assets)};
 self.addEventListener('install', e => e.waitUntil(caches.open(name).then(c => c.addAll(files)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('amit-dube-v') && k !== name).map(k => caches.delete(k)))).then(() => self.clients.claim())));

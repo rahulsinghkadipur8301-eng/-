@@ -9,21 +9,36 @@ applyDocumentMeta(pageTitle + ' | ' + title)
 const $id = id => document.getElementById(id)
 const txt = (id, v) => { const el = $id(id); if (el) el.textContent = v }
 
-txt('rkKicker', tr('जय ॐ सेवा संस्था · नालासोपारा पूर्व', 'जय ॐ सेवा संस्था · नालासोपारा पूर्व', 'Jai Om Seva Sanstha · Nalasopara East'))
-txt('rkTitle', tr('संगीतमय श्री रामकथा 2027', 'संगीतमय श्रीरामकथा 2027', 'Musical Shri Ramkatha 2027'))
+txt('rkKicker', tr('जय ॐ सेवा संस्था', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha'))
+txt('rkTitle', tr('संगीतमय श्री रामकथा', 'संगीतमय श्रीरामकथा', 'Musical Shri Ramkatha'))
 txt('rkSub', tr(
-  'पूज्य श्री राजन जी महाराज के श्रीमुख से। आयोजक: अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था।',
-  'पूज्य श्री राजन जी महाराज यांच्या मुखातून. आयोजक: अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था.',
-  'By Pujya Shri Rajan Ji Maharaj. Organised by Amit Omprakash Dube, Jai Om Seva Sanstha.'
+  'पूज्य श्री राजन जी महाराज के श्रीमुख से',
+  'पूज्य श्री राजन जी महाराज यांच्या मुखातून',
+  'By Pujya Shri Rajan Ji Maharaj'
 ))
+txt('rkVenuePill', tr('दुबे एस्टेट, नालासोपारा पूर्व', 'दुबे इस्टेट, नालासोपारा पूर्व', 'Dube Estate, Nalasopara East'))
+txt('rkDateBanner', tr('21–31 जनवरी 2027', '21–31 जानेवारी 2027', '21–31 Jan 2027'))
 txt('cdDaysL', tr('दिन', 'दिवस', 'Days'))
 txt('cdHoursL', tr('घंटे', 'तास', 'Hours'))
 txt('cdMinsL', tr('मिनट', 'मिनिटे', 'Mins'))
 txt('cdSecsL', tr('सेकंड', 'सेकंद', 'Secs'))
-txt('rkJapCta', tr('राम नाम जप से जुड़ें', 'रामनाम जपात सहभागी व्हा', 'Join Ram Naam Jap'))
-txt('rkDirectInviteBtn', tr('व्यक्तिगत आमंत्रण बनाएँ ↗', 'वैयक्तिक आमंत्रण बनवा ↗', 'Create Personal Invite ↗'))
-txt('rkCalBtn', tr('कैलेंडर (.ics)', 'कॅलेंडर (.ics)', 'Save Calendar (.ics)'))
-txt('rkNowH', tr('आज का कार्यक्रम एवं अगला अवसर', 'आजचा कार्यक्रम व पुढील सोहळा', "Today's programme & next event"))
+txt('rkJapCta', tr('जप करें', 'जप करा', 'Start Jap'))
+txt('rkLedLink', tr('बड़ी स्क्रीन (LED) ↗', 'मोठा पडदा (LED) ↗', 'Big screen (LED) ↗'))
+txt('rkDirectInviteTxt', tr('व्यक्तिगत आमंत्रण बनाएँ ↗', 'वैयक्तिक आमंत्रण बनवा ↗', 'Create Personal Invite ↗'))
+txt('rkPosterHead', tr('सादर आमंत्रण', 'सस्नेह निमंत्रण', 'Cordial Invitation'))
+txt('rkPosterOpenBtn', tr('पूरा पोस्टर देखें', 'पूर्ण पोस्टर पहा', 'View Full Poster'))
+txt('rkPosterDlBtn', tr('डाउनलोड करें', 'डाउनलोड करा', 'Download'))
+txt('rkPosterShareBtn', tr('साझा करें', 'शेअर करा', 'Share'))
+txt('rkCalBtn', tr('कैलेंडर (.ics)', 'कॅलेंडर (.ics)', 'Calendar (.ics)'))
+txt('rkNowH', tr('कार्यक्रम विवरण', 'कार्यक्रम तपशील', 'Programme Details'))
+txt('rkNextLabel', tr('अगला मुख्य अवसर', 'पुढील मुख्य सोहळा', 'Next Major Event'))
+txt('rkNextTitle', tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Grand Kalash Yatra'))
+txt('rkTl1T', tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Kalash Yatra'))
+txt('rkTl1D', tr('शाम 4:00 बजे (IST) से प्रारंभ · नालासोपारा पूर्व', 'सायं. 4:00 पासून · नालासोपारा पूर्व', 'Starts 4:00 PM IST · Nalasopara East'))
+txt('rkTl2T', tr('संगीतमय श्री रामकथा', 'संगीतमय श्रीरामकथा', 'Musical Shri Ramkatha'))
+txt('rkTl2D', tr('नौ दिवसीय आयोजन · पूज्य राजन जी महाराज', 'नऊ दिवसीय आयोजन · पूज्य राजन जी महाराज', '9-day Katha · Pujya Rajan Ji Maharaj'))
+txt('rkTl3T', tr('महाप्रसाद एवं भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya'))
+txt('rkTl3D', tr('समापन दिवस · सभी भक्त सादर आमंत्रित', 'समारोप दिवस · सर्व भक्त आमंत्रित', 'Closing day · All devotees invited'))
 txt('rkMsgH', tr('आज का आध्यात्मिक संदेश', 'आजचा आध्यात्मिक संदेश', 'Daily spiritual message'))
 txt('rkAnnH', tr('ताज़ा सूचनाएँ', 'ताज्या सूचना', 'Latest announcements'))
 txt('rkSchedH', tr('दैनिक कार्यक्रम तालिका', 'दैनिक कार्यक्रम वेळापत्रक', 'Interactive daily schedule'))
@@ -530,29 +545,30 @@ faqs.forEach(({ q, a }) => {
     cards.forEach(c => io.observe(c))
   }
 
-  const link = document.getElementById('rkJapCta')
-  if (!link) return
-  const block = document.createElement('div')
-  block.className = 'rk-sankalp-card'
-  block.style.cssText =
-    'display:block;text-align:left;margin:14px 0;padding:16px 18px;border-radius:18px;color:#ffedbd;background:linear-gradient(110deg,#380813,#7f1c1a);box-shadow:inset 0 0 0 1px #dfa95090'
+  // Poster lightbox & share buttons (03-Katha-invite)
+  const posterOpenBtn = $id('rkPosterOpenBtn')
+  const posterDlg = $id('rkPosterDlg')
+  if (posterOpenBtn && posterDlg) {
+    posterOpenBtn.onclick = () => { if (!posterDlg.open) posterDlg.showModal() }
+  }
+  const posterShareBtn = $id('rkPosterShareBtn')
+  if (posterShareBtn) {
+    posterShareBtn.onclick = async () => {
+      const shareUrl = location.origin + '/ramkatha.html'
+      if (navigator.share) {
+        try { await navigator.share({ title: pageTitle, text: waText, url: shareUrl }); return } catch (e) { if (e?.name === 'AbortError') return }
+      }
+      if (navigator.clipboard) {
+        try { await navigator.clipboard.writeText(waText + ' ' + shareUrl) } catch {}
+      }
+      location.href = 'https://wa.me/?text=' + encodeURIComponent(waText + ' ' + shareUrl)
+    }
+  }
+
+  const sub = $id('rkSkSub')
+  const meter = $id('rkSkProgress')
+  if (!sub || !meter) return
   const sankalpTitle = tr('एक करोड़ राम नाम जप', 'एक कोटी रामनाम जप', 'One crore Ram Naam Jap')
-  const ledLabel = tr('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)')
-  block.innerHTML =
-    '<a href="jap.html" style="display:block;color:inherit;text-decoration:none;position:relative;z-index:1">' +
-      '<b style="font:700 22px Eczar;color:#ffe5a2">' + sankalpTitle + ' ↗</b>' +
-      '<div class="rk-sk-sub" style="font-size:14px;margin-top:6px;color:#fff2d2"></div>' +
-      '<progress style="width:100%;accent-color:#ffce75;margin-top:8px" max="10000000" hidden></progress>' +
-    '</a>' +
-    '<div style="position:relative;z-index:1;margin-top:10px;padding-top:9px;border-top:1px solid #ffdf9a38;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px">' +
-      '<a href="jap.html" style="color:#ffd88c;font-weight:700;text-decoration:none">' + tr('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + ' ↗</a>' +
-      '<a href="jap.html?screen" style="color:#ffecc0;text-decoration:none;opacity:.92">' + ledLabel + ' ↗</a>' +
-    '</div>'
-  link.parentElement.before(block)
-  link.hidden = true
-  link.style.display = 'none'
-  const sub = block.querySelector('.rk-sk-sub')
-  const meter = block.querySelector('progress')
   const fallback = tr('२२–३० जनवरी • १०८ जप की एक माला', '२२–३० जानेवारी • १०८ जपांची एक माळ', '22–30 Jan • 108 Jap per Mala')
   sub.textContent = fallback
   let fsApi = null
@@ -560,7 +576,7 @@ faqs.forEach(({ q, a }) => {
   function paintTotals(data) {
     const { event, practice } = data || {}
     if (!Number.isSafeInteger(event) && !Number.isSafeInteger(practice)) return false
-    const total = (Number.isSafeInteger(event) ? event : 0) + (Number.isSafeInteger(practice) ? practice : 0)
+    const total = (Number.isSafeInteger(event) ? event : 0)
     sub.textContent = tr('सामूहिक जप', 'सामूहिक जप', 'Collective Jap') + ': ' + total.toLocaleString('en-IN') + ' / 1,00,00,000'
     meter.hidden = false
     meter.value = Math.min(1e7, total)

@@ -20,7 +20,7 @@
   })
 
   function paintTotals(eventVal, practiceVal) {
-    const total = Number(eventVal || 0) + Number(practiceVal || 0)
+    const total = Number(eventVal || 0)
     const pct = Math.min(100, (total / GOAL) * 100)
     const remaining = Math.max(0, GOAL - total)
     const malas = Math.floor(total / 108)

@@ -1,0 +1,34 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> react-example@0.0.0 build
+> esbuild auth.js --bundle --format=esm --minify --outfile=public/auth.js && esbuild auth.js --bundle --format=esm --minify --outfile=public/jap-auth.js && node package-assets.cjs
+
+
+  public/auth.js  690.9kb
+
+⚡ Done in 299ms
+
+  public/jap-auth.js  690.9kb
+
+⚡ Done in 88ms
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 108.652831
+HTTP route, /api/jap, assets & honest-unconfigured-env checks PASS
+Serverless import check without public/ directory PASS
+In-memory contribute() + contribute_guest() idempotency, replay, range & 1-crore boundary simulation PASS (not live Postgres)
+Vercel handler (local) config 200
+Vercel handler (local) health 200
+Vercel handler (local) jap?op=config 200
+Vercel handler (local) event-info 200
+guest saved; cross-account read/write denied; practice sync passed
+phone saved; cross-account read/write denied; practice sync passed
+Auth ready, 108 beads 108
+Auth ready, 108 beads 108
+Mock OTP form and one tap 1

@@ -19,14 +19,14 @@ window.sankalp=(()=>{
  const root=q('main')
  const raj=t('पूज्य राजन जी महाराज','पूज्य राजन जी महाराज','Pujya Rajan Ji Maharaj')
  const invitation=t('श्री रामकथा','श्रीरामकथा','Shri Ramkatha')
- const city=t('नालासोपारा','नालासोपारा','Nalasopara')
+ const city=t('नालासोपारा, महाराष्ट्र','नालासोपारा, महाराष्ट्र','Nalasopara, Maharashtra')
  const amit=t('अमित ओमप्रकाश दुबे जी','अमित ओमप्रकाश दुबे जी','Amit Omprakash Dube Ji')
  const organizer=t('आयोजक · जय ॐ सेवा संस्था','आयोजक · जय ॐ सेवा संस्था','Organiser · Jai Om Seva Sanstha')
  const head=q('header')
  const event=q('#kathaLink')
  head.prepend(event)
  head.querySelector('strong').remove()
- event.innerHTML='<span class="sky"></span><span class="raj" role="img" aria-label="'+raj+'"></span><span class="mast"><small>'+city+'</small><b>'+invitation+'</b><em>'+raj+'</em></span>'
+ event.innerHTML='<span class="sky"></span><span class="raj" role="img" aria-label="'+raj+'"></span><span class="mast"><small class="v17-loc-pill">✦ '+city+' ✦</small><b>'+invitation+'</b><em>'+raj+'</em><span class="v17-mast-date">'+kathaDates+'</span></span>'
  const signature=document.createElement('a')
  signature.className='sign';signature.href='index.html'
  signature.innerHTML='<span class="amit" role="img" aria-label="'+amit+'"></span><span><small>'+organizer+'</small><b>'+amit+'</b></span><span class="seal">❧</span>'
@@ -101,7 +101,7 @@ window.sankalp=(()=>{
   mine=data.sum;phase=data.phase;connected=data.online&&!data.local
   const ev = Number.isSafeInteger(data.event)&&data.event>=0?data.event:null
   const pr = Number.isSafeInteger(data.practice)&&data.practice>=0?data.practice:0
-  const n = ev!==null ? ev + pr : null
+  const n = ev!==null ? ev : null
   if(n!==total||prior===-1){
    board.disabled=false
    if(n!==null){
@@ -115,8 +115,8 @@ window.sankalp=(()=>{
   }
   const status=data.local?t('केवल इस फ़ोन पर','फक्त या फोनवर','Device only'):connected?t('● लाइव','● थेट','● Live'):n===null?pending:t('अंतिम अपडेट','शेवटची नोंद','Last known')
   const extra=data.local
-    ?t('स्थानीय जाप','स्थानिक जप','Local only')
-    :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):t('श्री रामकथा महासंकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
+    ?t('अभ्यास सत्र · संकल्प में नहीं जुड़ता','सराव सत्र · संकल्पात मोजला जात नाही','Practice only · excluded from goal')
+    :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):phase==='practice'?t('२२–३० जनवरी २०२७ · अभ्यास अलग','२२–३० जानेवारी २०२७ · सराव वेगळा','22–30 Jan 2027 · Practice separate'):t('श्री रामकथा महासंकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
   const mode=status+'  ·  '+extra
   if(mode!==lastMode){sync.textContent=mode;lastMode=mode}
   if(mine&&mine!==prior&&prior!==-1){

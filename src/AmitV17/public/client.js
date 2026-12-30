@@ -1,0 +1,974 @@
+const $ = s => document.querySelector(s)
+const t = tr
+const fmt = n => Number(n).toLocaleString('en-IN')
+const goal = 10000000
+const led = location.search.includes('screen')
+let local = location.protocol === 'file:' || new URLSearchParams(location.search).has('preview')
+
+let auth = null
+let person = null
+let memberId = ''
+let online = false
+let serverConfig = null
+let shared = {}
+let offset = 0
+let busy = false
+let last = -500
+let sound = false
+let ctx = null
+let error = ''
+let apiMode = 'auto'
+let unsubGlobals = null
+
+const device = localStorage.jaiDevice || crypto.randomUUID()
+localStorage.jaiDevice = device
+
+const getOrCreateGuestId = () => {
+  let id = localStorage.getItem('jaiGuestMemberId') || ''
+  if (!/^guest_[a-zA-Z0-9_-]{8,48}$/.test(id)) {
+    const raw = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2))
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 28)
+    id = 'guest_' + raw
+    localStorage.setItem('jaiGuestMemberId', id)
+  }
+  return id
+}
+
+const normalizePhone10 = raw => {
+  const d = String(raw || '').replace(/[\s()-]/g, '').replace(/^(?:\+91|91)(?=\d{10}$)/, '')
+  return /^[6-9]\d{9}$/.test(d) ? d : ''
+}
+
+const cache = () => (local ? 'device-practice-v1' : 'queue-' + (memberId || 'visitor'))
+const read = () => {
+  try {
+    return JSON.parse(localStorage.getItem(cache()) || '{}')
+  } catch {
+    return {}
+  }
+}
+const day = () => new Date(Date.now() + offset + 19800000).toISOString().slice(0, 10)
+const phase = d => (d < '2027-01-22' ? 'practice' : d <= '2027-01-30' ? 'event' : 'after')
+const phaseLabel = p =>
+  p === 'practice'
+    ? t('अभ्यास', 'सराव', 'Practice')
+    : p === 'event'
+      ? t('कथा', 'कथा', 'Katha')
+      : t('उत्तर', 'नंतर', 'Post-event')
+
+const guestName = t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Anonymous Jap')
+if (!window.sankalp && $('#kathaLink')) {
+  $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
+}
+const startLabel = t('जप शुरू', 'जप सुरू', 'Start')
+const ramLabel = t('श्री राम', 'श्री राम', 'Shri Ram')
+const historyLabel = t('मेरी साधना', 'माझी साधना', 'History')
+const again = t('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Please try again')
+const titleJap = t('श्री राम नाम जप', 'श्री रामनाम जप', 'Shri Ram Naam Jap')
+
+applyDocumentMeta(titleJap + ' | ' + title)
+if (!window.sankalp && $('header strong')) $('header strong').textContent = titleJap
+$('header a:not(#kathaLink)')?.setAttribute('aria-label', t('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'))
+$('#sound')?.setAttribute('aria-label', t('ध्वनि', 'ध्वनी', 'Sound'))
+$('#ring')?.setAttribute('aria-label', t('श्री राम नाम जप — एक स्पर्श, एक जाप', 'श्रीरामनाम जप — एक स्पर्श, एक जप', 'Ram Naam Jap — one tap, one Jap'))
+if ($('#screen h2')) $('#screen h2').textContent = titleJap
+if ($('#screenPrompt')) $('#screenPrompt').textContent = t('स्कैन करें और जप में जुड़ें', 'स्कॅन करून जपात सहभागी व्हा', 'Scan to join the Jap')
+if ($('#screen a')) $('#screen a').textContent = startLabel
+if ($('#full')) $('#full').textContent = t('पूर्ण स्क्रीन', 'पूर्ण स्क्रीन', 'Full screen')
+if (!window.sankalp && $('.eyebrow')) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
+if ($('#roundLabel')) $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
+if ($('#malaUnit')) $('#malaUnit').textContent = t('माला', 'माळा', 'Mala')
+const setNavText = (sel, txt) => {
+  const el = $(sel)
+  if (el) el.textContent = txt
+}
+setNavText('#history span', historyLabel)
+setNavText('#leaders span', t('शीर्ष भक्त', 'शीर्ष भक्त', 'Leaders'))
+setNavText('#pledge span', t('संकल्प', 'संकल्प', 'Goal'))
+setNavText('#share span', t('साझा करें', 'शेअर करा', 'Share'))
+$('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
+
+// Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
+const tapBtn = $('#tap')
+if (tapBtn) {
+  tapBtn.innerHTML =
+    '<svg class="tap-orbit" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,250,218,0.65)" stroke-width="1.2" stroke-dasharray="3 4"/>' +
+    Array.from({ length: 12 }, (_, i) => {
+      const a = (i * Math.PI * 2) / 12
+      return '<circle cx="' + (50 + 45 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 45 * Math.sin(a)).toFixed(1) + '" r="2.2" fill="#5e1507" stroke="#ffeaa4" stroke-width="0.6"/>'
+    }).join('') +
+    '</svg>' +
+    '<svg class="tap-icon" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<path fill="currentColor" d="M16 4C18 10 21 13 27 16C21 19 18 22 16 28C14 22 11 19 5 16C11 13 14 10 16 4Z"/>' +
+    '<circle cx="16" cy="16" r="3.4" fill="#ffe89c"/>' +
+    '</svg>' +
+    '<span class="tap-label">' + ramLabel + '</span>'
+}
+
+function setTapLabel(text) {
+  const lbl = $('#tap .tap-label')
+  if (lbl) lbl.textContent = text
+  else if ($('#tap')) $('#tap').textContent = text
+}
+
+function modal(html) {
+  const art = $('article')
+  const dlg = $('dialog')
+  if (!art || !dlg) return
+  art.innerHTML = html
+  if (!dlg.open) dlg.showModal()
+  dlg.scrollTop = 0
+}
+
+function message(s, heading) {
+  modal((heading ? '<h2></h2>' : '') + '<p id="msgText"></p>')
+  if (heading && $('article h2')) $('article h2').textContent = heading
+  if ($('#msgText')) $('#msgText').textContent = s
+}
+
+function animate(el, n) {
+  if (!el) return
+  const formatted = fmt(n)
+  if (el.textContent === formatted) return
+  el.textContent = formatted
+  if (!matchMedia('(prefers-reduced-motion:reduce)').matches && el.animate) {
+    el.animate(
+      [
+        { transform: 'translateY(4px)', opacity: 0.65 },
+        { transform: 'none', opacity: 1 },
+      ],
+      220
+    )
+  }
+}
+
+function spawnFloatingRam(x, y) {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const el = document.createElement('span')
+  el.className = 'ram-float'
+  el.setAttribute('aria-hidden', 'true')
+  el.textContent = 'राम'
+  const drift = Math.round((Math.random() - 0.5) * 34)
+  el.style.setProperty('--rx', Math.round(x) + 'px')
+  el.style.setProperty('--ry', Math.round(y) + 'px')
+  el.style.setProperty('--rdrift', drift + 'px')
+  document.body.append(el)
+  setTimeout(() => el.remove(), reduced ? 420 : 1200)
+}
+
+function spawnMalaCelebration() {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const existing = document.querySelector('.mala-celebration')
+  if (existing) existing.remove()
+  const wrap = document.createElement('div')
+  wrap.className = 'mala-celebration'
+  wrap.setAttribute('role', 'status')
+  wrap.setAttribute('aria-live', 'polite')
+
+  if (!reduced) {
+    const w1 = document.createElement('i')
+    w1.className = 'cel-wave'
+    const w2 = document.createElement('i')
+    w2.className = 'cel-wave w2'
+    wrap.append(w1, w2)
+
+    const phrases = ['राम', 'राम राम', 'जय श्री राम', 'राम', 'राम राम', 'श्री राम']
+    const count = 28
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25
+      const radius = Math.min(window.innerWidth, window.innerHeight) * (0.28 + (i % 4) * 0.14)
+      const cx = Math.round(Math.cos(ang) * radius)
+      const cy = Math.round(Math.sin(ang) * radius)
+      const rot = Math.round((Math.random() - 0.5) * 28)
+      const s = document.createElement('span')
+      s.className = 'cel-ram'
+      s.textContent = phrases[i % phrases.length]
+      s.style.setProperty('--cx', cx + 'px')
+      s.style.setProperty('--cy', cy + 'px')
+      s.style.setProperty('--crot', rot + 'deg')
+      s.style.setProperty('--cdur', (2.0 + (i % 5) * 0.22).toFixed(2) + 's')
+      s.style.setProperty('--cdel', ((i % 6) * 0.06).toFixed(2) + 's')
+      wrap.append(s)
+    }
+
+    for (let j = 0; j < 26; j++) {
+      const p = document.createElement('b')
+      p.className = 'cel-petal'
+      p.style.left = ((j * 37) % 100) + '%'
+      p.style.setProperty('--px', Math.round((Math.random() - 0.5) * 140) + 'px')
+      p.style.setProperty('--pdur', (2.2 + (j % 4) * 0.35).toFixed(2) + 's')
+      p.style.setProperty('--pdel', ((j % 7) * 0.09).toFixed(2) + 's')
+      wrap.append(p)
+    }
+  }
+
+  const banner = document.createElement('div')
+  banner.className = 'cel-banner'
+  banner.textContent = t('॥ एक माला पूर्ण · जय श्री राम ॥', '॥ एक माळ पूर्ण · जय श्री राम ॥', '॥ One Mala Complete · Jai Shri Ram ॥')
+  wrap.append(banner)
+
+  document.body.append(wrap)
+  setTimeout(() => wrap.remove(), reduced ? 1800 : 3250)
+}
+
+function my() {
+  const days = { ...(person?.days || {}) }
+  let pending = 0
+  if (person) {
+    for (const [d, n] of Object.entries(read())) {
+      const p = Math.max(0, Number(n) - (person.acks?.[d] || 0))
+      days[d] = (days[d] || 0) + p
+      pending += p
+    }
+  }
+  const sum = Object.values(days).reduce((a, b) => a + Number(b || 0), 0)
+  const event = Object.entries(days).reduce((a, [d, n]) => a + (phase(d) === 'event' ? Number(n || 0) : 0), 0)
+  return { sum, days, pending, event }
+}
+
+function maybeCelebrateGoal(eventTotal) {
+  if (local || !Number.isFinite(eventTotal) || eventTotal < goal) return
+  if (localStorage.getItem('jai-goal-celebrated-v1') === '1') return
+  localStorage.setItem('jai-goal-celebrated-v1', '1')
+  if (!led && !$('dialog')?.open) {
+    message(
+      t(
+        'एक करोड़ राम नाम जप का सामूहिक संकल्प पूर्ण हुआ। सभी आगे के जाप सहेजे जा रहे हैं। जय श्री राम।',
+        'एक कोटी रामनाम जप संकल्प पूर्ण झाला. पुढील सर्व जप जतन केले जात आहेत. जय श्री राम.',
+        'The collective one crore Ram Naam Jap goal has been reached. All further contributions continue to be saved. Jai Shri Ram.'
+      ),
+      t('संकल्प पूर्ण · जय श्री राम', 'संकल्प पूर्ण · जय श्री राम', 'Goal Reached · Jai Shri Ram')
+    )
+  }
+}
+
+function paint() {
+  const { sum, pending } = my()
+  const currentDay = day()
+  const currentPhase = phase(currentDay)
+  const isPracticePhase = currentPhase === 'practice'
+  if (window.challenge) window.challenge.refresh(my().days, currentDay, person ? cache() : 'visitor')
+  if (window.sankalp) {
+    window.sankalp.update({ sum, phase: currentPhase, local, online, event: shared.event, practice: shared.practice })
+  } else if ($('#total')) {
+    const combined = Number.isSafeInteger(shared.event) ? shared.event : null
+    const n = local ? null : combined
+    if (local) $('#total').textContent = t('स्थानीय', 'स्थानिक', 'Local')
+    else if (n != null) animate($('#total'), n)
+    else $('#total').textContent = t('प्रतीक्षा', 'प्रतीक्षा', 'Waiting')
+    if ($('#target')) $('#target').hidden = n == null
+    if ($('.meter')) $('.meter').hidden = n == null
+    const state = local ? t('ऑफलाइन', 'ऑफलाइन', 'Offline') : online ? t('● लाइव', '● थेट', '● Live') : navigator.onLine ? t('● कनेक्शन हो रहा है', '● जोडणी सुरू आहे', 'Connecting') : t('ऑफलाइन', 'ऑफलाइन', 'Offline')
+    if ($('#status')) $('#status').textContent = state + (local ? '' : ' · ' + t('श्री रामकथा महासंकल्प', 'श्रीरामकथा महासंकल्प', 'Collective Sankalp'))
+    if ($('#refresh')) {
+      $('#refresh').textContent = local
+        ? t('स्थानीय जाप • संकल्प में नहीं जुड़ता', 'स्थानिक जप • संकल्पात मोजला जात नाही', 'Local Jap • excluded from goal')
+        : !online
+          ? t('सर्वर की पुष्टि बाकी है', 'सर्व्हरची पुष्टी बाकी', 'Server confirmation pending')
+          : t('आपका योगदान', 'तुमचे योगदान', 'Your contribution') + ' · ' + fmt(Object.entries(person?.days || {}).reduce((v, [, x]) => v + Number(x || 0), 0))
+    }
+    const pct = n == null ? 0 : Math.min((n / goal) * 100, 100)
+    if ($('.meter i')) $('.meter i').style.width = pct + '%'
+    $('.meter')?.setAttribute('aria-valuenow', pct.toFixed(2))
+    if ($('#percent')) $('#percent').textContent = n == null ? '' : pct.toFixed(2) + '%'
+  }
+  const bead = sum ? ((sum - 1) % 108) + 1 : 0
+  const round = Math.floor(sum / 108)
+  animate($('#bead'), bead)
+  animate($('#round'), round)
+  $('#round')?.classList.toggle('lit', sum >= 108)
+
+  document.body.dataset.count = String(sum)
+  document.body.dataset.bead = String(bead)
+  document.body.dataset.round = String(round)
+  document.body.dataset.phase = currentPhase
+
+  if (!led && typeof window.advance === 'function') window.advance(sum)
+
+  if (person && !local) {
+    const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
+    const expired = Object.entries(read()).some(([d, v]) => Number(v) > (person.acks?.[d] || 0) && d < yesterdayIST)
+    if (expired) {
+      error = t('पुराने जाप केवल इस फ़ोन पर सहेजे गए हैं', 'पूर्वीचे जप फक्त या फोनवर जतन आहेत', 'Expired entries kept on this device')
+    }
+  }
+
+  const modePrefix = local ? t('अभ्यास', 'सराव', 'Practice') : person?.guest ? guestName : person?.name || ''
+  if ($('#roundLabel')) {
+    $('#roundLabel').textContent = (modePrefix ? modePrefix + ' · ' : '') + t('इस माला में', 'या माळेत', 'This round')
+  }
+  setTapLabel(person ? ramLabel : startLabel)
+  if ($('#note')) {
+    $('#note').textContent =
+      error ||
+      (pending && !local && (!online || pending > 30)
+        ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
+        : sum && sum % 108 === 0
+          ? t('माला पूर्ण · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
+          : t('कहीं भी स्पर्श करें · एक जाप', 'कुठेही स्पर्श करा · एक जप', 'Tap anywhere · One Jap'))
+  }
+
+  if (!local && typeof shared.event === 'number') {
+    const combinedTotal = shared.event
+    maybeCelebrateGoal(combinedTotal)
+    window.japPlatform?.maybeCelebrateOneCrore(combinedTotal, modal)
+  }
+}
+
+async function request(route, data) {
+  const opts = { cache: 'no-store', signal: AbortSignal.timeout?.(12000) }
+  if (data) {
+    opts.method = 'POST'
+    opts.headers = { 'Content-Type': 'application/json' }
+    opts.body = JSON.stringify({ ...data, device })
+  }
+  const r = await fetch('/api/jap?op=' + route, opts)
+  if (!r.ok) throw r.status
+  return r.json()
+}
+
+const useFirestore = () => apiMode === 'firestore' && !!auth?.hasFirestore
+
+function registration() {
+  if (window.japPlatform?.openOtpModal) {
+    return window.japPlatform.openOtpModal({
+      modal,
+      $,
+      auth,
+      reconnect: async()=>{await reconnect();return auth},
+      local,
+      onJoined: mem => {
+        memberId = mem.memberId
+        person = mem
+        if (!local) localStorage.setItem('jaiMemberId', memberId)
+        apiMode = 'firestore'
+        $('dialog')?.close()
+        paint()
+        sync()
+      },
+    })
+  }
+  const savedName = localStorage.getItem('jaiMemberName') || ''
+  const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
+  modal(
+    '<h2>' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाईलने सहभागी व्हा', 'Join with Name & Phone') + '</h2>' +
+    '<form id="join">' +
+    '<label>' + t('पूरा नाम', 'पूर्ण नाव', 'Full name') + '<input id="name" required maxlength="70" autocomplete="name" value="' + savedName.replace(/"/g, '&quot;') + '" placeholder="' + t('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma') + '"></label>' +
+    '<label>' + t('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Indian mobile (+91)') + '<input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" required value="' + savedPhone.replace(/"/g, '&quot;') + '" placeholder="9876543210"><small class="phone-hint">' + t('कोई OTP नहीं लगेगा — सीधे 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'OTP आवश्यक नाही — थेट 10-अंकी भारतीय मोबाईल क्रमांक भरा.', 'No OTP required — enter your 10-digit Indian mobile number directly.') + '</small></label>' +
+    '<output></output>' +
+    '<button type="submit">' + t('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + '</button>' +
+    '</form>'
+  )
+  const form = $('#join')
+  if (!form) return
+  form.onsubmit = async e => {
+    e.preventDefault()
+    const phone10 = normalizePhone10($('#phone')?.value || '')
+    const name = ($('#name')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
+    const out = form.querySelector('output')
+    if (!/\p{L}/u.test(name) || !phone10) {
+      if (out) out.textContent = t('कृपया सही नाम और वैध 10-अंकों का भारतीय मोबाइल नंबर (6–9 से शुरू) भरें।', 'कृपया योग्य नाव आणि वैध 10-अंकी भारतीय मोबाईल क्रमांक भरा.', 'Please enter a valid name and 10-digit Indian mobile number (starting 6–9).')
+      return
+    }
+    if (local) {
+      person = { memberId: phone10, name, phone: '+91' + phone10, guest: false, acks: {}, days: {} }
+      memberId = phone10
+      $('dialog')?.close()
+      paint()
+      return
+    }
+    const submitBtn = form.querySelector('button[type="submit"]')
+    if (submitBtn) submitBtn.disabled = true
+    try {
+      if (!auth) await reconnect()
+      if (!auth?.hasFirestore) {
+        if (out) out.textContent = t('डेटाबेस से कनेक्शन नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।', 'डेटाबेसशी जोडणी होऊ शकली नाही.', 'Database connection unavailable. Please try again.')
+        if (submitBtn) submitBtn.disabled = false
+        return
+      }
+      apiMode = 'firestore'
+      const mem = await auth.upsertMember({ name, phone: phone10 })
+      memberId = mem.memberId
+      person = mem
+      localStorage.setItem('jaiMemberId', memberId)
+      localStorage.setItem('jaiMemberName', name)
+      localStorage.setItem('jaiMemberPhone', phone10)
+      $('dialog')?.close()
+      paint()
+      sync()
+    } catch {
+      if (submitBtn) submitBtn.disabled = false
+      if (out) out.textContent = again
+    }
+  }
+}
+
+function enter() {
+  const canSign = !!auth?.hasFirestore && !local
+  modal(
+    '<h2>' + t('श्री राम नाम जप से जुड़ें', 'श्री रामनाम जपात सहभागी व्हा', 'Join Shri Ram Naam Jap') + '</h2>' +
+    '<p>'+t('अपनी साधना किसी भी फ़ोन पर पाने के लिए मोबाइल नंबर सत्यापित करें।','कोणत्याही फोनवर साधना पाहण्यासाठी मोबाइल क्रमांक सत्यापित करा.','Verify your number to restore your history on another phone.')+'</p>' +
+    '<button id="member">' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाईलने सहभागी व्हा', 'Name & Mobile (No OTP)') + '</button>' +
+    '<button id="guest">' + guestName + '</button>' +
+    '<p>' + t('नाम या नंबर नहीं — फिर भी आपके जाप सामूहिक संकल्प में जुड़ेंगे।', 'नाव किंवा नंबर नाही — तरीही तुमचे जप सामूहिक संकल्पात जोडले जातील.', 'No name or phone needed — still syncs with the collective counter.') + '</p>' +
+    '<button id="practice">' + t('केवल इस फ़ोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this device') + '</button>' +
+    '<p id="warn" role="status"></p>'
+  )
+  const warnEl = $('#warn')
+  const warn = () => {
+    if (warnEl) warnEl.textContent = t('लाइव डेटाबेस कनेक्शन तैयार हो रहा है। कृपया एक क्षण प्रतीक्षा करें या नीचे से अभ्यास चुनें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
+  }
+  if (!canSign && !local && warnEl) {
+    warn()
+    const retry = document.createElement('button')
+    retry.type = 'button'
+    retry.id = 'retryJap'
+    retry.dataset.testid = 'retry-connect'
+    retry.textContent = t('पुनः कनेक्ट करें', 'पुन्हा जोडा', 'Retry connection')
+    retry.onclick = async () => {
+      retry.disabled = true
+      await reconnect()
+      retry.disabled = false
+      if (auth?.hasFirestore && !local) enter()
+      else warn()
+    }
+    warnEl.after(retry)
+  }
+  if ($('#member')) {
+    $('#member').onclick = () => registration()
+  }
+  if ($('#guest')) {
+    $('#guest').onclick = async () => {
+      const gBtn = $('#guest')
+      if (gBtn) gBtn.disabled = true
+      try {
+        if (!auth) await reconnect()
+        if (!auth?.hasFirestore) {
+          warn()
+          if (gBtn) gBtn.disabled = false
+          return
+        }
+        apiMode = 'firestore'
+        const gid = getOrCreateGuestId()
+        const mem = await auth.upsertMember({ name: guestName, guestId: gid })
+        memberId = mem.memberId
+        person = mem
+        localStorage.setItem('jaiMemberId', memberId)
+        $('dialog')?.close()
+        paint()
+        sync()
+      } catch {
+        if (gBtn) gBtn.disabled = false
+        if (warnEl) warnEl.textContent = again
+      }
+    }
+  }
+  if ($('#practice')) {
+    $('#practice').onclick = () => {
+      local = true
+      person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
+      $('dialog')?.close()
+      paint()
+    }
+  }
+}
+
+async function runSyncLocked() {
+  if (local || busy || document.hidden || Date.now() < (sync.retry || 0)) return
+  busy = true
+  try {
+    if (auth?.hasFirestore) {
+      apiMode = 'firestore'
+      const result = await auth.readGlobals()
+      if (local) return
+      shared = result
+      offset = shared.now - Date.now()
+      online = true
+      if (person && memberId && !local) {
+        const queue = read()
+        const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
+        const d = Object.keys(queue)
+          .sort()
+          .find(k => Number(queue[k]) > (person.acks?.[k] || 0) && k >= yesterdayIST)
+        if (d) {
+          const upto = Math.min(Number(queue[d]), (person.acks?.[d] || 0) + 32)
+          const updated = await auth.recordMemberCount(memberId, d, upto)
+          if (updated && person && updated.memberId===memberId) {
+            const prevMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
+            person = updated
+            const nextMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
+            if (window.japPlatform?.getLeaderboardConsent?.() && auth.upsertLeaderboardEntry) {
+              auth.upsertLeaderboardEntry(memberId, {
+                displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
+                totalJap: Number(person.totalJap || 0),
+                todayJap: Number(person.days?.[d] || 0),
+                day: d,
+                verified: !person.guest,
+                consent: true,
+              }).catch(() => {})
+            }
+            if (window.japPlatform?.getLeaderboardConsent?.() && nextMalas > prevMalas && auth.recordActivityMilestone && (nextMalas === 1 || nextMalas % 11 === 0 || nextMalas % 108 === 0)) {
+              auth.recordActivityMilestone({
+                displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
+                milestoneMalas: nextMalas,
+                day: d,
+              })
+            }
+          }
+          error = ''
+        }
+      }
+      sync.fail = 0
+      return
+    }
+    const result = await request('total')
+    if (local) return
+    if (![result.now, result.event, result.practice].every(Number.isSafeInteger)) throw Error('invalid totals')
+    shared = result
+    offset = shared.now - Date.now()
+    online = true
+    sync.fail = 0
+  } catch {
+    online = false
+    sync.fail = Math.min(4, (sync.fail || 0) + 1)
+    sync.retry = Date.now() + 2000 * 2 ** sync.fail + Math.floor(Math.random() * 600)
+  } finally {
+    busy = false
+    paint()
+  }
+}
+
+function sync() {
+  if (navigator.locks?.request) {
+    navigator.locks.request('jai-om-sync-lock', { ifAvailable: true }, async lock => {
+      if (!lock) return
+      await runSyncLocked()
+    }).catch(() => {})
+  } else {
+    runSyncLocked()
+  }
+}
+
+function count(evtOrX, maybeY) {
+  if (led || performance.now() - last < 150) return
+  if (!person) return enter()
+  last = performance.now()
+
+  // Compute exact tap coordinates for floating "राम"
+  let fx = window.innerWidth / 2
+  let fy = window.innerHeight * 0.45
+  if (typeof evtOrX === 'number' && typeof maybeY === 'number') {
+    fx = evtOrX
+    fy = maybeY
+  } else if (evtOrX && typeof evtOrX.clientX === 'number' && (evtOrX.clientX > 0 || evtOrX.clientY > 0)) {
+    fx = evtOrX.clientX
+    fy = evtOrX.clientY
+  } else if ($('#tap')) {
+    const r = $('#tap').getBoundingClientRect()
+    fx = r.left + r.width / 2
+    fy = r.top + r.height / 2
+  }
+
+  const queue = read()
+  const d = day()
+  queue[d] = Math.max(Number(queue[d] || 0), person.acks?.[d] || 0) + 1
+  try {
+    localStorage.setItem(cache(), JSON.stringify(queue))
+  } catch {
+    message(again)
+    return
+  }
+
+  const nextSum = my().sum
+  window.japPlatform?.idbPutDay?.(d, queue[d])
+  paint()
+  spawnFloatingRam(fx, fy)
+  if (nextSum > 0 && nextSum % 108 === 0) {
+    spawnMalaCelebration()
+  }
+  navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
+  if (sound) {
+    try {
+      ctx ??= new AudioContext()
+      const o = ctx.createOscillator()
+      const g = ctx.createGain()
+      o.frequency.value = nextSum % 108 ? 540 : 820
+      g.gain.value = 0.05
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4)
+      o.connect(g).connect(ctx.destination)
+      o.start()
+      o.stop(ctx.currentTime + 0.45)
+    } catch {}
+  }
+  if (!local && online) sync()
+}
+
+// Tap button counts with button center coordinates
+if ($('#tap')) {
+  $('#tap').onclick = e => {
+    const r = $('#tap').getBoundingClientRect()
+    count(r.left + r.width / 2, r.top + 8)
+    e.stopPropagation()
+  }
+}
+
+// Touch/click ANYWHERE inside .sanctum (including #ring, arches, pillars, diyas, courtyard) counts ONCE!
+const bindSanctumTap = () => {
+  const sanctum = $('.sanctum')
+  const ringEl = $('#ring')
+  if (ringEl) {
+    ringEl.onclick = e => {
+      e.stopPropagation()
+      count(e)
+    }
+  }
+  if (sanctum) {
+    sanctum.onclick = e => {
+      if (e.target.closest('button:not(#ring), a')) return
+      count(e)
+    }
+  }
+}
+bindSanctumTap()
+
+if ($('#sound')) {
+  $('#sound').onclick = () => {
+    sound = !sound
+    $('#sound').setAttribute('aria-pressed', String(sound))
+    $('#waves')?.setAttribute('d', sound ? 'M16 8Q20 12 16 16M19 5Q26 12 19 19' : 'M16 9L22 15M16 15L22 9')
+  }
+}
+
+function confirmSignOut(pending) {
+  modal(
+    '<h2>' + t('लॉग आउट की पुष्टि', 'बाहेर पडण्याची खात्री', 'Confirm sign out') + '</h2>' +
+    '<p>' +
+    t(
+      'कुछ जाप (' + fmt(pending) + ') अभी सर्वर पर सिंक नहीं हुए हैं। लॉग आउट करने से पहले उन्हें सिंक होने दें या फिर जारी रखें।',
+      'काही जप (' + fmt(pending) + ') अजून सिंक झालेले नाहीत. तरीही बाहेर पडायचे का?',
+      fmt(pending) + ' Jap are not yet synced. Keep this tab open to sync, or sign out anyway.'
+    ) +
+    '</p>' +
+    '<div class="btn-group">' +
+    '<button type="button" id="cancelOut">' + t('रद्द करें', 'रद्द करा', 'Cancel') + '</button>' +
+    '<button type="button" id="confirmOut" class="danger">' + t('लॉग आउट करें', 'बाहेर पडा', 'Sign out') + '</button>' +
+    '</div>'
+  )
+  if ($('#cancelOut')) $('#cancelOut').onclick = () => $('dialog')?.close()
+  if ($('#confirmOut')) {
+    $('#confirmOut').onclick = () => {
+      person = null
+      memberId = ''
+      localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+      $('dialog')?.close()
+      paint()
+    }
+  }
+}
+
+if ($('#leaders')) {
+  $('#leaders').onclick = () => {
+    window.japPlatform?.openLeaderboard({ modal, $, auth, memberId, person, my })
+  }
+}
+
+if ($('#history')) {
+  $('#history').onclick = () => {
+    if (!person) return enter()
+    if (window.japPlatform?.openDashboard) {
+      return window.japPlatform.openDashboard({
+        modal,
+        $,
+        person,
+        memberId,
+        auth,
+        my,
+        local,
+        offset,
+        onOpenOtp: () => registration(),
+        onSignOut: pend => {
+          if (!local && pend > 0) return confirmSignOut(pend)
+          person = null
+          memberId = ''
+          localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+          $('dialog')?.close()
+          paint()
+        },
+      })
+    }
+    const { days, sum, event, pending } = my()
+    const sortedAsc = Object.entries(days).filter(([, n]) => Number(n) > 0).sort(([a], [b]) => a.localeCompare(b))
+    let accum = 0
+    const enriched = sortedAsc.map(([d, rawN]) => {
+      const n = Number(rawN)
+      const prevMalas = Math.floor(accum / 108)
+      accum += n
+      const cumMalas = Math.floor(accum / 108)
+      return { d, n, dayMalas: cumMalas - prevMalas, cumMalas, phase: phase(d) }
+    })
+
+    const rowsHtml = enriched.length
+      ? '<div class="hist-list">' +
+        enriched
+          .slice()
+          .reverse()
+          .map(
+            r =>
+              '<div class="hist-row"><div>' +
+              r.d +
+              '<small>' +
+              phaseLabel(r.phase) +
+              ' · ' +
+              t('कुल माला: ', 'एकूण माळा: ', 'Cumulative: ') +
+              fmt(r.cumMalas) +
+              '</small></div><b>' +
+              fmt(r.n) +
+              ' · +' +
+              fmt(r.dayMalas) +
+              ' ' +
+              t('माला', 'माळा', 'Mala') +
+              '</b></div>'
+          )
+          .join('') +
+        '</div>'
+      : '<p>' + t('अभी कोई जाप दर्ज नहीं है।', 'अजून कोणताही जप नोंदलेला नाही.', 'No Jap recorded yet.') + '</p>'
+
+    const phoneRow = !person.guest && person.phone ? '<br><small style="color:#ffdca3">' + person.phone + '</small>' : ''
+    modal(
+      '<h2 id="histName"></h2>' +
+      '<p>' +
+      fmt(sum) + ' ' + t('कुल जाप', 'एकूण जप', 'total Jap') +
+      ' · ' + fmt(Math.floor(sum / 108)) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'completed Mala') +
+      phoneRow +
+      '<br>' + t('कथा योगदान', 'कथा योगदान', 'Event contribution') + ': ' + fmt(event) +
+      (!local ? '<br>' + t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ': ' + fmt(pending) : '') +
+      '</p>' +
+      rowsHtml +
+      '<div class="btn-group">' +
+      (!local && !person.guest && sum > 0
+        ? '<button type="button" id="dlCert">' + t('प्रमाणपत्र डाउनलोड', 'प्रमाणपत्र डाउनलोड', 'Download certificate') + '</button>'
+        : '') +
+      '<button type="button" id="leave">' + t('लॉग आउट', 'बाहेर पडा', 'Sign out') + '</button>' +
+      '</div>'
+    )
+    if ($('#histName')) $('#histName').textContent = person.guest ? guestName : person.name
+    const certBtn = $('#dlCert')
+    if (certBtn) {
+      certBtn.onclick = async () => {
+        await document.fonts.ready
+        const verifiedSum = my().sum
+        const verifiedMalas = Math.floor(verifiedSum / 108)
+        const c = document.createElement('canvas')
+        c.width = 1200; c.height = 850
+        const g = c.getContext('2d')
+        const grad = g.createLinearGradient(0, 0, 1200, 850)
+        grad.addColorStop(0, '#2a0414'); grad.addColorStop(1, '#580d1e')
+        g.fillStyle = grad; g.fillRect(0, 0, 1200, 850)
+        g.strokeStyle = '#ffd68a'; g.lineWidth = 10; g.strokeRect(32, 32, 1136, 786)
+        g.lineWidth = 2; g.strokeRect(52, 52, 1096, 746)
+        g.textAlign = 'center'
+        g.fillStyle = '#ffd68a'; g.font = '700 32px Jai, sans-serif'
+        g.fillText('जय ॐ सेवा संस्था · नालासोपारा (पूर्व)', 600, 130)
+        g.fillStyle = '#fff8eb'; g.font = '700 62px Eczar, serif'
+        g.fillText(t('राम नाम जप साधना प्रमाणपत्र', 'रामनाम जप साधना प्रमाणपत्र', 'Ram Naam Jap Certificate'), 600, 235)
+        g.fillStyle = '#e7eef8'; g.font = '600 28px Jai, sans-serif'
+        g.fillText(t('राम नाम जप प्रगति', 'रामनाम जप प्रगती', 'Devotional Jap Progress'), 600, 315)
+        g.fillStyle = '#ffc477'; g.font = '700 54px Eczar, serif'
+        g.fillText(String(person.name).slice(0, 36), 600, 415)
+        g.fillStyle = '#fff8eb'; g.font = '700 40px Jai, sans-serif'
+        g.fillText(fmt(verifiedSum) + ' ' + t('जाप', 'जप', 'Jap') + '  ·  ' + fmt(verifiedMalas) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'Completed Malas'), 600, 515)
+        g.fillStyle = '#e7eef8'; g.font = '500 24px Jai, sans-serif'
+        g.fillText(t('संगीतमय श्री रामकथा 2027 · पूज्य श्री राजन जी महाराज', 'संगीतमय श्रीरामकथा 2027 · पूज्य श्री राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Shri Rajan Ji Maharaj'), 600, 625)
+        g.fillStyle = '#ffd68a'; g.font = '600 22px Jai, sans-serif'
+        g.fillText(day() + ' IST  ·  ' + t('आयोजक: अमित ओमप्रकाश दुबे', 'आयोजक: अमित ओमप्रकाश दुबे', 'Organiser: Amit Omprakash Dube'), 600, 710)
+        const a = document.createElement('a')
+        a.download = 'ram-naam-jap-certificate.png'
+        a.href = c.toDataURL('image/png')
+        a.click()
+      }
+    }
+    if ($('#leave')) {
+      $('#leave').onclick = () => {
+        if (!local && pending > 0) return confirmSignOut(pending)
+        person = null
+        memberId = ''
+        localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+        $('dialog')?.close()
+        paint()
+      }
+    }
+  }
+}
+
+if ($('#pledge')) {
+  $('#pledge').onclick = () => {
+    if (window.japPlatform?.openSankalp) {
+      return window.japPlatform.openSankalp({
+        modal,
+        $,
+        sum: my().sum,
+        sankalpDetailHtml: window.sankalp?.detail() || '',
+        languagesHtml: languages,
+        bindLang,
+      })
+    }
+    modal(
+      '<h2>' + ($('.eyebrow')?.textContent || titleJap) + '</h2>' + (window.sankalp?.detail() || '') +
+      '<p>' +
+      t(
+        '22–30 जनवरी 2027 · भारतीय समय (IST)। अभ्यास पहले अलग गिना जाता है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं।',
+        '22–30 जानेवारी 2027 · भारतीय वेळ (IST). सराव वेगळा मोजला जातो. 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात.',
+        '22–30 January 2027 IST. Practice before the event is counted separately. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal.'
+      ) +
+      '</p>' +
+      languages +
+      '<div class="btn-group">' +
+      '<a href="live.html">' + t('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)') + '</a>' +
+      '</div>'
+    )
+    bindLang()
+  }
+}
+
+function getCanonicalJapUrl() {
+  if (serverConfig?.canonicalOrigin) return serverConfig.canonicalOrigin.replace(/\/+$/, '') + '/jap.html'
+  if (location.protocol.startsWith('http')) return new URL('jap.html', location.origin + '/').href
+  return 'https://amit-dube.vercel.app/jap.html'
+}
+
+function qr(url) {
+  const q = qrcode(0, 'M')
+  q.addData(url)
+  q.make()
+  return q.createImgTag(6, 24, 'QR')
+}
+
+if ($('#share')) {
+  $('#share').onclick = () => {
+    const targetUrl = getCanonicalJapUrl()
+    modal(
+      '<h2>' + titleJap + '</h2>' +
+      qr(targetUrl) +
+      '<p id="qrUrlText" style="font-size:12.5px;word-break:break-all;color:#ffdfb0;margin:8px 0 4px"></p>' +
+      '<div class="btn-group">' +
+      '<button type="button" id="copyJapUrl">' + t('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
+      '<a class="primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' +
+      encodeURIComponent(t('अमित दुबे • श्री रामकथा, नालासोपारा | २२–३० जनवरी २०२७ • एक करोड़ राम नाम जप में जुड़ें', 'अमित दुबे • श्रीरामकथा, नालासोपारा | २२–३० जानेवारी २०२७ • एक कोटी रामनाम जपात सहभागी व्हा', 'Amit Dube • Nalasopara Ramkatha | 22–30 Jan 2027 • Join the one crore Ram Naam Jap pledge') + ' ' + targetUrl) +
+      '">WhatsApp</a>' +
+      '</div>'
+    )
+    if ($('#qrUrlText')) $('#qrUrlText').textContent = targetUrl
+    if ($('#copyJapUrl')) {
+      $('#copyJapUrl').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(targetUrl)
+          $('#copyJapUrl').textContent = t('कॉपी हो गया ✓', 'कॉपी झाले ✓', 'Copied ✓')
+        } catch {}
+      }
+    }
+  }
+}
+
+if (led) {
+  document.body.classList.add('led')
+  const renderLedQr = () => {
+    const targetUrl = getCanonicalJapUrl()
+    if ($('#code')) $('#code').innerHTML = targetUrl ? qr(targetUrl) : ''
+    if ($('#screenNote')) $('#screenNote').textContent = ''
+  }
+  renderLedQr()
+  if ($('#full')) {
+    $('#full').onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen?.()
+  }
+}
+
+if (!local && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {})
+}
+
+let connection
+function reconnect(){
+  if(local||auth)return Promise.resolve(auth)
+  if(!connection)connection=initializeJap().finally(()=>{connection=null})
+  return connection
+}
+async function initializeJap() {
+  try {
+    const valid=c=>c?.apiKey && c?.appId && c?.projectId==='gen-lang-client-0902016057' && c?.firestoreDatabaseId==='ai-studio-b0448c73-0ffa-421e-baaf-f24d3b06a5c9'
+    let c=await fetch('./firebase-applet-config.json',{cache:'no-store',signal:AbortSignal.timeout?.(6500)}).then(r=>r.ok?r.json():null).catch(()=>null)
+    if(!valid(c))c=await request('config')
+    if(!valid(c))throw Error('Missing Firebase settings')
+    if (c) {
+      serverConfig = c
+      if (led && $('#code')) {
+        const targetUrl = getCanonicalJapUrl()
+        if (targetUrl) $('#code').innerHTML = qr(targetUrl)
+      }
+      if (c.apiKey && c.projectId) {
+        const next=(await import('./jap-auth.js')).login(c,()=>{
+          if(auth && person && !local && memberId!==auth.identity()){memberId='';person=null;paint()}
+        },lang)
+        await next.ready
+        if(local)return
+        auth=next
+        if (auth.hasFirestore) {
+          apiMode = 'firestore'
+          if (unsubGlobals) unsubGlobals()
+          unsubGlobals = auth.subscribeGlobals(
+            data => {
+              shared = data
+              offset = shared.now - Date.now()
+              online = true
+              paint()
+            },
+            () => {}
+          )
+          // Restore only the authenticated identity
+          const savedId = auth.identity()
+          if (savedId && !person) {
+            try {
+              const existing = await auth.getMember(savedId)
+              if (existing) {
+                memberId = existing.memberId
+                person = existing
+              } else {
+                localStorage.removeItem('jaiMemberId')
+              }
+            } catch {}
+          }
+          sync.retry = 0
+          sync.fail = 0
+          sync()
+        }
+      }
+    }
+  } catch (err) {console.warn('Jap initialization unavailable',err?.code||err?.name)}
+}
+
+reconnect()
+addEventListener('online', reconnect)
+if (!local) setInterval(() => { if (!document.hidden) reconnect() }, 30000)
+
+addEventListener('storage', paint)
+addEventListener('online', sync)
+document.addEventListener('visibilitychange', sync)
+paint()
+sync()
+if (!local) setInterval(sync, 4500 + Math.random() * 900)
+if (!local && !led) {
+  const sessionKey = localStorage.getItem('jaiPresenceId') || (() => {
+    const id = 'p_' + Math.random().toString(36).slice(2, 14) + Date.now().toString(36)
+    localStorage.setItem('jaiPresenceId', id)
+    return id
+  })()
+  const beat = () => {
+    if (!document.hidden && auth?.sendPresenceHeartbeat) auth.sendPresenceHeartbeat(sessionKey, 'jap')
+  }
+  setTimeout(beat, 2500)
+  setInterval(beat, 60000)
+}

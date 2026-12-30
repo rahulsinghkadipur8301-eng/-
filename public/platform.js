@@ -94,11 +94,11 @@ window.japPlatform = (() => {
   }
 
   function getLeaderboardConsent() {
-    return localStorage.getItem('jaiLeaderboardConsent') !== '0'
+    return localStorage.getItem('jaiConsent:'+localStorage.getItem('jaiMemberId')) === '1'
   }
 
   function setLeaderboardConsent(val) {
-    localStorage.setItem('jaiLeaderboardConsent', val ? '1' : '0')
+    localStorage.setItem('jaiConsent:'+localStorage.getItem('jaiMemberId'), val ? '1' : '0')
   }
 
   function getShareBaseUrl() {
@@ -274,11 +274,15 @@ window.japPlatform = (() => {
       `<label class="pf-consent"><input type="checkbox" id="pfLbConsent" ${consentOn ? 'checked' : ''}><span>${trLocal('सार्वजनिक लीडरबोर्ड पर केवल मेरा नाम और जप संख्या दिखाएँ (फ़ोन कभी नहीं दिखेगा)।', 'सार्वजनिक लीडरबोर्डवर फक्त माझे नाव व जप संख्या दाखवा (मोबाईल कधीही नाही).', 'Show only my display name & count on the public leaderboard (phone never shown).')}</span></label>` +
       `<div id="pfDashMsg" class="auth-err-text"></div>` +
       `<div class="btn-group">` +
-        (person.guest && onOpenOtp ? `<button type="button" id="pfLinkPhone">${trLocal('मोबाइल जोड़ें', 'मोबाईल जोडा', 'Link Phone')}</button>` : '') +
+        `<button type="button" id="pfOpenLbBtn" class="primary">${trLocal('शीर्ष भक्त (लीडरबोर्ड)', 'शीर्ष भक्त (लीडरबोर्ड)', 'Leaderboard')}</button>` +
+        (person.guest && onOpenOtp ? `<button type="button" id="pfLinkPhone">${trLocal('मोबाइल OTP जोड़ें', 'मोबाईल OTP जोडा', 'Link Phone OTP')}</button>` : '') +
         `<button type="button" id="pfShareDash">${trLocal('WhatsApp साझा', 'WhatsApp शेअर', 'WhatsApp Share')}</button>` +
         `<button type="button" id="pfSignOutBtn">${trLocal('लॉग आउट', 'बाहेर पडा', 'Sign out')}</button>` +
       `</div>`
     )
+    if ($('#pfOpenLbBtn')) {
+      $('#pfOpenLbBtn').onclick = () => openLeaderboard({ modal, $, auth, memberId, person, my })
+    }
     const titleEl = $('#pfDashTitle')
     if (titleEl) titleEl.textContent = person.guest ? trLocal('मेरी जाप यात्रा (अनाम)', 'माझी जप यात्रा (अनामिक)', 'My Jap Journey (Guest)') : person.name
 
@@ -305,7 +309,7 @@ window.japPlatform = (() => {
           if (lbChk.checked) {
             await auth.upsertLeaderboardEntry(memberId, {
               displayName: person.guest ? trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
-              totalJap: sum,
+              totalJap: person.totalJap,
               todayJap: todayCount,
               day: todayKey,
               verified: !person.guest,
@@ -341,12 +345,15 @@ window.japPlatform = (() => {
     if ($('#pfSignOutBtn')) $('#pfSignOutBtn').onclick = () => onSignOut?.(stats.pending || 0)
   }
 
-  function openSankalp({ modal, $, sum, sankalpDetailHtml, languagesHtml, bindLang }) {
+  function openSankalp({ modal, $, sum, sankalpDetailHtml, languagesHtml, bindLang, onOpenLeaderboard }) {
     const cur = getPersonalSankalp()
     const currentMalas = Math.floor(Number(sum || 0) / 108)
     const doneInPlan = cur ? Math.max(0, currentMalas - Math.floor((cur.startSum || 0) / 108)) : 0
+    const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
     modal(
+      diyaHead +
       `<h2>${trLocal('एक करोड़ एवं मेरा संकल्प', 'एक कोटी व माझा संकल्प', 'Collective & Personal Sankalp')}</h2>` +
+      `<div class="v17-sankalp-eq"><span>${trLocal('१ करोड़ राम नाम =', '१ कोटी रामनाम =', '1 Crore Ram Naam =')}</span><strong>92,592 ${trLocal('माला', 'माळा', 'Malas')} + 64 ${trLocal('जप', 'जप', 'Jap')}</strong></div>` +
       (sankalpDetailHtml || '') +
       `<hr style="border:0;border-top:1px solid rgba(255,214,132,.25);margin:10px 0">` +
       `<p style="font-size:13px;color:#ffe29b;margin:0 0 6px">${trLocal('मेरा व्यक्तिगत संकल्प (माला)', 'माझा वैयक्तिक संकल्प (माळा)', 'Personal Sankalp (Malas)')}</p>` +
@@ -355,8 +362,11 @@ window.japPlatform = (() => {
       `<form id="pfSkForm" style="display:flex;gap:6px;margin-top:6px"><input id="pfSkCustom" type="number" min="1" max="100000" placeholder="${trLocal('अपना लक्ष्य लिखें', 'स्वतःचे उद्दिष्ट लिहा', 'Custom Malas')}"><button type="submit">${trLocal('सहेजें', 'जतन करा', 'Save')}</button></form>` +
       `<div id="pfSkMsg" class="auth-err-text"></div>` +
       (languagesHtml || '') +
-      `<div class="btn-group"><a href="live.html">${trLocal('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Live LED Screen')}</a><a href="?screen">${trLocal('QR मोड', 'QR मोड', 'QR Mode')}</a></div>`
+      `<div class="btn-group">` +
+        (onOpenLeaderboard ? `<button type="button" id="pfSkLbBtn">${trLocal('शीर्ष भक्त (लीडरबोर्ड)', 'शीर्ष भक्त (लीडरबोर्ड)', 'Top Bhakts (Leaderboard)')}</button>` : '') +
+        `<a href="live.html">${trLocal('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Live LED Screen')}</a><a href="?screen">${trLocal('QR मोड', 'QR मोड', 'QR Mode')}</a></div>`
     )
+    if ($('#pfSkLbBtn')) $('#pfSkLbBtn').onclick = () => onOpenLeaderboard?.()
     document.querySelectorAll('[data-sk]').forEach(b => {
       b.onclick = () => {
         const val = Number(b.getAttribute('data-sk') || 11)
@@ -411,7 +421,7 @@ window.japPlatform = (() => {
       ])
       if (tab === 'me') {
         const stats = my()
-        const idx = memberId ? rows.findIndex(r => r.id === memberId) : -1
+        const rankId=memberId?await auth.rankKey().catch(()=>''):'';const idx=rankId?rows.findIndex(r=>r.id===rankId):-1
         box.innerHTML =
           `<div class="pf-kpi-grid">` +
             `<div class="pf-kpi"><b>${idx >= 0 ? '#' + (idx + 1) : '—'}</b><span>${trLocal('मेरा स्थान', 'माझा क्रमांक', 'My Rank')}</span></div>` +
@@ -419,7 +429,11 @@ window.japPlatform = (() => {
           `</div>` +
           `<p style="font-size:12px;color:#f3d8b8">${person ? (getLeaderboardConsent() ? trLocal('आपकी सहमति चालू है।', 'तुमची संमती सुरू आहे.', 'Leaderboard consent is ON.') : trLocal('आपकी सहमति बंद है। मेरी साधना से चालू करें।', 'संमती बंद आहे.', 'Consent is OFF. Enable it in My Journey.')) : trLocal('रैंक देखने के लिए पहले जुड़ें।', 'क्रमांक पाहण्यासाठी प्रथम सहभागी व्हा.', 'Join first to see your rank.')}</p>`
       } else if (!rows.length) {
-        box.textContent = trLocal('अभी कोई सहमति वाली प्रविष्टि नहीं है। पहले भक्त बनें!', 'अजून कोणतीही नोंद नाही.', 'No consenting entries yet. Be the first!')
+        box.innerHTML =
+          `<div class="v17-lb-empty">` +
+          `<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M18 76h84M26 76V52l12-12V28l6-12 6 12v12l10-10L70 40V28l6-12 6 12v12l12 12v24" fill="none" stroke="#ffe5a5" stroke-width="2" stroke-linejoin="round"/><path d="M60 44c5 6 6 14 0 21-6-7-5-15 0-21zm0 21c-8-2-12-8-12-14 5 1 10 6 12 14zm0 0c8-2 12-8 12-14-5 1-10 6-12 14z" fill="#f3a52c" stroke="#ffe5a5" stroke-width="1"/></svg>` +
+          `<p>${trLocal('अभी कोई सहमति वाली प्रविष्टि नहीं है। पहले भक्त बनें!', 'अजून कोणतीही नोंद नाही.', 'No consenting entries yet. Be the first!')}</p>` +
+          `</div>`
       } else {
         box.innerHTML = rows.slice(0, 10).map((r, i) => {
           const val = tab === 'today' ? r.todayJap : r.totalJap
@@ -437,11 +451,12 @@ window.japPlatform = (() => {
     await render()
   }
 
-  function checkOtpRateLimit() {
+  function checkOtpRateLimit(record=false) {
     try {
       const now = Date.now()
-      const log = JSON.parse(localStorage.getItem(OTP_LOG_KEY) || '[]').filter(t => now - t < 15 * 60 * 1000)
-      if (log.length >= 3) return false
+      const log = JSON.parse(localStorage.getItem(OTP_LOG_KEY) || '[]').filter(t => now - t < 86400000)
+      if (log.filter(t=>now-t<900000).length>=3 || log.length>=5)return false
+      if(!record)return !log.some(t=>now-t<60000)
       log.push(now)
       localStorage.setItem(OTP_LOG_KEY, JSON.stringify(log))
       return true
@@ -460,14 +475,17 @@ window.japPlatform = (() => {
 
     const showStep1 = (prefillErr = '') => {
       clearInterval(cooldownTimer)
+      const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
       modal(
+        diyaHead +
         `<h2>${trLocal('श्री राम नाम जप से जुड़ें', 'श्री रामनाम जपात सहभागी व्हा', 'Join Shri Ram Naam Jap')}</h2>` +
         `<form id="pfOtpForm">` +
           `<label>${trLocal('पूरा नाम', 'पूर्ण नाव', 'Full name')}<input id="pfName" required maxlength="70" autocomplete="name" value="${esc(pendingName)}" placeholder="${trLocal('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Rajesh Sharma')}"></label>` +
           `<label>${trLocal('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Indian mobile (+91)')}<input id="pfPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" value="${esc(pendingPhone10)}" placeholder="9876543210"></label>` +
-          `<label class="pf-consent"><input type="checkbox" id="pfConsent" checked><span>${trLocal('मैं एक करोड़ राम नाम जप संकल्प और सार्वजनिक लीडरबोर्ड गोपनीयता नियम स्वीकार करता/करती हूँ।', 'मी संकल्प व गोपनीयता नियम स्वीकार करतो/करते.', 'I agree to the Sankalp & privacy terms.')}</span></label>` +
+          `<label class="pf-consent"><input type="checkbox" id="pfConsent"><span>${trLocal('मैं एक करोड़ राम नाम जप संकल्प और गोपनीयता नियम स्वीकार करता/करती हूँ।', 'मी संकल्प व गोपनीयता नियम स्वीकार करतो/करते.', 'I agree to the Sankalp & privacy terms.')}</span></label>` +
           `<div id="pfOtpErr" class="auth-err-text">${esc(prefillErr)}</div>` +
-          `<button type="submit" id="pfSendOtp">${trLocal('OTP भेजें (SMS सत्यापन)', 'OTP पाठवा (SMS पडताळणी)', 'Send OTP (SMS Verify)')}</button>` +
+          `<button type="submit" id="pfSendOtp" class="primary">${trLocal('OTP भेजें (SMS सत्यापन)', 'OTP पाठवा (SMS पडताळणी)', 'Send OTP (SMS Verify)')}</button>` +
+          `<p style="font-size:11.5px;color:#e8cba4;margin:4px 0 6px">${trLocal('तुरंत जुड़ें (बिना OTP) अलग सत्र बनाता है — फ़ोन इतिहास पुनः प्राप्त करने के लिए OTP आवश्यक है।', 'त्वरित प्रवेश वेगळे सत्र तयार करतो — इतिहासासाठी OTP आवश्यक आहे.', 'Quick Join creates an isolated session — Phone OTP is required to restore verified phone history.')}</p>` +
           `<button type="button" id="pfQuickJoin">${trLocal('तुरंत जुड़ें (बिना OTP)', 'लगेच सहभागी व्हा (OTP शिवाय)', 'Quick Join (No OTP)')}</button>` +
           `<button type="button" id="pfAnonJoin">${trLocal('बिना नाम व नंबर के जप करें', 'नाव व नंबरशिवाय जप करा', 'Continue Anonymously')}</button>` +
         `</form>`
@@ -477,7 +495,7 @@ window.japPlatform = (() => {
       const quickJoin = async () => {
         const name = String($('#pfName')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
         const phone10 = normalizePhone10Local($('#pfPhone')?.value || '')
-        if (!/\p{L}/u.test(name) || !phone10) {
+        if (!$('#pfConsent')?.checked || !/\p{L}/u.test(name) || !phone10) {
           if (errEl) errEl.textContent = trLocal('कृपया सही नाम और 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'कृपया योग्य नाव आणि 10-अंकी नंबर भरा.', 'Enter a valid name and 10-digit Indian phone number.')
           return
         }
@@ -486,11 +504,11 @@ window.japPlatform = (() => {
           return
         }
         try {
-          if (!auth) await reconnect()
+          if (!auth) auth=await reconnect()
           if (!auth?.upsertMember) throw new Error('no-db')
-          const mem = await auth.upsertMember({ name, phone: phone10 })
+          const mem = await auth.upsertMember({ name, phone: "" })
           localStorage.setItem('jaiMemberName', name)
-          localStorage.setItem('jaiMemberPhone', phone10)
+
           onJoined(mem)
         } catch {
           if (errEl) errEl.textContent = trLocal('डेटाबेस से जुड़ने में समस्या आई। कृपया पुनः प्रयास करें।', 'डेटाबेसशी जोडणी होऊ शकली नाही.', 'Database connection unavailable. Please retry.')
@@ -502,8 +520,8 @@ window.japPlatform = (() => {
       if ($('#pfAnonJoin')) {
         $('#pfAnonJoin').onclick = async () => {
           try {
-            if (!auth) await reconnect()
-            if (auth?.signInAnonFirebase) await auth.signInAnonFirebase().catch(() => {})
+            if (!auth) auth=await reconnect()
+            if (!local && !auth) throw Error('offline')
             const gid = 'guest_' + (crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2, 10))
             if (local || !auth?.upsertMember) {
               onJoined({ memberId: gid, name: trLocal('बिना नाम के जप', 'नावाशिवाय जप', 'Anonymous Jap'), phone: '', guest: true, acks: {}, days: {} })
@@ -531,18 +549,23 @@ window.japPlatform = (() => {
             if (errEl) errEl.textContent = trLocal('कृपया सही नाम और 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'कृपया योग्य नाव आणि 10-अंकी नंबर भरा.', 'Enter a valid name and 10-digit Indian phone number.')
             return
           }
+          if(form.dataset.busy)return
+          if(!auth){form.dataset.busy='1';try{auth=await reconnect()}finally{delete form.dataset.busy}}
+          if($('#pfSendOtp')?.disabled)return
+          if(!auth?.sendPhoneOtp){errEl.textContent=trLocal('कनेक्शन उपलब्ध नहीं है। फिर प्रयास करें।','जोडणी उपलब्ध नाही. पुन्हा प्रयत्न करा.','Connection unavailable. Please retry.');return}
           if (!checkOtpRateLimit()) {
-            if (errEl) errEl.textContent = trLocal('15 मिनट में अधिकतम 3 OTP अनुरोध अनुमत हैं। अभी बिना OTP तुरंत जुड़ें।', '15 मिनिटांत कमाल 3 OTP विनंत्या.', 'Max 3 OTP requests per 15 min. Use Quick Join right now.')
+            if(errEl)errEl.textContent=trLocal('कृपया प्रतीक्षा करें। एक मिनट में १, १५ मिनट में ३ और २४ घंटे में ५ SMS की सीमा है।','कृपया थांबा. १ मिनिटात १, १५ मिनिटांत ३ आणि २४ तासांत ५ SMS ची मर्यादा आहे.','Please wait. Limit of 1 SMS per minute, 3 per 15 minutes and 5 per day on this browser.')
             return
           }
           const sendBtn = $('#pfSendOtp')
           if (sendBtn) sendBtn.disabled = true
           if (errEl) errEl.textContent = trLocal('सुरक्षित SMS OTP भेजा जा रहा है…', 'SMS OTP पाठवत आहे…', 'Sending SMS OTP…')
           try {
-            if (!auth) await reconnect()
+            if (!auth) auth=await reconnect()
             const container = document.getElementById('recaptcha-container')
             if (!auth?.sendPhoneOtp || !container) throw Object.assign(new Error('no-otp'), { code: 'auth/operation-not-allowed' })
             confirmation = await auth.sendPhoneOtp(pendingPhone10, container)
+            checkOtpRateLimit(true)
             showStep2()
           } catch (err) {
             if (sendBtn) sendBtn.disabled = false
@@ -590,15 +613,16 @@ window.japPlatform = (() => {
           const verErr = $('#pfVerErr')
           if ($('#pfVerBtn')) $('#pfVerBtn').disabled = true
           try {
-            await auth.confirmPhoneOtp(confirmation, code)
+            if(!confirmation.verified){await auth.confirmPhoneOtp(confirmation, code);confirmation.verified=true}
             const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
             localStorage.setItem('jaiMemberName', pendingName)
-            localStorage.setItem('jaiMemberPhone', pendingPhone10)
+
             clearInterval(cooldownTimer)
             onJoined(mem)
           } catch (err) {
             if ($('#pfVerBtn')) $('#pfVerBtn').disabled = false
             const l = typeof lang !== 'undefined' ? lang : 'hi'
+            if(confirmation?.verified){if(verErr)verErr.textContent=trLocal('OTP सही है। खाता सहेजा नहीं गया। फिर प्रयास करें।','OTP बरोबर आहे. खाते जतन झाले नाही. पुन्हा प्रयत्न करा.','OTP verified. Profile save failed. Retry to finish.');return}
             if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('गलत OTP। कृपया पुनः प्रयास करें।', 'चुकीचा OTP.', 'Invalid OTP code.')
           }
         }

@@ -61,8 +61,8 @@ const guestName = t('बिना नाम के जप करें', 'ना
 if (!window.sankalp && $('#kathaLink')) {
   $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
 }
-const startLabel = t('जप शुरू', 'जप सुरू', 'Start')
-const ramLabel = t('श्री राम', 'श्री राम', 'Shri Ram')
+const startLabel = t('जप करें', 'जप करा', 'Start Jap')
+const ramLabel = t('जप करें', 'जप करा', 'Chant Ram')
 const historyLabel = t('मेरी साधना', 'माझी साधना', 'History')
 const again = t('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Please try again')
 const titleJap = t('श्री राम नाम जप', 'श्री रामनाम जप', 'Shri Ram Naam Jap')
@@ -78,7 +78,7 @@ if ($('#screen a')) $('#screen a').textContent = startLabel
 if ($('#full')) $('#full').textContent = t('पूर्ण स्क्रीन', 'पूर्ण स्क्रीन', 'Full screen')
 if (!window.sankalp && $('.eyebrow')) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
 if ($('#roundLabel')) $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
-if ($('#malaUnit')) $('#malaUnit').textContent = t('माला', 'माळा', 'Mala')
+if ($('#malaUnit')) $('#malaUnit').textContent = t('पूर्ण माला', 'पूर्ण माळा', 'Malas Done')
 const setNavText = (sel, txt) => {
   const el = $(sel)
   if (el) el.textContent = txt
@@ -93,16 +93,8 @@ $('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बं�
 const tapBtn = $('#tap')
 if (tapBtn) {
   tapBtn.innerHTML =
-    '<svg class="tap-orbit" viewBox="0 0 100 100" aria-hidden="true">' +
-    '<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,250,218,0.65)" stroke-width="1.2" stroke-dasharray="3 4"/>' +
-    Array.from({ length: 12 }, (_, i) => {
-      const a = (i * Math.PI * 2) / 12
-      return '<circle cx="' + (50 + 45 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 45 * Math.sin(a)).toFixed(1) + '" r="2.2" fill="#5e1507" stroke="#ffeaa4" stroke-width="0.6"/>'
-    }).join('') +
-    '</svg>' +
-    '<svg class="tap-icon" viewBox="0 0 32 32" aria-hidden="true">' +
-    '<path fill="currentColor" d="M16 4C18 10 21 13 27 16C21 19 18 22 16 28C14 22 11 19 5 16C11 13 14 10 16 4Z"/>' +
-    '<circle cx="16" cy="16" r="3.4" fill="#ffe89c"/>' +
+    '<svg class="tap-lotus" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<path fill="currentColor" d="M16 4c4 5 5 11 0 18-5-7-4-13 0-18zM16 22c-6-2-10-7-10-12 4 1 8 5 10 12zm0 0c6-2 10-7 10-12-4 1 8 5-10 12zm0 0c-8 1-14-1-17-5 5-1 11 0 17 5zm0 0c8 1 14-1 17-5-5-1-11 0-17 5z"/>' +
     '</svg>' +
     '<span class="tap-label">' + ramLabel + '</span>'
 }
@@ -253,7 +245,7 @@ function paint() {
   if (window.sankalp) {
     window.sankalp.update({ sum, phase: currentPhase, local, online, event: shared.event, practice: shared.practice })
   } else if ($('#total')) {
-    const combined = Number.isSafeInteger(shared.event) ? shared.event + (Number.isSafeInteger(shared.practice) ? shared.practice : 0) : null
+    const combined = Number.isSafeInteger(shared.event) ? shared.event : null
     const n = local ? null : combined
     if (local) $('#total').textContent = t('स्थानीय', 'स्थानिक', 'Local')
     else if (n != null) animate($('#total'), n)
@@ -311,7 +303,7 @@ function paint() {
   }
 
   if (!local && typeof shared.event === 'number') {
-    const combinedTotal = shared.event + (Number.isSafeInteger(shared.practice) ? shared.practice : 0)
+    const combinedTotal = shared.event
     maybeCelebrateGoal(combinedTotal)
     window.japPlatform?.maybeCelebrateOneCrore(combinedTotal, modal)
   }
@@ -337,7 +329,7 @@ function registration() {
       modal,
       $,
       auth,
-      reconnect,
+      reconnect: async()=>{await reconnect();return auth},
       local,
       onJoined: mem => {
         memberId = mem.memberId
@@ -407,13 +399,16 @@ function registration() {
 
 function enter() {
   const canSign = !!auth?.hasFirestore && !local
+  const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
   modal(
+    diyaHead +
     '<h2>' + t('श्री राम नाम जप से जुड़ें', 'श्री रामनाम जपात सहभागी व्हा', 'Join Shri Ram Naam Jap') + '</h2>' +
-    '<p>' + t('कोई OTP नहीं! अपना नाम और मोबाइल नंबर डालें — आपके सभी जाप व मालाएँ सुरक्षित रहेंगी और एडमिन पैनल से जुड़ी रहेंगी।', 'OTP नाही! तुमचे नाव व मोबाईल क्रमांक भरा — तुमचे सर्व जप व माळा सुरक्षित राहतील.', 'No OTP needed! Enter your name and mobile number — your Jap and Mala count stay synced across devices.') + '</p>' +
-    '<button id="member">' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाईलने सहभागी व्हा', 'Name & Mobile (No OTP)') + '</button>' +
-    '<button id="guest">' + guestName + '</button>' +
-    '<p>' + t('नाम या नंबर नहीं — फिर भी आपके जाप सामूहिक संकल्प में जुड़ेंगे।', 'नाव किंवा नंबर नाही — तरीही तुमचे जप सामूहिक संकल्पात जोडले जातील.', 'No name or phone needed — still syncs with the collective counter.') + '</p>' +
-    '<button id="practice">' + t('केवल इस फ़ोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this device') + '</button>' +
+    '<p class="v17-dlg-sub">' + t('अपनी साधना किसी भी फ़ोन पर पाने के लिए मोबाइल OTP सत्यापित करें।', 'कोणत्याही फोनवर साधना पाहण्यासाठी मोबाइल क्रमांक सत्यापित करा.', 'Verify your mobile number via OTP to sync and restore history on any phone.') + '</p>' +
+    '<div class="v17-join-stack">' +
+      '<button type="button" id="member" class="v17-join-card is-gold"><strong>' + t('मोबाइल OTP से जुड़ें', 'मोबाइल OTP ने सहभागी व्हा', 'Join with Mobile OTP') + '</strong><small>' + t('सत्यापित इतिहास व प्रमाण पत्र सुरक्षित रखें', 'सत्यापित इतिहास व प्रमाणपत्र जतन करा', 'Save verified history & certificates across devices') + '</small></button>' +
+      '<button type="button" id="guest" class="v17-join-card"><strong>' + guestName + '</strong><small>' + t('नाम या नंबर नहीं — केवल कथा के समय संकल्प में जुड़ेगा', 'नाव किंवा नंबर नाही — फक्त कथाकाळात संकल्पात मोजले जाईल', 'No name or phone — anonymous session') + '</small></button>' +
+      '<button type="button" id="practice" class="v17-join-card"><strong>' + t('केवल इस फ़ोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this device') + '</strong><small>' + t('स्थानीय अभ्यास · एक करोड़ संकल्प में नहीं जुड़ता', 'स्थानिक सराव · संकल्पात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
+    '</div>' +
     '<p id="warn" role="status"></p>'
   )
   const warnEl = $('#warn')
@@ -495,7 +490,7 @@ async function runSyncLocked() {
         if (d) {
           const upto = Math.min(Number(queue[d]), (person.acks?.[d] || 0) + 32)
           const updated = await auth.recordMemberCount(memberId, d, upto)
-          if (updated) {
+          if (updated && person && updated.memberId===memberId) {
             const prevMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
             person = updated
             const nextMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
@@ -509,7 +504,7 @@ async function runSyncLocked() {
                 consent: true,
               }).catch(() => {})
             }
-            if (nextMalas > prevMalas && auth.recordActivityMilestone && (nextMalas === 1 || nextMalas % 11 === 0 || nextMalas % 108 === 0)) {
+            if (window.japPlatform?.getLeaderboardConsent?.() && nextMalas > prevMalas && auth.recordActivityMilestone && (nextMalas === 1 || nextMalas % 11 === 0 || nextMalas % 108 === 0)) {
               auth.recordActivityMilestone({
                 displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
                 milestoneMalas: nextMalas,
@@ -661,7 +656,7 @@ function confirmSignOut(pending) {
     $('#confirmOut').onclick = () => {
       person = null
       memberId = ''
-      localStorage.removeItem('jaiMemberId')
+      localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
       $('dialog')?.close()
       paint()
     }
@@ -692,7 +687,7 @@ if ($('#history')) {
           if (!local && pend > 0) return confirmSignOut(pend)
           person = null
           memberId = ''
-          localStorage.removeItem('jaiMemberId')
+          localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
           $('dialog')?.close()
           paint()
         },
@@ -794,7 +789,7 @@ if ($('#history')) {
         if (!local && pending > 0) return confirmSignOut(pending)
         person = null
         memberId = ''
-        localStorage.removeItem('jaiMemberId')
+        localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
         $('dialog')?.close()
         paint()
       }
@@ -812,6 +807,7 @@ if ($('#pledge')) {
         sankalpDetailHtml: window.sankalp?.detail() || '',
         languagesHtml: languages,
         bindLang,
+        onOpenLeaderboard: () => window.japPlatform?.openLeaderboard({ modal, $, auth, memberId, person, my }),
       })
     }
     modal(
@@ -847,16 +843,19 @@ function qr(url) {
 
 if ($('#share')) {
   $('#share').onclick = () => {
-    const targetUrl = getCanonicalJapUrl()
+    const targetUrl = 'https://amit-dube.vercel.app/jap.html'
+    const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
     modal(
+      diyaHead +
       '<h2>' + titleJap + '</h2>' +
-      qr(targetUrl) +
-      '<p id="qrUrlText" style="font-size:12.5px;word-break:break-all;color:#ffdfb0;margin:8px 0 4px"></p>' +
-      '<div class="btn-group">' +
-      '<button type="button" id="copyJapUrl">' + t('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
-      '<a class="primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' +
-      encodeURIComponent(t('अमित दुबे • श्री रामकथा, नालासोपारा | २२–३० जनवरी २०२७ • एक करोड़ राम नाम जप में जुड़ें', 'अमित दुबे • श्रीरामकथा, नालासोपारा | २२–३० जानेवारी २०२७ • एक कोटी रामनाम जपात सहभागी व्हा', 'Amit Dube • Nalasopara Ramkatha | 22–30 Jan 2027 • Join the one crore Ram Naam Jap pledge') + ' ' + targetUrl) +
-      '">WhatsApp</a>' +
+      '<p class="v17-dlg-sub">' + t('स्कैन करें और एक करोड़ राम नाम जप संकल्प में जुड़ें', 'स्कॅन करून एक कोटी रामनाम जप संकल्पात सहभागी व्हा', 'Scan to join the 1 Crore Ram Naam Jap pledge') + '</p>' +
+      '<div class="v17-qr-frame">' + qr(targetUrl) + '</div>' +
+      '<p id="qrUrlText" class="v17-share-url"></p>' +
+      '<div class="v17-share-btns">' +
+        '<button type="button" id="copyJapUrl" class="primary">' + t('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
+        '<a class="v17-wa-btn" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' +
+        encodeURIComponent(t('अमित दुबे • श्री रामकथा, नालासोपारा | २२–३० जनवरी २०२७ • एक करोड़ राम नाम जप में जुड़ें', 'अमित दुबे • श्रीरामकथा, नालासोपारा | २२–३० जानेवारी २०२७ • एक कोटी रामनाम जपात सहभागी व्हा', 'Amit Dube • Nalasopara Ramkatha | 22–30 Jan 2027 • Join the one crore Ram Naam Jap pledge') + ' ' + targetUrl) +
+        '">WhatsApp</a>' +
       '</div>'
     )
     if ($('#qrUrlText')) $('#qrUrlText').textContent = targetUrl
@@ -891,16 +890,18 @@ if (!local && 'serviceWorker' in navigator && location.protocol.startsWith('http
   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {})
 }
 
-let initializing = false
-async function reconnect() {
-  if (local || auth || initializing) return
-  initializing = true
+let connection
+function reconnect(){
+  if(local||auth)return Promise.resolve(auth)
+  if(!connection)connection=initializeJap().finally(()=>{connection=null})
+  return connection
+}
+async function initializeJap() {
   try {
-    let c = await request('config').catch(() => null)
-    if (!c) {
-      const r = await fetch('./firebase-applet-config.json', { cache: 'no-store' }).catch(() => null)
-      if (r?.ok) c = await r.json()
-    }
+    const valid=c=>c?.apiKey && c?.appId && c?.projectId==='gen-lang-client-0902016057' && c?.firestoreDatabaseId==='ai-studio-b0448c73-0ffa-421e-baaf-f24d3b06a5c9'
+    let c=await fetch('./firebase-applet-config.json',{cache:'no-store',signal:AbortSignal.timeout?.(6500)}).then(r=>r.ok?r.json():null).catch(()=>null)
+    if(!valid(c))c=await request('config')
+    if(!valid(c))throw Error('Missing Firebase settings')
     if (c) {
       serverConfig = c
       if (led && $('#code')) {
@@ -908,7 +909,12 @@ async function reconnect() {
         if (targetUrl) $('#code').innerHTML = qr(targetUrl)
       }
       if (c.apiKey && c.projectId) {
-        auth = (await import('./jap-auth.js')).login(c, () => {}, lang)
+        const next=(await import('./jap-auth.js')).login(c,()=>{
+          if(auth && person && !local && memberId!==auth.identity()){memberId='';person=null;paint()}
+        },lang)
+        await next.ready
+        if(local)return
+        auth=next
         if (auth.hasFirestore) {
           apiMode = 'firestore'
           if (unsubGlobals) unsubGlobals()
@@ -921,8 +927,8 @@ async function reconnect() {
             },
             () => {}
           )
-          // Restore saved no-OTP member seamlessly
-          const savedId = localStorage.getItem('jaiMemberId') || ''
+          // Restore only the authenticated identity
+          const savedId = auth.identity()
           if (savedId && !person) {
             try {
               const existing = await auth.getMember(savedId)
@@ -940,10 +946,7 @@ async function reconnect() {
         }
       }
     }
-  } catch {}
-  finally {
-    initializing = false
-  }
+  } catch (err) {console.warn('Jap initialization unavailable',err?.code||err?.name)}
 }
 
 reconnect()

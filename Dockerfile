@@ -7,7 +7,7 @@ ENV NODE_ENV=production
 WORKDIR /web
 COPY --from=deps /web/node_modules node_modules
 COPY public public
-COPY start.mjs server.mjs data.mjs domain.mjs schema.sql preflight.mjs ./
+COPY firebase-applet-config.json web-config.cjs start.mjs server.mjs data.mjs domain.mjs schema.sql preflight.mjs ./
 USER node
 EXPOSE 8080
 CMD ["node","start.mjs"]

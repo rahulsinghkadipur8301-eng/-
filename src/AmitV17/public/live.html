@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>लाइव LED स्क्रीन — एक करोड़ राम नाम जप | जय ॐ सेवा संस्था</title>
+<meta name="theme-color" content="#240512">
+<link rel="icon" href="lotus.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="common.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#18040e;color:#fff4d8;font-family:Jai,system-ui,sans-serif;overflow:hidden}
+  .led-shell{
+    position:relative;
+    height:100dvh;
+    width:100vw;
+    display:grid;
+    grid-template-rows:auto 1fr auto;
+    padding:clamp(14px,2.4vw,30px) clamp(16px,3.2vw,44px);
+    background:radial-gradient(ellipse at 50% 35%,rgba(234,132,32,.26),transparent 58%),linear-gradient(160deg,#260513 0%,#4e0f25 50%,#1d040f 100%);
+  }
+  .led-top{display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .led-brand{display:flex;align-items:center;gap:12px}
+  .led-brand img{width:46px;height:46px;filter:drop-shadow(0 0 10px rgba(255,212,118,.5))}
+  .led-brand small{display:block;font-size:clamp(12px,1.2vw,16px);color:#ffd88a;letter-spacing:.08em}
+  .led-brand strong{font:800 clamp(18px,2.2vw,30px)/1.1 Eczar,serif;color:#fff6dc}
+  .led-actions{display:flex;gap:10px;align-items:center}
+  .led-btn{padding:8px 14px;border-radius:10px;border:1px solid rgba(255,218,140,.58);background:rgba(255,232,184,.12);color:#fff2d0;font:700 13.5px Jai,sans-serif;cursor:pointer;text-decoration:none}
+  .led-main{display:grid;grid-template-columns:1fr minmax(240px,24vw);gap:clamp(18px,3vw,42px);align-items:center;min-height:0}
+  .led-center{text-align:center}
+  .led-eyebrow{font:700 clamp(16px,2vw,28px) Eczar,serif;color:#ffd888;letter-spacing:.06em;margin-bottom:4px}
+  .led-count{font:800 clamp(48px,8.5vw,136px)/1 Eczar,serif;color:#fff6dc;text-shadow:0 4px 28px rgba(255,176,62,.52);font-variant-numeric:tabular-nums}
+  .led-target{font-size:clamp(14px,1.6vw,22px);color:#f3d6b4;margin-top:6px}
+  .led-bar{height:clamp(14px,2vh,22px);border-radius:999px;background:rgba(255,244,216,.14);border:1px solid rgba(255,212,126,.45);overflow:hidden;margin:clamp(12px,2vh,22px) auto;max-width:900px}
+  .led-bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#f59e0b,#ffd87e,#fff2c2);transition:width .5s ease}
+  .led-stats{display:flex;justify-content:center;gap:clamp(18px,4vw,56px);flex-wrap:wrap}
+  .led-stat b{display:block;font:800 clamp(22px,3vw,42px) Eczar,serif;color:#ffe29b;font-variant-numeric:tabular-nums}
+  .led-stat span{font-size:clamp(12px,1.2vw,16px);color:#f0d4b6}
+  .led-side{display:flex;flex-direction:column;gap:14px;align-items:center;background:rgba(16,2,8,.42);border:1px solid rgba(255,212,126,.35);border-radius:18px;padding:18px}
+  .led-qr{background:#fff;padding:10px;border-radius:14px;border:3px solid #ffd57e}
+  .led-qr img{display:block;width:min(180px,16vw);height:auto}
+  .led-lb{width:100%;border-top:1px solid rgba(255,214,132,.25);padding-top:10px}
+  .led-lb h3{margin:0 0 8px;font-size:15px;color:#ffd888;text-align:center}
+  .led-lb-row{display:flex;justify-content:space-between;gap:8px;padding:5px 0;font-size:14px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .led-foot{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#e8cba9;gap:10px}
+  @media(max-width:860px){
+    html,body{overflow:auto}
+    .led-shell{height:auto;min-height:100dvh}
+    .led-main{grid-template-columns:1fr}
+    .led-qr img{width:160px}
+  }
+</style>
+<script src="language.js"></script>
+</head>
+<body>
+<div class="led-shell">
+  <header class="led-top">
+    <div class="led-brand">
+      <img src="lotus.svg" alt="जय ॐ सेवा संस्था">
+      <div>
+        <small>जय ॐ सेवा संस्था · नालासोपारा (पूर्व)</small>
+        <strong>संगीतमय श्री रामकथा 2027 · पूज्य राजन जी महाराज</strong>
+      </div>
+    </div>
+    <div class="led-actions">
+      <a class="led-btn" href="jap.html">जाप करें</a>
+      <button type="button" class="led-btn" id="ledFullBtn">पूर्ण स्क्रीन</button>
+    </div>
+  </header>
+
+  <main class="led-main">
+    <div class="led-center">
+      <div class="led-eyebrow">॥ एक करोड़ राम नाम जप महासंकल्प ॥</div>
+      <div class="led-count" id="ledTotal">—</div>
+      <div class="led-target">लक्ष्य: 1,00,00,000 राम नाम जप</div>
+      <div class="led-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="ledFill"></i></div>
+      <div class="led-stats">
+        <div class="led-stat"><b id="ledPct">0.00%</b><span>पूर्ण प्रगति</span></div>
+        <div class="led-stat"><b id="ledMalas">0</b><span>सामूहिक पूर्ण मालाएँ</span></div>
+        <div class="led-stat"><b id="ledRemaining">1,00,00,000</b><span>शेष जप</span></div>
+        <div class="led-stat"><b id="ledActive">—</b><span>सक्रिय सत्र (2 मि.)</span></div>
+      </div>
+    </div>
+
+    <aside class="led-side">
+      <div class="led-qr" id="ledQr"></div>
+      <div style="text-align:center;font-size:13.5px;color:#ffe29b;font-weight:700">स्कैन करें और अभी जप में जुड़ें</div>
+      <div class="led-lb">
+        <h3>शीर्ष राम भक्त (सहमति सहित)</h3>
+        <div id="ledLbList"><div style="text-align:center;font-size:12.5px;color:#dcc0a2">लोड हो रहा है…</div></div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="led-foot">
+    <span>आयोजक: अमित ओमप्रकाश दुबे जी</span>
+    <span id="ledStatus">लाइव कनेक्शन तैयार हो रहा है…</span>
+  </footer>
+</div>
+<script src="qr.js"></script>
+<script src="live.js"></script>
+</body>
+</html>
