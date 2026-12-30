@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>प्रबंधन | जय ॐ सेवा संस्था</title>
 <meta name="robots" content="noindex,nofollow,notranslate">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#320614">
 <link rel="icon" href="lotus.svg" type="image/svg+xml">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="common.css">
@@ -16,73 +16,72 @@
 </head>
 <body data-page="admin">
 <main class="s-wrap">
-  <section class="s-hero">
-    <span class="s-kicker">जय ॐ सेवा संस्था · सुरक्षित प्रबंधन</span>
-    <h1>व्यवस्थापन पैनल</h1>
-    <p>कार्यक्रम जानकारी, सूचनाएँ एवं कलश/स्वयंसेवक पंजीकरण केवल अधिकृत आयोजकों (Firebase Auth अनुमति सूची) के लिए।</p>
+  <section class="s-hero lx-hero">
+    <div class="rk-aurora" aria-hidden="true"></div>
+    <div class="rk-particles" id="lxParticles" aria-hidden="true"></div>
+    <div style="position:relative;z-index:1">
+      <span class="s-kicker">जय ॐ सेवा संस्था · सुरक्षित प्रबंधन</span>
+      <h1>व्यवस्थापन पैनल</h1>
+      <p>बिना OTP के सीधे अधिकृत Google खाते से लॉग इन करें। सभी श्रद्धालुओं के नाम, मोबाइल नंबर, कुल जप, पूर्ण मालाएँ और लाइव संकल्प प्रगति देखें।</p>
+    </div>
   </section>
 
   <section class="s-card" id="admAuthCard">
-    <h2>आयोजक साइन-इन</h2>
-    <p class="s-muted" id="admConfigNote">सत्यापन सेवा की जाँच हो रही है…</p>
-    <form class="s-form" id="admLoginForm" hidden>
-      <label>पंजीकृत मोबाइल नंबर (+91)<input id="admPhone" type="tel" required placeholder="+91XXXXXXXXXX"></label>
-      <div id="captcha"></div>
-      <button type="submit" class="s-btn saffron" id="admSendBtn">OTP भेजें</button>
-    </form>
-    <form class="s-form" id="admOtpForm" hidden>
-      <label>6-अंकों का OTP<input id="admOtp" required maxlength="6" inputmode="numeric"></label>
-      <button type="submit" class="s-btn saffron">पुष्टि करें</button>
-    </form>
+    <h2>आयोजक साइन-इन (बिना OTP)</h2>
+    <p class="s-muted" id="admConfigNote">सत्यापन सेवा तैयार हो रही है…</p>
+    <div class="s-btn-row" style="margin-top:14px">
+      <button type="button" class="s-btn saffron" id="admGoogleBtn">Google से लॉग इन करें</button>
+    </div>
     <div class="s-status" id="admAuthStatus" role="status"></div>
   </section>
 
   <div id="admPanel" hidden>
     <section class="s-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-        <h2 style="margin:0">सारांश</h2>
-        <button type="button" class="s-btn secondary" id="admSignOut">लॉग आउट</button>
+        <h2 style="margin:0">लाइव सारांश</h2>
+        <div class="s-btn-row" style="margin:0">
+          <button type="button" class="s-btn secondary" id="admRefreshBtn">ताज़ा करें</button>
+          <button type="button" class="s-btn secondary" id="admSignOut">लॉग आउट</button>
+        </div>
       </div>
-      <div class="adm-stats" style="margin-top:12px">
+      <div class="adm-stats" style="margin-top:14px">
+        <div class="adm-stat"><b id="stMembers">0</b><span>कुल श्रद्धालु</span></div>
+        <div class="adm-stat"><b id="stMalas">0</b><span>कुल पूर्ण मालाएँ</span></div>
+        <div class="adm-stat"><b id="stEventJap">0</b><span>कथा जाप कुल</span></div>
+        <div class="adm-stat"><b id="stPracJap">0</b><span>अभ्यास जाप कुल</span></div>
+      </div>
+    </section>
+
+    <section class="s-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        <h2 style="margin:0">श्रद्धालु जप एवं माला सूची</h2>
+        <button type="button" class="s-btn saffron" id="admExportCsv" style="min-height:40px;padding:6px 14px;font-size:13.5px">CSV डाउनलोड</button>
+      </div>
+      <input id="admSearch" type="search" placeholder="नाम या मोबाइल नंबर से खोजें…" style="width:100%;min-height:44px;padding:10px 14px;border-radius:12px;border:1.5px solid #d5c6ad;margin-bottom:12px;font:500 15px Jai,system-ui,sans-serif">
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead>
+            <tr>
+              <th>नाम</th>
+              <th>मोबाइल नंबर</th>
+              <th>कुल जाप</th>
+              <th>पूर्ण मालाएँ</th>
+              <th>कथा</th>
+              <th>अभ्यास</th>
+              <th>अंतिम सक्रिय</th>
+            </tr>
+          </thead>
+          <tbody id="admMembersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="s-card">
+      <h2>कलश यात्रा एवं स्वयंसेवक पंजीकरण</h2>
+      <div class="adm-stats" style="margin-bottom:10px">
         <div class="adm-stat"><b id="stKalash">0</b><span>कलश पंजीकरण</span></div>
         <div class="adm-stat"><b id="stVol">0</b><span>स्वयंसेवक</span></div>
-        <div class="adm-stat"><b id="stEventJap">—</b><span>कथा जाप कुल</span></div>
-        <div class="adm-stat"><b id="stPracJap">—</b><span>अभ्यास जाप कुल</span></div>
       </div>
-    </section>
-
-    <section class="s-card">
-      <h2>कार्यक्रम कॉन्फ़िगरेशन</h2>
-      <form class="s-form" id="admCfgForm">
-        <label>कथा स्थल पता<input id="cVenue"></label>
-        <label>Google Maps HTTPS लिंक<input id="cMaps" type="url" placeholder="https://maps.google.com/..."></label>
-        <label>दैनिक कथा समय<input id="cTimings"></label>
-        <label>रेलवे स्टेशन मार्गदर्शन<input id="cRail"></label>
-        <label>पार्किंग मार्गदर्शन<input id="cParking"></label>
-        <label>वरिष्ठ नागरिक / सुलभता सूचना<input id="cAccess"></label>
-        <label>YouTube लाइव HTTPS लिंक<input id="cLive" type="url" placeholder="https://youtube.com/..."></label>
-        <label>रिकॉर्डिंग HTTPS लिंक<input id="cRec" type="url" placeholder="https://youtube.com/..."></label>
-        <label>दैनिक संदेश (वैकल्पिक)<textarea id="cMsg"></textarea></label>
-        <button type="submit" class="s-btn saffron">सेव करें</button>
-        <div class="s-status" id="admCfgStatus" role="status"></div>
-      </form>
-    </section>
-
-    <section class="s-card">
-      <h2>सूचनाएँ (Announcements)</h2>
-      <form class="s-form" id="admAnnForm">
-        <label>शीर्षक (हिन्दी)<input id="aTitleHi" required maxlength="160"></label>
-        <label>संदेश (हिन्दी)<textarea id="aBodyHi" required maxlength="600"></textarea></label>
-        <label>शीर्षक (मराठी, वैकल्पिक)<input id="aTitleMr" maxlength="160"></label>
-        <label>शीर्षक (English, optional)<input id="aTitleEn" maxlength="160"></label>
-        <button type="submit" class="s-btn">सूचना जोड़ें</button>
-        <div class="s-status" id="admAnnStatus" role="status"></div>
-      </form>
-      <div id="admAnnList" style="margin-top:14px"></div>
-    </section>
-
-    <section class="s-card">
-      <h2>पंजीकरण सूची</h2>
       <div class="adm-table-wrap">
         <table class="adm-table">
           <thead>

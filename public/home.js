@@ -15,10 +15,12 @@ q('h1').textContent = tr(
   'अमित ओमप्रकाश दुबे',
   'Amit Omprakash Dube'
 )
-q('.copy p').textContent = tr(
-  'जय ॐ सेवा संस्था · आस्था और जनसेवा',
-  'जय ॐ सेवा संस्था · श्रद्धा आणि जनसेवा',
-  'Jai Om Seva Sanstha · Faith & Service'
+const desktopSloganEl = q('.copy p')
+desktopSloganEl.classList.add('slogan-rotator')
+desktopSloganEl.innerHTML = tr(
+  'जनसेवा ही <em>प्रभु सेवा</em>',
+  'जनसेवा हीच <em>ईश्वरसेवा</em>',
+  'Serving people, <em>serving God</em>'
 )
 q('.portrait').alt = tr(
   'अमित ओमप्रकाश दुबे',
@@ -41,11 +43,30 @@ const jap = tr('राम नाम जप', 'रामनाम जप', 'Ram J
 const katha = tr('रामकथा', 'रामकथा', 'Ramkatha')
 const about = tr('परिचय', 'परिचय', 'About')
 const more = tr('संपर्क', 'संपर्क', 'Contact')
+const malaIconSvg =
+  '<svg class="mala-nav-icon" aria-hidden="true" viewBox="0 0 32 32">' +
+  '<circle fill="currentColor" stroke="none" cx="16" cy="24.7" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="20.352" cy="23.775" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="23.952" cy="21.16" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="26.176" cy="17.306" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="26.641" cy="12.882" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="25.266" cy="8.65" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="22.289" cy="5.344" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="18.225" cy="3.534" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="13.775" cy="3.534" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="9.711" cy="5.344" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="6.734" cy="8.65" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="5.359" cy="12.882" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="5.824" cy="17.306" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="8.048" cy="21.16" r="1.85"></circle>' +
+  '<circle fill="currentColor" stroke="none" cx="11.648" cy="23.775" r="1.85"></circle>' +
+  '<path d="M16 25V30M13 30L16 26L19 30"></path></svg>'
+
 q('nav').setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
 q('nav').innerHTML =
   '<button type="button">' + about + '</button>' +
   '<button type="button">' + katha + '</button>' +
-  '<a href="jap.html">' + jap + '</a>' +
+  '<a href="jap.html">' + malaIconSvg + '<span>' + jap + '</span></a>' +
   '<button type="button">' + more + '</button>'
 
 const cta = '<a class="act" href="jap.html">' + jap + '</a>'
@@ -97,26 +118,124 @@ info.addEventListener('close', () => {
 })
 
 function openPosterInvitation() {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+  const waHref =
+    'https://wa.me/?text=' +
+    encodeURIComponent(
+      tr(
+        '॥ श्री रामकथा 2027 · सादर आमंत्रण ॥ पूज्य श्री राजन जी महाराज के श्रीमुख से। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद व भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। ',
+        '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ पूज्य श्री राजन जी महाराज यांच्या मुखातून. 21 जानेवारी कलश यात्रा (सायं. 4), 22–30 जानेवारी श्रीरामकथा, 31 जानेवारी महाप्रसाद व भजन संध्या. जय ॐ सेवा संस्था, नालासोपारा पूर्व. ',
+        'Shri Ramkatha 2027 · Cordial Invitation by Pujya Shri Rajan Ji Maharaj. 21 Jan Kalash Yatra (4 PM IST), 22–30 Jan Shri Ramkatha, 31 Jan Mahaprasad & Bhajan Sandhya. Jai Om Seva Sanstha, Nalasopara East. '
+      ) +
+        location.origin +
+        '/invite.html'
+    )
   show(
     '<div class="poster-frame">' +
     '<button type="button" class="poster-btn" id="zoomPoster" aria-label="' +
     tr('पत्रक बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') +
-    '"><img src="poster.webp" alt="' + posterAlt + '"></button>' +
+    '"><span class="patra' + (reduced ? ' paused' : '') + '" id="openPatraWrap"><canvas id="openPatra"></canvas></span></button>' +
     posterTextSummary +
-    '<div class="poster-actions">' +
-    '<button type="button" class="act" id="see">' + tr('कार्यक्रम देखें', 'कार्यक्रम पहा', 'View programme') + '</button>' +
-    '<button type="button" class="act act-secondary" id="zoomPosterBtn">' + tr('पत्रक ज़ूम करें', 'पत्रक झूम करा', 'Zoom poster') + '</button>' +
-    '</div>' +
-    '<button type="button" class="m-enter" id="mEnterHome">' +
+    '<div class="nimantran-bar">' +
+    '<button type="button" class="n-btn" id="mEnterHome">' +
     tr('होमपेज देखें', 'मुख्यपृष्ठ पहा', 'View homepage') +
-    '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12H20M13 5L20 12L13 19"></path></svg></button>' +
+    '</button>' +
+    '<a class="n-btn primary" href="jap.html">' +
+    tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap') +
+    '</a>' +
+    '<button type="button" class="n-btn" id="shareInviteBtn">' +
+    tr('आमंत्रण साझा करें', 'आमंत्रण शेअर करा', 'Share invite') +
+    '</button>' +
+    '</div>' +
+    '<div class="nimantran-tools">' +
+    '<button type="button" class="n-mini" id="pauseOpenPatra" aria-pressed="' + String(reduced) + '">' +
+    (reduced
+      ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion')
+      : tr('गति रोकें', 'गती थांबवा', 'Pause motion')) +
+    '</button>' +
+    '<button type="button" class="n-mini" id="see">' +
+    tr('कार्यक्रम विवरण', 'कार्यक्रम तपशील', 'Schedule') +
+    '</button>' +
+    '</div>' +
+    '<p class="n-share-msg" id="openShareMsg" role="status" aria-live="polite"></p>' +
     '</div>',
     'poster'
   )
-  q('#see').onclick = eventInfo
-  q('#mEnterHome').onclick = () => info.close()
-  q('#zoomPoster').onclick = () => openZoom('poster.webp', posterAlt, openPosterInvitation)
-  q('#zoomPosterBtn').onclick = () => openZoom('poster.webp', posterAlt, openPosterInvitation)
+
+  const ic = q('#openPatra')
+  const wrap = q('#openPatraWrap')
+  const getZoomSrc = () => {
+    try {
+      return ic && ic.width >= 1365 ? ic.toDataURL('image/png') : 'poster.webp'
+    } catch {
+      return 'poster.webp'
+    }
+  }
+  if (window.invitation && ic && wrap) {
+    window.invitation
+      .render(ic)
+      .then(() => {
+        window.invitation.animate(wrap)
+      })
+      .catch(() => {
+        wrap.innerHTML = '<img src="poster.webp" alt="' + posterAlt + '">'
+      })
+  } else if (wrap) {
+    wrap.innerHTML = '<img src="poster.webp" alt="' + posterAlt + '">'
+  }
+
+  const pausePatraBtn = q('#pauseOpenPatra')
+  if (pausePatraBtn && wrap) {
+    pausePatraBtn.onclick = () => {
+      const paused = wrap.classList.toggle('paused')
+      pausePatraBtn.setAttribute('aria-pressed', String(paused))
+      pausePatraBtn.textContent = paused
+        ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion')
+        : tr('गति रोकें', 'गती थांबवा', 'Pause motion')
+    }
+  }
+
+  if (q('#see')) q('#see').onclick = eventInfo
+  if (q('#mEnterHome')) {
+    q('#mEnterHome').onclick = () => {
+      info.close()
+      document.body.style.overflow = ''
+    }
+  }
+  if (q('#zoomPoster')) q('#zoomPoster').onclick = () => openZoom(getZoomSrc(), posterAlt, openPosterInvitation)
+  if (q('#shareInviteBtn')) {
+    q('#shareInviteBtn').onclick = async () => {
+      const shareUrl = location.origin + '/invite.html'
+      const shareText = tr(
+        '॥ श्री रामकथा 2027 · सादर आमंत्रण ॥ 21–31 जनवरी 2027, नालासोपारा पूर्व। जय ॐ सेवा संस्था।',
+        '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ 21–31 जानेवारी 2027, नालासोपारा पूर्व. जय ॐ सेवा संस्था.',
+        'Shri Ramkatha 2027 · Cordial Invitation. 21–31 January 2027, Nalasopara East. Jai Om Seva Sanstha.'
+      )
+      const msg = q('#openShareMsg')
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: tr('श्री रामकथा आमंत्रण', 'श्रीरामकथा आमंत्रण', 'Shri Ramkatha Invitation'), text: shareText, url: shareUrl })
+          return
+        } catch (err) {
+          if (err?.name === 'AbortError') return
+        }
+      }
+      if (navigator.clipboard) {
+        try {
+          await navigator.clipboard.writeText(shareText + ' ' + shareUrl)
+          if (msg) {
+            msg.innerHTML =
+              tr('आमंत्रण लिंक कॉपी हो गया। ', 'आमंत्रण लिंक कॉपी झाली. ', 'Invitation link copied. ') +
+              '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" style="color:#ffd88c;text-decoration:underline">WhatsApp</a>'
+          }
+          return
+        } catch {}
+      }
+      if (msg) {
+        msg.innerHTML = '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" style="color:#ffd88c;text-decoration:underline">WhatsApp पर साझा करें</a>'
+      }
+    }
+  }
 }
 
 function downloadCalendar() {
@@ -165,28 +284,66 @@ function downloadCalendar() {
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
-async function shareProgramme() {
-  const shareUrl = location.origin + location.pathname
+function makeSiteQr(url) {
+  if (typeof window.qrcode !== 'function') return ''
+  try {
+    const qrObj = window.qrcode(0, 'M')
+    qrObj.addData(url)
+    qrObj.make()
+    return qrObj.createImgTag(6, 12, 'Website QR')
+  } catch {
+    return ''
+  }
+}
+
+function openWebsiteShareModal() {
+  const siteUrl = 'https://amit-dube.vercel.app/index.html'
   const shareText = tr(
-    'श्री रामकथा 2027 · नालासोपारा पूर्व | 21 जनवरी कलश यात्रा (शाम 4 बजे से), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद एवं भजन संध्या। जय ॐ सेवा संस्था।',
-    'श्रीरामकथा 2027 · नालासोपारा पूर्व | 21 जानेवारी कलश यात्रा (सायं. 4 पासून), 22–30 जानेवारी श्रीरामकथा, 31 जानेवारी महाप्रसाद व भजन संध्या. जय ॐ सेवा संस्था.',
-    'Shri Ramkatha 2027 · Nalasopara East | 21 Jan Kalash Yatra (4 PM IST), 22–30 Jan Shri Ramkatha, 31 Jan Mahaprasad & Bhajan Sandhya. Jai Om Seva Sanstha.'
+    'अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था, नालासोपारा | श्री रामकथा 2027 व एक करोड़ राम नाम जप',
+    'अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था, नालासोपारा | श्रीरामकथा 2027 व एक कोटी रामनाम जप',
+    'Amit Omprakash Dube · Jai Om Seva Sanstha, Nalasopara | Shri Ramkatha 2027 & 1 Crore Ram Naam Jap'
   )
-  if (navigator.share) {
-    try {
-      await navigator.share({ title, text: shareText, url: shareUrl })
-      return
-    } catch {}
+  const qrHtml = makeSiteQr(siteUrl)
+  show(
+    '<div class="share-modal-box">' +
+      '<h2>' + tr('वेबसाइट साझा करें', 'वेबसाइट शेअर करा', 'Share Website') + '</h2>' +
+      (qrHtml ? '<div class="qr-card">' + qrHtml + '</div>' : '') +
+      '<div class="share-url-pill" id="siteShareUrlText"></div>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="act" id="copySiteLinkBtn">' + tr('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
+        '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + siteUrl) + '">WhatsApp</a>' +
+        '<button type="button" class="act act-secondary" id="nativeShareSiteBtn">' + tr('कहीं भी साझा करें', 'इतरत्र शेअर करा', 'Share anywhere') + '</button>' +
+      '</div>' +
+      '<p id="siteShareFeedback" role="status" style="margin:2px 0;font-size:13.5px;color:#6e160a"></p>' +
+    '</div>'
+  )
+  if (q('#siteShareUrlText')) q('#siteShareUrlText').textContent = siteUrl
+  if (q('#copySiteLinkBtn')) {
+    q('#copySiteLinkBtn').onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(siteUrl)
+        q('#copySiteLinkBtn').textContent = tr('कॉपी हो गया ✓', 'कॉपी झाले ✓', 'Copied ✓')
+        if (q('#siteShareFeedback')) q('#siteShareFeedback').textContent = tr('वेबसाइट लिंक कॉपी हो गया।', 'वेबसाइट लिंक कॉपी झाली.', 'Website link copied.')
+      } catch {
+        if (q('#siteShareFeedback')) q('#siteShareFeedback').textContent = siteUrl
+      }
+    }
   }
-  const msg = q('#shareFeedback')
-  if (navigator.clipboard) {
-    try {
-      await navigator.clipboard.writeText(shareText + ' ' + shareUrl)
-      if (msg) msg.textContent = tr('जानकारी कॉपी हो गई है।', 'माहिती कॉपी झाली आहे.', 'Programme details copied.')
-      return
-    } catch {}
+  if (q('#nativeShareSiteBtn')) {
+    q('#nativeShareSiteBtn').onclick = async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title, text: shareText, url: siteUrl })
+          return
+        } catch {}
+      }
+      if (q('#copySiteLinkBtn')) q('#copySiteLinkBtn').click()
+    }
   }
-  if (msg) msg.textContent = shareUrl
+}
+
+async function shareProgramme() {
+  openWebsiteShareModal()
 }
 
 const contactPhones =
@@ -234,10 +391,10 @@ function eventInfo() {
     contactPhones +
     '<button type="button" class="poster-btn" id="eventPosterZoom" aria-label="' + tr('पत्रक बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') + '" style="width:100%;padding:0;border:0;background:transparent;cursor:zoom-in"><img src="poster.webp" alt="' + posterAlt + '"></button>'
   )
-  q('#reopenPoster').onclick = openPosterInvitation
-  q('#saveCal').onclick = downloadCalendar
-  q('#shareProg').onclick = shareProgramme
-  q('#eventPosterZoom').onclick = () => openZoom('poster.webp', posterAlt, eventInfo)
+  if (q('#reopenPoster')) q('#reopenPoster').onclick = openPosterInvitation
+  if (q('#saveCal')) q('#saveCal').onclick = downloadCalendar
+  if (q('#shareProg')) q('#shareProg').onclick = shareProgramme
+  if (q('#eventPosterZoom')) q('#eventPosterZoom').onclick = () => openZoom('poster.webp', posterAlt, eventInfo)
 }
 
 function openAbout() {
@@ -263,45 +420,47 @@ function openAbout() {
       .join('') +
     '</div>'
   )
-  q('#info').querySelectorAll('.gallery button').forEach(btn => {
+  q('#info')?.querySelectorAll('.gallery button').forEach(btn => {
     btn.onclick = () => openZoom(btn.dataset.img, tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + btn.dataset.idx, openAbout)
   })
 }
 
-const buttons = q('nav').querySelectorAll('button')
-buttons[0].onclick = openAbout
-buttons[1].onclick = eventInfo
-buttons[2].onclick = () =>
-  show(
-    '<h2>' + more + '</h2>' +
-    contactPhones +
-    '<p>' +
-    tr(
-      'जय ॐ सेवा संस्था · दुबे इस्टेट, नालासोपारा पूर्व (संपर्क संदर्भ)',
-      'जय ॐ सेवा संस्था · दुबे इस्टेट, नालासोपारा पूर्व (संपर्क संदर्भ)',
-      'Jai Om Seva Sanstha · Dube Estate, Nalasopara East (contact reference)'
-    ) +
-    '</p>' +
-    '<div class="btn-row">' +
-    '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/">Instagram @amitodube</a>' +
-    '</div>'
-  )
+const buttons = q('nav')?.querySelectorAll('button') || []
+if (buttons[0]) buttons[0].onclick = openAbout
+if (buttons[1]) buttons[1].onclick = eventInfo
+if (buttons[2]) {
+  buttons[2].onclick = () =>
+    show(
+      '<h2>' + more + '</h2>' +
+      contactPhones +
+      '<p>' +
+      tr(
+        'जय ॐ सेवा संस्था · दुबे इस्टेट, नालासोपारा पूर्व (संपर्क संदर्भ)',
+        'जय ॐ सेवा संस्था · दुबे इस्टेट, नालासोपारा पूर्व (संपर्क संदर्भ)',
+        'Jai Om Seva Sanstha · Dube Estate, Nalasopara East (contact reference)'
+      ) +
+      '</p>' +
+      '<div class="btn-row">' +
+      '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/">Instagram @amitodube</a>' +
+      '</div>'
+    )
+}
 
 // Opening poster invitation: show once per session if active (before archival cutoff)
 const params = new URLSearchParams(location.search)
 const suppressPoster = params.has('no-poster') || params.has('screen') || params.has('preview')
-fetch('/api/health', { cache: 'no-store' })
+const healthFetch = fetch('/api/health', { cache: 'no-store' })
   .then(r => (r.ok ? r.json() : null))
   .then(cfg => {
     if (cfg?.posterArchiveAfter) window.__POSTER_ARCHIVE_AFTER__ = cfg.posterArchiveAfter
   })
   .catch(() => {})
-  .finally(() => {
-    if (!suppressPoster && !sessionStorage.invited && isPosterActive()) {
-      sessionStorage.invited = '1'
-      openPosterInvitation()
-    }
-  })
+Promise.race([healthFetch, new Promise(resolve => setTimeout(resolve, 1100))]).finally(() => {
+  if (!suppressPoster && !sessionStorage.invited && isPosterActive()) {
+    sessionStorage.invited = '1'
+    openPosterInvitation()
+  }
+})
 
 q('#installDialog h2').textContent = tr('होम स्क्रीन पर जोड़ें', 'होम स्क्रीनवर जोडा', 'Add to Home Screen')
 q('#installDialog button').textContent = tr('ठीक है', 'ठीक आहे', 'OK')
@@ -323,7 +482,6 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   const mSlogan = q('#mSlogan')
   const mInviteBtn = q('#mInviteBtn')
   const mInviteLabel = q('#mInviteLabel')
-  const mMotion = q('#m-motion')
   const mSend = q('#m-send')
   const mDock = q('#mDock')
   const mToast = q('#mToast')
@@ -343,22 +501,65 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     'Rooted in <em>faith</em>\u3000·\u3000United in <em>service</em>'
   )
   mPortrait.alt = tr('अमित ओमप्रकाश दुबे', 'अमित ओमप्रकाश दुबे', 'Amit Omprakash Dube')
-  mSlogan.innerHTML = tr(
-    'जनसेवा ही <em>प्रभु सेवा</em>',
-    'जनसेवा हीच <em>ईश्वरसेवा</em>',
-    'Serving people, <em>serving God</em>'
-  )
+  const rotatingSlogans =
+    lang === 'mr'
+      ? [
+          'जनसेवा हीच <em>ईश्वरसेवा</em>',
+          'श्रद्धेची <em>साथ</em> · सेवेचा <em>संकल्प</em>',
+          'हर मनक्यात <em>श्री राम</em> · हर कार्यात सेवा',
+          'संगीतमय श्रीरामकथा <em>२०२७</em> · नालासोपारा',
+          'सबका साथ · <em>सबका सन्मान</em> · जनसेवा',
+        ]
+      : lang === 'en'
+        ? [
+            'Serving people, <em>serving God</em>',
+            'Rooted in <em>faith</em> · United in <em>service</em>',
+            'Every bead <em>Shri Ram</em> · Every act of seva',
+            'Musical Shri Ramkatha <em>2027</em> · Nalasopara',
+            'Together in <em>devotion</em> & community care',
+          ]
+        : [
+            'जनसेवा ही <em>प्रभु सेवा</em>',
+            'आस्था का <em>साथ</em> · सेवा का <em>संकल्प</em>',
+            'हर मनके में <em>श्री राम</em> · हर कार्य में सेवा',
+            'संगीतमय श्री रामकथा <em>२०२७</em> · नालासोपारा',
+            'सबका साथ · <em>सबका सम्मान</em> · जनसेवा',
+          ]
+  let sloganIndex = 0
+  mSlogan.classList.add('slogan-rotator')
+  mSlogan.innerHTML = rotatingSlogans[0]
+  const applySlogan = html => {
+    for (const el of [mSlogan, desktopSloganEl]) {
+      if (!el) continue
+      el.classList.add('is-fading')
+      setTimeout(() => {
+        el.innerHTML = html
+        el.classList.remove('is-fading')
+      }, 280)
+    }
+  }
+  const sloganTimer = setInterval(() => {
+    if (document.hidden || info.open || q('#installDialog').open) return
+    sloganIndex = (sloganIndex + 1) % rotatingSlogans.length
+    applySlogan(rotatingSlogans[sloganIndex])
+  }, 3000)
+  window.addEventListener('pagehide', () => clearInterval(sloganTimer), { once: true })
   mInviteLabel.textContent = tr('रामकथा कार्यक्रम', 'रामकथा कार्यक्रम', 'Ramkatha schedule')
   mSend.setAttribute('aria-label', tr('साझा करें', 'शेअर करा', 'Share'))
   mMenuBtn.setAttribute('aria-label', tr('मेनू', 'मेनू', 'Menu'))
   mLinks.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
   mDock.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
 
-  // Language selector synced with existing localStorage.language (never clears sessionStorage.invited)
-  mLang.value = lang
-  mLang.onchange = () => {
-    localStorage.language = mLang.value
-    location.reload()
+  // 1-tap touch language switcher pill (hi -> mr -> en -> hi)
+  const mLangTouch = q('#mLangTouch')
+  if (mLangTouch) {
+    const nextLangMap = { hi: 'mr', mr: 'en', en: 'hi' }
+    const chipMap = { hi: 'हिन्दी ↻', mr: 'मराठी ↻', en: 'EN ↻' }
+    mLangTouch.textContent = chipMap[lang] || 'हिन्दी ↻'
+    mLangTouch.onclick = () => {
+      localStorage.language = nextLangMap[lang] || 'mr'
+      location.reload()
+    }
   }
 
   function closeMenu() {
@@ -442,39 +643,8 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     })
   }
 
-  // Optional compact live Sankalp progress chip (strictly hidden unless real server total responds)
-  const mFoot = q('.m-foot')
-  if (mFoot) {
-    const chip = document.createElement('a')
-    chip.className = 'm-sankalp-chip'
-    chip.href = 'jap.html'
-    chip.hidden = true
-    mFoot.append(chip)
-    const loadSankalpChip = async () => {
-      if (document.hidden) return
-      try {
-        const res = await fetch('/api/jap?op=total', { cache: 'no-store' })
-        if (!res.ok) throw new Error('unavailable')
-        const data = await res.json()
-        if (!Number.isSafeInteger(data.event) || !Number.isSafeInteger(data.now)) throw new Error('invalid')
-        const kathaStartMs = Date.parse('2027-01-22T00:00:00+05:30')
-        const dot = document.createElement('i')
-        dot.setAttribute('aria-hidden', 'true')
-        const label = document.createElement('span')
-        if (data.now < kathaStartMs && Number.isSafeInteger(data.practice)) {
-          label.textContent = tr('अभ्यास जप', 'सराव जप', 'Practice Jap') + ' · ' + data.practice.toLocaleString('en-IN')
-        } else {
-          label.textContent = tr('संकल्प', 'संकल्प', 'Goal') + ' · ' + data.event.toLocaleString('en-IN') + ' / 1,00,00,000'
-        }
-        chip.replaceChildren(dot, label)
-        chip.hidden = false
-      } catch {
-        chip.hidden = true
-      }
-    }
-    loadSankalpChip()
-    document.addEventListener('visibilitychange', loadSankalpChip)
-  }
+  // Ensure any stale अभ्यास जप / Sankalp chip is removed from homepage footer
+  q('.m-sankalp-chip')?.remove()
 
   // Mobile hamburger dropdown items mapped to full pages & existing modals
   const isStandalone =
@@ -547,7 +717,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
 
   // Mobile 5-item bottom dock: Home | Ram Katha | Ram Jap | Gallery | Contact
   const malaSvg =
-    '<svg aria-hidden="true" viewBox="0 0 32 32">' +
+    '<svg class="mala-nav-icon" aria-hidden="true" viewBox="0 0 32 32">' +
     '<circle fill="currentColor" stroke="none" cx="16" cy="24.7" r="1.85"></circle>' +
     '<circle fill="currentColor" stroke="none" cx="20.352" cy="23.775" r="1.85"></circle>' +
     '<circle fill="currentColor" stroke="none" cx="23.952" cy="21.16" r="1.85"></circle>' +
@@ -590,30 +760,15 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   mDock.querySelectorAll('button[data-action]').forEach(btn => {
     btn.onclick = () => runAction(btn.dataset.action)
   })
-  mInviteBtn.onclick = () => { location.href = 'ramkatha.html' }
+  if (mInviteBtn) mInviteBtn.onclick = () => { location.href = 'ramkatha.html' }
 
-  // Motion control: respects user toggle, prefers-reduced-motion, hidden tab, and open dialogs
-  let userPaused = matchMedia('(prefers-reduced-motion: reduce)').matches
+  // Motion control automatically respects prefers-reduced-motion, hidden tab, and open dialogs
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
   function syncMotion() {
     const dialogOpen = info.open || q('#installDialog').open
-    const paused = userPaused || document.hidden || dialogOpen
+    const paused = reducedMotion || document.hidden || dialogOpen
     mOpening.classList.toggle('paused', paused)
     if (mWall) mWall.classList.toggle('hold', paused)
-    const iconPath = mMotion.querySelector('path')
-    if (iconPath) {
-      iconPath.setAttribute('d', userPaused ? 'M6 4V20L20 12Z' : 'M8 5V19M16 5V19')
-    }
-    mMotion.setAttribute('aria-pressed', String(userPaused))
-    mMotion.setAttribute(
-      'aria-label',
-      userPaused
-        ? tr('चलाएँ', 'सुरू करा', 'Play')
-        : tr('रोकें', 'थांबवा', 'Pause')
-    )
-  }
-  mMotion.onclick = () => {
-    userPaused = !userPaused
-    syncMotion()
   }
   document.addEventListener('visibilitychange', syncMotion)
   const dlgObserver = new MutationObserver(syncMotion)
@@ -621,36 +776,8 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   dlgObserver.observe(q('#installDialog'), { attributes: true, attributeFilter: ['open'] })
   syncMotion()
 
-  // Share button using Web Share API with clipboard + toast feedback fallback
-  let toastTimer = null
-  function showToast(msg) {
-    mToast.textContent = msg
-    mToast.hidden = false
-    clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => {
-      mToast.hidden = true
-    }, 2600)
-  }
-  mSend.onclick = async () => {
-    const shareUrl = location.origin + location.pathname
-    const shareText = tr(
-      'अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था, नालासोपारा | श्री रामकथा 2027',
-      'अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था, नालासोपारा | श्रीरामकथा 2027',
-      'Amit Omprakash Dube · Jai Om Seva Sanstha, Nalasopara | Shri Ramkatha 2027'
-    )
-    if (navigator.share) {
-      try {
-        await navigator.share({ title, text: shareText, url: shareUrl })
-        return
-      } catch {}
-    }
-    if (navigator.clipboard) {
-      try {
-        await navigator.clipboard.writeText(shareUrl)
-        showToast(tr('लिंक कॉपी हो गया है।', 'लिंक कॉपी झाली आहे.', 'Link copied.'))
-        return
-      } catch {}
-    }
-    showToast(shareUrl)
+  // Share button opens luxury Website Share Modal with QR + Copy Link + WhatsApp + Share Anywhere
+  if (mSend) {
+    mSend.onclick = () => openWebsiteShareModal()
   }
 })()

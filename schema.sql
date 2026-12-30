@@ -72,7 +72,10 @@ BEGIN
  IF delta > 32 OR upto_n > 600000 THEN RAISE EXCEPTION 'range' USING ERRCODE='P0002'; END IF;
  IF at_time > ts + interval '8 seconds' THEN RAISE EXCEPTION 'slow' USING ERRCODE='P0003'; END IF;
  UPDATE guest_jap SET upto=upto_n, available=greatest(ts, at_time) + interval '130 milliseconds' * delta WHERE uid=person AND d=day_id;
- INSERT INTO shards VALUES(day_id, hashtext(person) & 127, delta) ON CONFLICT(d, slot) DO UPDATE SET n=shards.n + excluded.n;
- RETURN upto_n;
+  INSERT INTO shards VALUES(day_id, hashtext(person) & 127, delta) ON CONFLICT(d, slot) DO UPDATE SET n=shards.n + excluded.n;
+  RETURN upto_n;
 END $$;
+CREATE INDEX IF NOT EXISTS days_d_idx ON days(d);
+CREATE INDEX IF NOT EXISTS guest_jap_d_idx ON guest_jap(d);
+CREATE INDEX IF NOT EXISTS registrations_created_at_idx ON registrations(created_at DESC);
 COMMIT;

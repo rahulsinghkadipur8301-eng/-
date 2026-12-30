@@ -20,8 +20,8 @@ window.sankalp=(()=>{
  const raj=t('पूज्य राजन जी महाराज','पूज्य राजन जी महाराज','Pujya Rajan Ji Maharaj')
  const invitation=t('श्री रामकथा','श्रीरामकथा','Shri Ramkatha')
  const city=t('नालासोपारा','नालासोपारा','Nalasopara')
- const amit=t('अमित ओमप्रकाश दुबे','अमित ओमप्रकाश दुबे','Amit Omprakash Dube')
- const organizer=t('आयोजक','आयोजक','Organiser')
+ const amit=t('अमित ओमप्रकाश दुबे जी','अमित ओमप्रकाश दुबे जी','Amit Omprakash Dube Ji')
+ const organizer=t('आयोजक · जय ॐ सेवा संस्था','आयोजक · जय ॐ सेवा संस्था','Organiser · Jai Om Seva Sanstha')
  const head=q('header')
  const event=q('#kathaLink')
  head.prepend(event)
@@ -34,14 +34,14 @@ window.sankalp=(()=>{
  const section=q('main section')
  section.removeAttribute('aria-live')
  section.innerHTML='<div class="eyebrow">'+heading+'</div><button id="board"><span>'+totalLabel+'<b id="total" data-testid="shared-total">—</b></span><span id="percent"></span><span>'+leftLabel+'<b id="left">—</b></span></button><div class="meter" role="progressbar" aria-label="'+heading+'" aria-valuemin="0" aria-valuemax="10000000"><i></i></div><div id="syncLine"></div><div id="stories"><button id="nextWord"><strong></strong><small></small></button><button id="peace"></button></div>'
- q('#board').onclick=()=>q('#pledge').click()
+ if(q('#board'))q('#board').onclick=()=>{if(q('#pledge'))q('#pledge').click()}
  const shrine=document.createElement('div');shrine.className='sanctum'
  root.insertBefore(shrine,q('#ring'));shrine.append(q('#ring'))
  const rays=Array.from({length:54},(_,i)=>'<path transform="rotate('+i*360/54+' 200 200)" d="M200 30Q183 4 200 -22Q217 4 200 30M200 14L200 -12"/>').join('')
  const filigree='<svg class="wheel" aria-hidden="true" viewBox="0 0 400 400">'+rays+'</svg>'
  const pillars='<svg class="arch" aria-hidden="true" viewBox="0 0 400 350" preserveAspectRatio="none"><defs><g id="halfArch"><path d="M14 350V178Q-6 157 24 133Q11 94 55 81Q56 50 100 46Q145 37 200 3" fill="none"/><path d="M19 350V178Q0 156 30 134Q16 99 60 85Q60 55 100 51Q145 42 200 9" fill="none"/><path d="M0 181H27V186H0M0 198H21V201H0M8 205V350M0 310H28V317H0"/><path d="M12 8H108Q55 19 26 65Q12 45 12 8Z" fill="none"/><path d="M24 19Q49 24 27 48Q14 25 67 19Q39 40 24 19Z" fill="none"/></g></defs><use href="#halfArch"/><use href="#halfArch" transform="translate(400 0) scale(-1 1)"/></svg>'
  const diya='<svg viewBox="0 0 80 160" class="deep" aria-hidden="true"><path d="M40 0V60M40 46L9 104M40 46L71 104" stroke="#f4cd85" stroke-dasharray="1 4" stroke-linecap="round" stroke-width="2"/><path fill="#ecae4c" d="M40 34L46 43L40 51L34 43ZM5 103Q40 113 75 103Q40 147 5 103M30 126H50L55 131H25ZM40 133L44 141L40 148L36 141Z"/><path class="wick" fill="#fff5ba" d="M40 103Q25 100 40 69Q56 100 40 103Z"/></svg>'
- shrine.insertAdjacentHTML('afterbegin',pillars+diya+diya+filigree+Array.from({length:28},(_,j)=>'<i aria-hidden="true" style="left:'+(j*47%100)+'%;top:'+(j*29%100)+'%;animation-delay:-'+(j*.49)+'s"></i>').join(''))
+ shrine.insertAdjacentHTML('afterbegin','<div class="sanctum-rays" aria-hidden="true"></div><div class="ring-aura" aria-hidden="true"></div>'+pillars+diya+diya+filigree+Array.from({length:36},(_,j)=>'<i aria-hidden="true" style="left:'+(j*37%100)+'%;top:'+(j*29%100)+'%;animation-delay:-'+(j*.43)+'s"></i>').join(''))
  const aura=q('.wheel')
  const story=q('#stories')
  shrine.after(story)
@@ -56,6 +56,7 @@ window.sankalp=(()=>{
  ]
  let slide=q('#nextWord')
  function display(change){
+   if(!slide)return
    const [a,b]=words()[idx]
    slide.querySelector('strong').textContent=a;slide.querySelector('small').textContent=b
    if(change&&!paused&&slide.animate)slide.animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:540,easing:'ease-out'})
@@ -63,17 +64,18 @@ window.sankalp=(()=>{
  function flip(){idx=(idx+1)%words().length;display(true)}
  function run(){
   clearInterval(timer)
-  const hold=paused||document.hidden||q('dialog').open
+  const dlg=q('dialog')
+  const hold=paused||document.hidden||!!(dlg&&dlg.open)
   root.classList.toggle('still',hold)
   if(!hold)timer=setInterval(flip,4200)
   const btn=q('#peace')
-  btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="'+(paused?'M6 3L21 12L6 21Z':'M6 4H10V20H6ZM14 4H18V20H14Z')+'"/></svg>';btn.ariaLabel=paused?play:pause;btn.setAttribute('aria-pressed',String(paused))
+  if(btn){btn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" d="'+(paused?'M6 3L21 12L6 21Z':'M6 4H10V20H6ZM14 4H18V20H14Z')+'"/></svg>';btn.ariaLabel=paused?play:pause;btn.setAttribute('aria-pressed',String(paused))}
  }
- slide.onclick=()=>{flip();run()}
- q('#peace').onclick=()=>{paused=!paused;run()}
+ if(slide)slide.onclick=()=>{flip();run()}
+ if(q('#peace'))q('#peace').onclick=()=>{paused=!paused;run()}
  compact.onchange=()=>{paused=compact.matches;run()}
  document.addEventListener('visibilitychange',run)
- new MutationObserver(run).observe(q('dialog'),{attributes:true,attributeFilter:['open']})
+ if(q('dialog'))new MutationObserver(run).observe(q('dialog'),{attributes:true,attributeFilter:['open']})
  display();run()
  function showMalaCompleteToast(){
   const existing=shrine.querySelector('.mala-toast')
@@ -97,7 +99,9 @@ window.sankalp=(()=>{
  }
  function update(data){
   mine=data.sum;phase=data.phase;connected=data.online&&!data.local
-  const n=Number.isSafeInteger(data.event)&&data.event>=0?data.event:null
+  const ev = Number.isSafeInteger(data.event)&&data.event>=0?data.event:null
+  const pr = Number.isSafeInteger(data.practice)&&data.practice>=0?data.practice:0
+  const n = ev!==null ? ev + pr : null
   if(n!==total||prior===-1){
    board.disabled=false
    if(n!==null){
@@ -110,7 +114,9 @@ window.sankalp=(()=>{
    total=n
   }
   const status=data.local?t('केवल इस फ़ोन पर','फक्त या फोनवर','Device only'):connected?t('● लाइव','● थेट','● Live'):n===null?pending:t('अंतिम अपडेट','शेवटची नोंद','Last known')
-  const extra=data.local?t('अभ्यास अलग है','सराव वेगळा','Separate practice'):phase==='practice'?t('२२ जनवरी से गणना','२२ जानेवारीपासून','Starts 22 Jan'):phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):t('कथा जारी','कथा सुरू','Katha in progress')
+  const extra=data.local
+    ?t('स्थानीय जाप','स्थानिक जप','Local only')
+    :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):t('श्री रामकथा महासंकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
   const mode=status+'  ·  '+extra
   if(mode!==lastMode){sync.textContent=mode;lastMode=mode}
   if(mine&&mine!==prior&&prior!==-1){

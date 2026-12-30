@@ -1,0 +1,268 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidPhoneKey(id) {
+      return id is string && id.size() == 10 && id.matches('^[6-9]\\d{9}$');
+    }
+    function isValidGuestKey(id) {
+      return id is string && id.size() >= 14 && id.size() <= 54 && id.matches('^guest_[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidMemberId(id) {
+      return isValidPhoneKey(id) || isValidGuestKey(id);
+    }
+    function isValidDayId(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.email == 'rahulsinghkadipur8301@gmail.com' && request.auth.token.email_verified == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidCounter(data) {
+      return data.keys().hasAll(['eventTotal', 'practiceTotal', 'updatedAt'])
+        && data.keys().hasOnly(['eventTotal', 'practiceTotal', 'updatedAt'])
+        && data.eventTotal is int && data.eventTotal >= 0 && data.eventTotal <= 1000000000
+        && data.practiceTotal is int && data.practiceTotal >= 0 && data.practiceTotal <= 1000000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJapMember(data, memberId) {
+      return data.keys().hasAll(['memberId', 'name', 'phone', 'isGuest', 'totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['memberId', 'name', 'phone', 'isGuest', 'totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'createdAt', 'updatedAt'])
+        && data.memberId == memberId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 70
+        && data.isGuest is bool
+        && (
+          (data.isGuest == true && isValidGuestKey(memberId) && data.phone == '') ||
+          (data.isGuest == false && isValidPhoneKey(memberId) && data.phone == ('+91' + memberId))
+        )
+        && data.totalJap is int && data.totalJap >= 0 && data.totalJap <= 10000000
+        && data.eventJap is int && data.eventJap >= 0 && data.eventJap <= 10000000
+        && data.practiceJap is int && data.practiceJap >= 0 && data.practiceJap <= 10000000
+        && data.completedMalas is int && data.completedMalas >= 0 && data.completedMalas <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemberDayCount(data, memberId, day) {
+      return data.keys().hasAll(['memberId', 'day', 'count', 'phase', 'updatedAt'])
+        && data.keys().hasOnly(['memberId', 'day', 'count', 'phase', 'updatedAt'])
+        && data.memberId == memberId
+        && data.day == day
+        && data.count is int && data.count >= 0 && data.count <= 600000
+        && data.phase in ['practice', 'event', 'after']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDevotee(data, uid) {
+      return data.keys().hasAll(['uid', 'name', 'isGuest', 'totalJap', 'eventJap', 'practiceJap', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'isGuest', 'phoneMasked', 'totalJap', 'eventJap', 'practiceJap', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 70
+        && data.isGuest is bool
+        && (!('phoneMasked' in data) || (data.phoneMasked is string && data.phoneMasked.size() <= 20))
+        && data.totalJap is int && data.totalJap >= 0 && data.totalJap <= 10000000
+        && data.eventJap is int && data.eventJap >= 0 && data.eventJap <= 10000000
+        && data.practiceJap is int && data.practiceJap >= 0 && data.practiceJap <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDayCount(data, uid, day) {
+      return data.keys().hasAll(['uid', 'day', 'count', 'phase', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'day', 'count', 'phase', 'updatedAt'])
+        && data.uid == uid
+        && data.day == day
+        && data.count is int && data.count >= 0 && data.count <= 600000
+        && data.phase in ['practice', 'event', 'after']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll(['kind', 'fullName', 'phone', 'members', 'role', 'status', 'createdAt'])
+        && data.keys().hasOnly(['kind', 'fullName', 'phone', 'members', 'role', 'area', 'notes', 'status', 'createdAt'])
+        && data.kind in ['kalash', 'volunteer']
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 70
+        && data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 && data.phone.matches('^\\+91[6-9]\\d{9}$')
+        && data.members is int && data.members >= 1 && data.members <= 10
+        && data.role is string && data.role.size() <= 32
+        && (!('area' in data) || (data.area is string && data.area.size() <= 120))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.status in ['pending', 'confirmed', 'cancelled']
+        && data.createdAt is timestamp;
+    }
+
+    // Aggregate global counter (zero PII, publicly readable, monotonic bounded increments <= 32 for no-OTP Jap flow)
+    match /counters/{counterId} {
+      allow get: if isValidId(counterId) && counterId == 'global';
+      allow list: if false;
+      allow create: if isValidId(counterId) && counterId == 'global'
+        && isValidCounter(incoming())
+        && incoming().eventTotal <= 32
+        && incoming().practiceTotal <= 32
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(counterId) && counterId == 'global'
+        && isValidCounter(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['eventTotal', 'practiceTotal', 'updatedAt'])
+        && incoming().eventTotal >= existing().eventTotal
+        && incoming().practiceTotal >= existing().practiceTotal
+        && (incoming().eventTotal - existing().eventTotal) <= 32
+        && (incoming().practiceTotal - existing().practiceTotal) <= 32
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // No-OTP Name + Valid Indian Phone (or Guest) Jap members
+    // Exact-key get lets devotees restore history across devices; list is strictly admin-only to protect phone numbers.
+    match /japMembers/{memberId} {
+      allow get: if isValidMemberId(memberId) || isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidMemberId(memberId)
+        && isValidJapMember(incoming(), memberId)
+        && incoming().totalJap == 0
+        && incoming().eventJap == 0
+        && incoming().practiceJap == 0
+        && incoming().completedMalas == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidMemberId(memberId)
+        && isValidJapMember(incoming(), memberId)
+        && incoming().memberId == existing().memberId
+        && incoming().isGuest == existing().isGuest
+        && incoming().phone == existing().phone
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'updatedAt'])
+          ) || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'updatedAt'])
+            && incoming().totalJap >= existing().totalJap
+            && incoming().eventJap >= existing().eventJap
+            && incoming().practiceJap >= existing().practiceJap
+            && incoming().completedMalas >= existing().completedMalas
+            && (incoming().totalJap - existing().totalJap) <= 32
+            && (incoming().eventJap - existing().eventJap) <= 32
+            && (incoming().practiceJap - existing().practiceJap) <= 32
+            && (incoming().completedMalas - existing().completedMalas) <= 1
+          )
+        );
+      allow delete: if isAdmin() || isValidGuestKey(memberId);
+
+      // Daily counts per member
+      match /days/{day} {
+        allow get: if isValidMemberId(memberId) && isValidDayId(day);
+        allow list: if isValidMemberId(memberId) && resource.data.memberId == memberId;
+        allow create: if isValidMemberId(memberId)
+          && isValidDayId(day)
+          && isValidMemberDayCount(incoming(), memberId, day)
+          && incoming().count >= 1 && incoming().count <= 32
+          && incoming().updatedAt == request.time;
+        allow update: if isValidMemberId(memberId)
+          && isValidDayId(day)
+          && isValidMemberDayCount(incoming(), memberId, day)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+          && incoming().count >= existing().count
+          && (incoming().count - existing().count) <= 32
+          && incoming().updatedAt == request.time;
+        allow delete: if isAdmin() || isValidGuestKey(memberId);
+      }
+    }
+
+    // Legacy owner-scoped devotee profile (retained for compatibility)
+    match /devotees/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if false;
+      allow create: if isOwner(uid)
+        && isValidId(uid)
+        && isValidDevotee(incoming(), uid)
+        && incoming().totalJap == 0
+        && incoming().eventJap == 0
+        && incoming().practiceJap == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isOwner(uid)
+        && isValidId(uid)
+        && isValidDevotee(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phoneMasked', 'updatedAt'])
+          ) || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['totalJap', 'eventJap', 'practiceJap', 'updatedAt'])
+            && incoming().totalJap >= existing().totalJap
+            && incoming().eventJap >= existing().eventJap
+            && incoming().practiceJap >= existing().practiceJap
+            && (incoming().totalJap - existing().totalJap) <= 32
+            && (incoming().eventJap - existing().eventJap) <= 32
+            && (incoming().practiceJap - existing().practiceJap) <= 32
+          )
+        );
+      allow delete: if isOwner(uid) && isValidId(uid);
+
+      match /days/{day} {
+        allow get: if isValidId(uid) && isValidDayId(day) && (isOwner(uid) || isAdmin());
+        allow list: if isValidId(uid) && (isOwner(uid) || isAdmin()) && resource.data.uid == uid;
+        allow create: if isOwner(uid)
+          && isValidId(uid)
+          && isValidDayId(day)
+          && isValidDayCount(incoming(), uid, day)
+          && incoming().count >= 1 && incoming().count <= 32
+          && incoming().updatedAt == request.time;
+        allow update: if isOwner(uid)
+          && isValidId(uid)
+          && isValidDayId(day)
+          && isValidDayCount(incoming(), uid, day)
+          && incoming().diff(existing()).affectedKeys().hasOnly(['count', 'updatedAt'])
+          && incoming().count >= existing().count
+          && (incoming().count - existing().count) <= 32
+          && incoming().updatedAt == request.time;
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidDayId(day);
+      }
+    }
+
+    // Event registrations (Kalash Yatra / Volunteer) — PII isolated, admin-only reads
+    match /registrations/{regId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(regId)
+        && isValidRegistration(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(regId)
+        && isValidRegistration(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(regId);
+    }
+
+    // Admin allowlist docs (server/console managed only)
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+  }
+}

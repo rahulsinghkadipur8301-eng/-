@@ -12,7 +12,9 @@
     { "source": "/ramkatha", "destination": "/ramkatha.html" },
     { "source": "/gallery", "destination": "/gallery.html" },
     { "source": "/seva", "destination": "/seva.html" },
-    { "source": "/admin", "destination": "/admin.html" }
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/invite", "destination": "/invite.html" },
+    { "source": "/invitation", "destination": "/invitation.html" }
   ],
   "headers": [
     {

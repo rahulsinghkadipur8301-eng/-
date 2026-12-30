@@ -14,6 +14,7 @@ import {
   validDay,
   dbConfigured,
   checkDbHealth,
+  checkSchemaReadiness,
   saveRegistration,
   listRegistrations,
   updateRegistrationStatus,
@@ -27,14 +28,18 @@ import { IN_PHONE_RE, UUID_V4_RE, isHttpsUrl, isValidDisplayName, normalizeIndia
 
 function getWebConfig() {
   const raw = process.env.FIREBASE_WEB_CONFIG
-  if (!raw) return null
-  try {
-    const parsed = JSON.parse(raw)
-    if (!parsed || typeof parsed !== 'object' || !parsed.projectId) return null
-    return parsed
-  } catch {
-    return null
+  if (raw) {
+    try {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed === 'object' && parsed.projectId) return parsed
+    } catch {}
   }
+  try {
+    const cfgPath = path.resolve('firebase-applet-config.json')
+    const parsed = JSON.parse(readFileSync(cfgPath, 'utf8'))
+    if (parsed && typeof parsed === 'object' && parsed.projectId && parsed.apiKey) return parsed
+  } catch {}
+  return null
 }
 
 function getFirebaseAuth() {
@@ -58,15 +63,24 @@ const CLEAN_ROUTES = {
   gallery: 'gallery.html',
   seva: 'seva.html',
   admin: 'admin.html',
+  invite: 'invite.html',
+  invitation: 'invitation.html',
 }
 
 const JAP_OPS = new Map([
+  ['ready', 'api/ready'],
   ['config', 'api/config'],
   ['total', 'api/total'],
   ['me', 'api/me'],
   ['register', 'api/register'],
   ['count', 'api/count'],
 ])
+
+function logEvent(level, event, meta = {}) {
+  const payload = { level, event, ts: new Date().toISOString(), ...meta }
+  if (level === 'error') console.error(JSON.stringify(payload))
+  else console.log(JSON.stringify(payload))
+}
 
 const EVENT_CONFIG_KEYS = [
   'venueAddress',
@@ -226,6 +240,21 @@ export async function handleApiRequest(req, res, verify = async token => getFire
       p = mappedOp
     }
 
+    if (p === 'api/ready') {
+      const configReady = Boolean(web && web.apiKey && web.authDomain && web.projectId && web.appId)
+      const readiness = await checkSchemaReadiness()
+      const ready = configReady && readiness.reachable && readiness.schemaReady
+      return out(ready ? 200 : 503, {
+        ok: ready,
+        schema: readiness.schemaReady,
+        config: configReady,
+        dbConfigured,
+        dbReachable: readiness.reachable,
+        ...(readiness.missing?.length ? { missing: readiness.missing } : {}),
+        ...(readiness.errorCode ? { dbErrorCode: readiness.errorCode } : {}),
+      })
+    }
+
     if (p === 'api/health') {
       const dbReachable = dbConfigured ? await checkDbHealth().catch(() => false) : false
       return out(200, {
@@ -245,6 +274,8 @@ export async function handleApiRequest(req, res, verify = async token => getFire
         authDomain: web.authDomain,
         projectId: web.projectId,
         appId: web.appId,
+        ...(web.firestoreDatabaseId ? { firestoreDatabaseId: web.firestoreDatabaseId } : {}),
+        ...(web.storageBucket ? { storageBucket: web.storageBucket } : {}),
         ...(web.messagingSenderId ? { messagingSenderId: web.messagingSenderId } : {}),
         ...(canonicalHttpsUrl ? { canonicalOrigin: canonicalHttpsUrl } : {}),
         posterArchiveAfter,
@@ -502,6 +533,10 @@ export async function handleApiRequest(req, res, verify = async token => getFire
     if (code === '23505') return out(409, { error: 'Already registered' })
     if (code === 'P0003') return out(429, { error: 'Rate limited' })
     if (code === 'P0002' || e instanceof SyntaxError) return out(400, { error: 'Invalid request' })
+    logEvent('error', 'api_request_failed', {
+      code: typeof code === 'string' ? code : e?.name || 'unknown',
+      path: String(req.url || '').split('?')[0].slice(0, 64),
+    })
     return out(503, { error: 'Service unavailable' })
   }
 }
@@ -515,6 +550,20 @@ export function serve(verify = async token => getFirebaseAuth().verifyIdToken(to
 
       if (rawPath === 'api' || rawPath.startsWith('api/')) {
         return handleApiRequest(req, res, verify)
+      }
+
+      if (rawPath === 'firebase-applet-config.json') {
+        const web = getWebConfig()
+        if (!web) return writeJson(res, 404, { error: 'Not found' })
+        return writeJson(res, 200, {
+          apiKey: web.apiKey,
+          authDomain: web.authDomain,
+          projectId: web.projectId,
+          appId: web.appId,
+          ...(web.firestoreDatabaseId ? { firestoreDatabaseId: web.firestoreDatabaseId } : {}),
+          ...(web.storageBucket ? { storageBucket: web.storageBucket } : {}),
+          ...(web.messagingSenderId ? { messagingSenderId: web.messagingSenderId } : {}),
+        })
       }
 
       const mapped = CLEAN_ROUTES[rawPath] || rawPath || 'index.html'

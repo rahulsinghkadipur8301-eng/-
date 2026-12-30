@@ -2,196 +2,238 @@
   const $ = id => document.getElementById(id)
   const status = $('admAuthStatus')
   let fbAuth = null
-  let currentUser = null
+  let allMembers = []
 
-  async function api(route, body) {
-    const headers = { 'Content-Type': 'application/json' }
-    if (currentUser) headers.Authorization = 'Bearer ' + (await currentUser.getIdToken())
-    const opts = { method: body ? 'POST' : 'GET', headers, cache: 'no-store' }
-    if (body) opts.body = JSON.stringify(body)
-    const r = await fetch('/api/' + route, opts)
-    const json = await r.json().catch(() => ({}))
-    if (!r.ok) throw { status: r.status, error: json.error || 'Error' }
-    return json
+  const fmt = n => Number(n || 0).toLocaleString('en-IN')
+  const fmtDate = ms => {
+    if (!ms) return '—'
+    try {
+      return new Date(ms).toLocaleString('en-IN', {
+        timeZone: 'Asia/Kolkata',
+        day: '2-digit',
+        month: 'short',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    } catch {
+      return '—'
+    }
   }
 
-  async function loadOverview() {
-    const data = await api('admin/overview')
-    $('admAuthCard').hidden = true
-    $('admPanel').hidden = false
-
-    const regs = data.registrations || []
-    $('stKalash').textContent = String(regs.filter(x => x.kind === 'kalash').length)
-    $('stVol').textContent = String(regs.filter(x => x.kind === 'volunteer').length)
-    $('stEventJap').textContent = data.japTotals ? Number(data.japTotals.event).toLocaleString('en-IN') : '—'
-    $('stPracJap').textContent = data.japTotals ? Number(data.japTotals.practice).toLocaleString('en-IN') : '—'
-
-    const c = data.config || {}
-    $('cVenue').value = c.venueAddress || ''
-    $('cMaps').value = c.mapsUrl || ''
-    $('cTimings').value = c.dailyTimings || ''
-    $('cRail').value = c.railInfo || ''
-    $('cParking').value = c.parkingInfo || ''
-    $('cAccess').value = c.accessibilityInfo || ''
-    $('cLive').value = c.livestreamUrl || ''
-    $('cRec').value = c.recordingUrl || ''
-    $('cMsg').value = c.dailyMessage || ''
-
-    const annList = $('admAnnList')
-    annList.replaceChildren()
-    ;(data.announcements || []).forEach(a => {
-      const box = document.createElement('div')
-      box.className = 'adm-ann'
-      const h = document.createElement('strong')
-      h.textContent = a.title_hi
-      const p = document.createElement('p')
-      p.textContent = a.body_hi
-      const del = document.createElement('button')
-      del.type = 'button'
-      del.className = 's-btn secondary'
-      del.style.minHeight = '36px'
-      del.style.padding = '4px 12px'
-      del.textContent = 'हटाएँ'
-      del.onclick = async () => {
-        await api('admin/announcements/delete', { id: a.id })
-        loadOverview()
-      }
-      box.append(h, p, del)
-      annList.append(box)
-    })
-
-    const body = $('admRegBody')
+  function renderMembers(filter = '') {
+    const body = $('admMembersBody')
+    if (!body) return
     body.replaceChildren()
-    regs.forEach(reg => {
+    const q = filter.trim().toLowerCase()
+    const filtered = q
+      ? allMembers.filter(
+          m =>
+            String(m.name || '').toLowerCase().includes(q) ||
+            String(m.phone || '').toLowerCase().includes(q) ||
+            String(m.memberId || '').toLowerCase().includes(q)
+        )
+      : allMembers
+
+    if (!filtered.length) {
       const tr = document.createElement('tr')
-      const cells = [
-        reg.kind === 'kalash' ? 'कलश' : 'सेवा',
-        reg.full_name,
-        reg.phone,
-        reg.kind === 'kalash' ? `${reg.members} सदस्य` : reg.role,
+      const td = document.createElement('td')
+      td.colSpan = 7
+      td.style.textAlign = 'center'
+      td.style.padding = '18px'
+      td.textContent = q ? 'कोई मिलान नहीं मिला।' : 'अभी तक कोई श्रद्धालु जप दर्ज नहीं है।'
+      tr.append(td)
+      body.append(tr)
+      return
+    }
+
+    filtered.forEach(m => {
+      const tr = document.createElement('tr')
+      const vals = [
+        m.isGuest ? (m.name || 'अनाम श्रद्धालु') + ' (अनाम)' : m.name || '—',
+        m.phone || '—',
+        fmt(m.totalJap),
+        fmt(m.completedMalas),
+        fmt(m.eventJap),
+        fmt(m.practiceJap),
+        fmtDate(m.updatedAtMs),
       ]
-      cells.forEach(v => {
+      vals.forEach((v, i) => {
         const td = document.createElement('td')
+        if (i === 2 || i === 3) td.style.fontWeight = '700'
         td.textContent = String(v)
         tr.append(td)
       })
-      const tdS = document.createElement('td')
-      const sel = document.createElement('select')
-      sel.style.minHeight = '36px'
-      ;['pending', 'confirmed', 'cancelled'].forEach(st => {
-        const o = document.createElement('option')
-        o.value = st
-        o.textContent = st
-        o.selected = reg.status === st
-        sel.append(o)
-      })
-      sel.onchange = async () => {
-        await api('admin/registrations/status', { id: reg.id, status: sel.value })
-      }
-      tdS.append(sel)
-      tr.append(tdS)
       body.append(tr)
     })
   }
 
+  async function loadFirestoreOverview() {
+    if (!fbAuth) return
+    const [globals, members, regs] = await Promise.all([
+      fbAuth.readGlobals().catch(() => ({ event: 0, practice: 0 })),
+      fbAuth.listAllMembers(),
+      fbAuth.listAllRegistrations().catch(() => []),
+    ])
+    allMembers = members || []
+
+    if ($('admAuthCard')) $('admAuthCard').hidden = true
+    if ($('admPanel')) $('admPanel').hidden = false
+
+    const totalMalas = allMembers.reduce((s, m) => s + Number(m.completedMalas || 0), 0)
+    if ($('stMembers')) $('stMembers').textContent = fmt(allMembers.length)
+    if ($('stMalas')) $('stMalas').textContent = fmt(totalMalas)
+    if ($('stEventJap')) $('stEventJap').textContent = fmt(globals?.event || 0)
+    if ($('stPracJap')) $('stPracJap').textContent = fmt(globals?.practice || 0)
+    if ($('stKalash')) $('stKalash').textContent = fmt(regs.filter(x => x.kind === 'kalash').length)
+    if ($('stVol')) $('stVol').textContent = fmt(regs.filter(x => x.kind === 'volunteer').length)
+
+    renderMembers($('admSearch')?.value || '')
+
+    const body = $('admRegBody')
+    if (body) {
+      body.replaceChildren()
+      if (!regs.length) {
+        const tr = document.createElement('tr')
+        const td = document.createElement('td')
+        td.colSpan = 5
+        td.style.textAlign = 'center'
+        td.style.padding = '16px'
+        td.textContent = 'अभी कोई पंजीकरण दर्ज नहीं है।'
+        tr.append(td)
+        body.append(tr)
+      } else {
+        regs.forEach(reg => {
+          const tr = document.createElement('tr')
+          ;[
+            reg.kind === 'kalash' ? 'कलश' : 'सेवा',
+            reg.full_name,
+            reg.phone,
+            reg.kind === 'kalash' ? `${reg.members} सदस्य` : reg.role,
+          ].forEach(v => {
+            const td = document.createElement('td')
+            td.textContent = String(v)
+            tr.append(td)
+          })
+          const tdS = document.createElement('td')
+          const sel = document.createElement('select')
+          sel.style.minHeight = '36px'
+          ;['pending', 'confirmed', 'cancelled'].forEach(st => {
+            const o = document.createElement('option')
+            o.value = st
+            o.textContent = st
+            o.selected = reg.status === st
+            sel.append(o)
+          })
+          sel.onchange = async () => {
+            await fbAuth.updateRegistrationStatus(reg.id, sel.value)
+          }
+          tdS.append(sel)
+          tr.append(tdS)
+          body.append(tr)
+        })
+      }
+    }
+  }
+
   async function onAuth(u) {
-    currentUser = u
     if (!u) {
-      $('admAuthCard').hidden = false
-      $('admPanel').hidden = true
+      if ($('admAuthCard')) $('admAuthCard').hidden = false
+      if ($('admPanel')) $('admPanel').hidden = true
       return
     }
     try {
-      await loadOverview()
-    } catch (e) {
-      $('admPanel').hidden = true
-      $('admAuthCard').hidden = false
-      status.textContent = e?.status === 403
-        ? 'यह खाता प्रशासनिक अनुमति सूची (ADMIN_PHONES / ADMIN_EMAILS) में नहीं है।'
-        : 'डेटा लोड नहीं हो सका। सर्वर और डेटाबेस कनेक्शन जाँचें।'
+      await loadFirestoreOverview()
+      if (status) status.textContent = ''
+    } catch {
+      if ($('admPanel')) $('admPanel').hidden = true
+      if ($('admAuthCard')) $('admAuthCard').hidden = false
+      if (status) {
+        status.textContent =
+          'यह Google खाता (' +
+          (u.email || '') +
+          ') अधिकृत व्यवस्थापक सूची में नहीं है। कृपया अधिकृत खाते से लॉग इन करें।'
+      }
     }
   }
 
   try {
-    const cfg = await fetch('/api/config', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))
+    let cfg = await fetch('/api/config', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    if (!cfg || !cfg.apiKey) {
+      cfg = await fetch('./firebase-applet-config.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+    }
     if (!cfg || !cfg.apiKey || !cfg.projectId) {
-      $('admConfigNote').textContent = 'प्रबंधन साइन-इन तभी उपलब्ध होगा जब FIREBASE_WEB_CONFIG, DATABASE_URL और ADMIN_PHONES / ADMIN_EMAILS पर्यावरण चर सेट किए जाएंगे।'
+      if ($('admConfigNote')) $('admConfigNote').textContent = 'Firebase कॉन्फ़िगरेशन उपलब्ध नहीं है।'
+      if ($('admGoogleBtn')) $('admGoogleBtn').disabled = true
       return
     }
-    $('admConfigNote').textContent = 'अपने अधिकृत मोबाइल नंबर (+91) से OTP द्वारा प्रवेश करें।'
-    $('admLoginForm').hidden = false
+    if ($('admConfigNote')) $('admConfigNote').textContent = 'सीधे अधिकृत Google खाते से प्रवेश करें — कोई OTP आवश्यक नहीं है।'
     const authMod = await import('./auth.js')
     fbAuth = authMod.login(cfg, onAuth, lang)
   } catch {
-    $('admConfigNote').textContent = 'सत्यापन सेवा अभी उपलब्ध नहीं है।'
+    if ($('admConfigNote')) $('admConfigNote').textContent = 'सत्यापन सेवा अभी उपलब्ध नहीं है।'
   }
 
-  $('admLoginForm').onsubmit = async e => {
-    e.preventDefault()
-    if (!fbAuth) return
-    status.textContent = ''
-    try {
-      fbAuth.clear()
-      await fbAuth.send($('admPhone').value.trim())
-      $('admLoginForm').hidden = true
-      $('admOtpForm').hidden = false
-    } catch {
-      status.textContent = 'OTP नहीं भेजा जा सका। मोबाइल नंबर जाँचें।'
+  if ($('admGoogleBtn')) {
+    $('admGoogleBtn').onclick = async () => {
+      if (!fbAuth) return
+      if (status) status.textContent = 'Google साइन-इन खुल रहा है…'
+      try {
+        await fbAuth.signInGoogle()
+      } catch (err) {
+        if (status) {
+          status.textContent =
+            err?.code === 'auth/unauthorized-domain'
+              ? 'इस डोमेन को Firebase Console → Authentication → Settings → Authorized domains में जोड़ें।'
+              : 'साइन-इन रद्द या विफल रहा। कृपया पुनः प्रयास करें।'
+        }
+      }
     }
   }
-  $('admOtpForm').onsubmit = async e => {
-    e.preventDefault()
-    try {
-      await fbAuth.confirm($('admOtp').value.trim())
-    } catch {
-      status.textContent = 'गलत OTP कोड।'
+
+  if ($('admSignOut')) {
+    $('admSignOut').onclick = async () => {
+      await fbAuth?.leave()
+      if ($('admPanel')) $('admPanel').hidden = true
+      if ($('admAuthCard')) $('admAuthCard').hidden = false
     }
   }
-  $('admSignOut').onclick = async () => {
-    await fbAuth?.leave()
-    currentUser = null
-    $('admPanel').hidden = true
-    $('admAuthCard').hidden = false
-    $('admOtpForm').hidden = true
-    $('admLoginForm').hidden = false
+
+  if ($('admRefreshBtn')) {
+    $('admRefreshBtn').onclick = () => {
+      loadFirestoreOverview().catch(() => {})
+    }
   }
-  $('admCfgForm').onsubmit = async e => {
-    e.preventDefault()
-    try {
-      await api('admin/event-config', {
-        venueAddress: $('cVenue').value.trim(),
-        mapsUrl: $('cMaps').value.trim(),
-        dailyTimings: $('cTimings').value.trim(),
-        railInfo: $('cRail').value.trim(),
-        parkingInfo: $('cParking').value.trim(),
-        accessibilityInfo: $('cAccess').value.trim(),
-        livestreamUrl: $('cLive').value.trim(),
-        recordingUrl: $('cRec').value.trim(),
-        dailyMessage: $('cMsg').value.trim(),
+
+  if ($('admSearch')) {
+    $('admSearch').oninput = e => renderMembers(e.target.value)
+  }
+
+  if ($('admExportCsv')) {
+    $('admExportCsv').onclick = () => {
+      const esc = v => '"' + String(v ?? '').replace(/"/g, '""') + '"'
+      const header = ['Name', 'Phone', 'Guest', 'Total Jap', 'Completed Malas', 'Event Jap', 'Practice Jap', 'Last Updated IST']
+      const lines = [header.join(',')]
+      allMembers.forEach(m => {
+        lines.push([
+          esc(m.name),
+          esc(m.phone),
+          m.isGuest ? 'Yes' : 'No',
+          m.totalJap,
+          m.completedMalas,
+          m.eventJap,
+          m.practiceJap,
+          esc(fmtDate(m.updatedAtMs)),
+        ].join(','))
       })
-      $('admCfgStatus').className = 's-status ok'
-      $('admCfgStatus').textContent = 'कॉन्फ़िगरेशन सहेजा गया।'
-    } catch (err) {
-      $('admCfgStatus').className = 's-status'
-      $('admCfgStatus').textContent = err?.error || 'सहेजा नहीं जा सका।'
-    }
-  }
-  $('admAnnForm').onsubmit = async e => {
-    e.preventDefault()
-    try {
-      await api('admin/announcements', {
-        titleHi: $('aTitleHi').value.trim(),
-        bodyHi: $('aBodyHi').value.trim(),
-        titleMr: $('aTitleMr').value.trim(),
-        titleEn: $('aTitleEn').value.trim(),
-      })
-      e.target.reset()
-      $('admAnnStatus').className = 's-status ok'
-      $('admAnnStatus').textContent = 'सूचना जोड़ी गई।'
-      loadOverview()
-    } catch (err) {
-      $('admAnnStatus').className = 's-status'
-      $('admAnnStatus').textContent = err?.error || 'त्रुटि।'
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = 'ram-naam-jap-members.csv'
+      document.body.append(a)
+      a.click()
+      a.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1000)
     }
   }
 })()

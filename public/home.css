@@ -97,16 +97,16 @@ dialog#info .act{margin:6px 4px;padding:10px 18px;width:auto;flex:none;max-width
   position:relative;
   display:inline-grid;
   place-items:center;
-  width:46px;
-  height:46px;
+  width:48px;
+  height:48px;
   right:0;
   bottom:0;
   border-radius:50%;
-  font:28px/1 system-ui;
-  color:#fff8e6;
-  background:#701607;
-  border:2px solid #ffd778;
-  box-shadow:0 3px 12px #28010078;
+  font:700 28px/1 system-ui;
+  color:#320b05;
+  background:#ffcd61;
+  border:3px solid #fff;
+  box-shadow:0 3px 16px #1303009c;
   cursor:pointer;
 }
 #info form button:focus-visible{outline:2px solid #fff6cf;outline-offset:0}
@@ -114,17 +114,19 @@ dialog#info .act{margin:6px 4px;padding:10px 18px;width:auto;flex:none;max-width
   background:transparent;
   border:0;
   box-shadow:none;
-  padding:10px 10px 12px;
-  overflow:auto;
-  width:min(96vw,520px);
-  max-height:calc(100dvh - 16px);
+  padding:0;
+  overflow:visible;
+  width:min(91vw,440px,calc((100dvh - 156px) * .6666));
+  max-width:91vw;
+  max-height:calc(100dvh - 20px);
 }
-#info.poster form{position:sticky;top:0;right:0;margin-bottom:-22px;padding-right:2px}
+#info.poster form{position:absolute;top:-14px;right:-14px;margin:0;padding:0;z-index:10;pointer-events:auto}
+#info.poster::backdrop{backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);background:#1b0206c2}
 #info.poster .poster-frame{
   display:flex;
   flex-direction:column;
   align-items:center;
-  gap:10px;
+  gap:8px;
 }
 #info.poster .poster-btn{
   padding:0;
@@ -132,10 +134,10 @@ dialog#info .act{margin:6px 4px;padding:10px 18px;width:auto;flex:none;max-width
   background:transparent;
   cursor:zoom-in;
   display:block;
-  width:auto;
+  width:100%;
   height:auto;
   min-height:0;
-  border-radius:12px;
+  border-radius:14px;
   overflow:hidden;
   box-shadow:0 12px 36px #18020088;
 }
@@ -144,27 +146,78 @@ dialog#info .act{margin:6px 4px;padding:10px 18px;width:auto;flex:none;max-width
   object-fit:contain;
   width:auto;
   height:auto;
-  max-width:min(88vw,460px);
-  max-height:68dvh;
+  max-width:min(88vw,440px);
+  max-height:66dvh;
   border-radius:12px;
-  background:#fff9ed;
+  background:#590514;
 }
 #info.poster .poster-meta{
-  background:#fff9edf5;
-  color:#3c1f0e;
-  border:1px solid #d9b06d;
-  border-radius:14px;
-  padding:10px 14px;
-  max-width:min(88vw,460px);
-  font-size:14px;
-  line-height:1.5;
-  text-align:center;
+  display:none;
 }
 #info.poster .poster-meta.compact{padding:6px 14px}
 #info.poster .poster-meta.compact strong{margin-bottom:0}
 #info.poster .poster-meta strong{color:#6e160a;display:block;margin-bottom:2px}
 #info.poster .poster-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;width:100%}
-#info.poster .poster-actions .act{min-width:140px;margin:0}
+#info.poster .poster-actions .act{min-width:128px;margin:0}
+#info.poster .nimantran-bar{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:6px;
+  width:100%;
+  margin-top:4px;
+}
+#info.poster .nimantran-bar .n-btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  min-height:44px;
+  padding:6px 5px;
+  border-radius:12px;
+  font:600 12px/1.2 Jai,system-ui,sans-serif;
+  text-decoration:none;
+  cursor:pointer;
+  border:1px solid rgba(255,226,156,.58);
+  background:rgba(19,6,11,.9);
+  color:#fff6dc;
+  white-space:normal;
+}
+#info.poster .nimantran-bar .n-btn.primary{
+  background:linear-gradient(#a53615,#681006);
+  color:#fff6d6;
+  border-color:#ffd778;
+}
+#info.poster .nimantran-bar .n-btn:hover{filter:brightness(1.08)}
+#info.poster .nimantran-tools{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  margin-top:0;
+}
+#info.poster .n-mini{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:auto;
+  min-height:36px;
+  padding:5px 14px;
+  border-radius:999px;
+  background:rgba(19,6,11,.8);
+  border:1px solid rgba(255,226,156,.46);
+  color:#ffebb8;
+  font:600 12px/1.2 Jai,system-ui,sans-serif;
+  white-space:nowrap;
+  cursor:pointer;
+}
+#info.poster .n-share-msg{
+  margin:2px 0 0;
+  color:#ffe9b8;
+  font:600 12.5px/1.3 Jai,system-ui,sans-serif;
+  text-align:center;
+}
+#info.poster .n-share-msg:empty{display:none}
 #info.zoom{
   background:#1c0402f2;
   border:0;
@@ -614,10 +667,13 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
     display:flex;
     flex-direction:column;
     align-items:center;
-    justify-content:space-between;
+    justify-content:center;
+    gap:7px;
     text-align:center;
-    height:125px;
-    padding-top:3px;
+    height:auto;
+    min-height:125px;
+    padding-top:4px;
+    padding-bottom:2px;
     z-index:1;
   }
   .m-foot p{
@@ -822,6 +878,15 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
   #info.poster .poster-actions{
     display:none;
   }
+  dialog#info.poster{
+    width:min(92vw,calc((100dvh - var(--top) - var(--bottom) - 148px) * .6666),440px);
+  }
+  #info.poster .poster-btn{
+    width:100%;
+  }
+  #info.poster .nimantran-bar{
+    display:grid;
+  }
   #info.poster .m-enter{
     display:inline-flex;
     align-items:center;
@@ -868,8 +933,8 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
     right:-8px;
   }
   #info.poster form button{
-    width:46px;
-    height:46px;
+    width:48px;
+    height:48px;
     font-size:26px;
   }
 }
@@ -1005,3 +1070,184 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
   background:#ffc25c;
   box-shadow:0 0 6px #ffb02a;
 }
+.slogan-rotator{
+  display:inline-block;
+  transition:opacity .38s ease,transform .38s ease;
+  will-change:opacity,transform;
+}
+.slogan-rotator.is-fading{
+  opacity:0;
+  transform:translateY(5px);
+}
+.copy p em{
+  color:#b4450b;
+  font-style:normal;
+  font-weight:700;
+}
+@media (prefers-reduced-motion:reduce){
+  .slogan-rotator{transition:none}
+}
+.m-quick{gap:8px}
+
+/* 1-tap touch language switcher pill on mobile homepage */
+.m-lang-touch{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:36px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1.5px solid rgba(196,132,42,.55);
+  background:linear-gradient(180deg,#fff9eb,#f7e5c3);
+  color:#5c140a;
+  font:700 13px/1 Jai,system-ui,sans-serif!important;
+  cursor:pointer;
+  white-space:nowrap;
+  box-shadow:0 2px 8px rgba(108,42,10,.1);
+}
+.m-lang-touch:active{transform:scale(.95)}
+
+/* Ultra-Realistic 3D Raised Bottom Dock Buttons */
+#mDock.m-dock{
+  display:flex;
+  align-items:stretch;
+  gap:6px;
+  padding:7px 8px calc(8px + var(--bottom));
+  height:calc(var(--m-dock) + 12px + var(--bottom));
+  background:linear-gradient(180deg,#fdf5e8 0%,#efe0c6 100%);
+  border-top:1.5px solid rgba(208,154,74,.65);
+  box-shadow:0 -8px 24px rgba(32,12,4,.16),inset 0 1px 0 rgba(255,255,255,.9);
+}
+#mDock.m-dock button,#mDock.m-dock a{
+  position:relative;
+  flex:1 1 0;
+  width:auto;
+  height:auto;
+  min-height:48px;
+  padding:5px 2px 4px;
+  gap:3px;
+  border-radius:14px;
+  border:1.5px solid #e6cfa4;
+  border-bottom-color:#c29a5b;
+  background:linear-gradient(180deg,#ffffff 0%,#fbf3e4 58%,#ebd7b6 100%);
+  color:#2b150e;
+  box-shadow:
+    0 4px 0 #b88f50,
+    0 7px 14px rgba(48,20,6,.18),
+    inset 0 1.5px 1px rgba(255,255,255,.96),
+    inset 0 -2px 4px rgba(176,130,64,.22);
+  overflow:visible;
+  transition:transform .09s cubic-bezier(.22,1,.36,1),box-shadow .09s ease;
+}
+#mDock.m-dock button::after,#mDock.m-dock a::after{
+  content:'';
+  position:absolute;
+  inset:2px 3px auto 3px;
+  height:36%;
+  border-radius:10px 10px 45% 45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.06));
+  pointer-events:none;
+}
+#mDock.m-dock button:active,#mDock.m-dock a:active{
+  transform:translateY(3px);
+  box-shadow:
+    0 1px 0 #b88f50,
+    0 3px 8px rgba(48,20,6,.22),
+    inset 0 2px 4px rgba(170,124,56,.28);
+}
+#mDock.m-dock [aria-current]{
+  border-color:#ffda8e;
+  border-bottom-color:#c46a18;
+  background:linear-gradient(180deg,#fff9e6 0%,#ffe3a8 65%,#f2b65e 100%);
+  color:#6c1d06;
+  box-shadow:
+    0 4px 0 #a34d0e,
+    0 7px 16px rgba(204,102,16,.28),
+    inset 0 1.5px 1px rgba(255,255,255,.96);
+}
+#mDock.m-dock [aria-current]::before{display:none}
+#mDock.m-dock button svg,#mDock.m-dock a svg{
+  position:relative;
+  z-index:1;
+  width:20px;
+  height:20px;
+}
+
+/* Highlighted 3D Radiant Ram Naam Jap Center Button with rotating Mala icon */
+.mala-nav-icon{
+  animation:malaOrbit 7.5s linear infinite;
+  transform-origin:center;
+}
+@keyframes malaOrbit{
+  to{transform:rotate(360deg)}
+}
+@keyframes japGlow3D{
+  0%,100%{box-shadow:0 5px 0 #7b2608,0 10px 20px rgba(235,118,22,.46),inset 0 2px 1px rgba(255,255,240,.92)}
+  50%{box-shadow:0 5px 0 #7b2608,0 10px 28px rgba(255,156,36,.72),0 0 0 4px rgba(255,204,92,.28),inset 0 2px 1px rgba(255,255,240,.96)}
+}
+#mDock.m-dock a[href="jap.html"]{
+  color:#3c0c04!important;
+  font-weight:800!important;
+  border:2px solid #fff2ba!important;
+  border-bottom-color:#c66a12!important;
+  background:linear-gradient(180deg,#fff3bc 0%,#ffcb5a 46%,#ee7818 100%)!important;
+  transform:translateY(-6px);
+  animation:japGlow3D 2.6s ease-in-out infinite;
+  z-index:3;
+}
+#mDock.m-dock a[href="jap.html"]:active{
+  transform:translateY(-2px);
+  box-shadow:0 1px 0 #7b2608,0 4px 12px rgba(235,118,22,.55),inset 0 2px 4px rgba(255,245,200,.85)!important;
+}
+#mDock.m-dock a[href="jap.html"] svg{
+  width:26px!important;
+  height:26px!important;
+  padding:2px!important;
+  border-radius:50%;
+  background:rgba(255,248,216,.75)!important;
+  border:1.5px solid #a8480a;
+  box-shadow:0 2px 6px rgba(96,24,4,.28)!important;
+}
+.m-sankalp-chip{display:none!important}
+nav a[href="jap.html"]{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+nav a[href="jap.html"] svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7}
+
+/* Luxury Website Share QR Modal */
+.share-modal-box{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  gap:10px;
+}
+.share-modal-box .qr-card{
+  background:#fff;
+  border:2px solid #d9a04a;
+  border-radius:16px;
+  padding:10px;
+  box-shadow:0 10px 26px rgba(68,24,8,.14);
+}
+.share-modal-box .qr-card img{
+  display:block;
+  width:min(200px,56vw);
+  height:auto;
+}
+.share-url-pill{
+  font-size:12.5px;
+  word-break:break-all;
+  color:#6e160a;
+  background:#f8ebd4;
+  border:1px solid #e3c28a;
+  border-radius:10px;
+  padding:6px 10px;
+  width:100%;
+}
+@media(prefers-reduced-motion:reduce){
+  .mala-nav-icon{animation:none!important}
+}
+
+

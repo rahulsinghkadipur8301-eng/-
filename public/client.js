@@ -5,27 +5,42 @@ const goal = 10000000
 const led = location.search.includes('screen')
 let local = location.protocol === 'file:' || new URLSearchParams(location.search).has('preview')
 
-let user = null
 let auth = null
 let person = null
+let memberId = ''
 let online = false
 let serverConfig = null
 let shared = {}
 let offset = 0
-let lastRefreshAt = 0
 let busy = false
 let last = -500
 let sound = false
 let ctx = null
-let selectedName = ''
-let pendingLogin = false
 let error = ''
-let resendTimer = null
+let apiMode = 'auto'
+let unsubGlobals = null
 
 const device = localStorage.jaiDevice || crypto.randomUUID()
 localStorage.jaiDevice = device
 
-const cache = () => (local ? 'device-practice-v1' : 'queue-' + user.uid)
+const getOrCreateGuestId = () => {
+  let id = localStorage.getItem('jaiGuestMemberId') || ''
+  if (!/^guest_[a-zA-Z0-9_-]{8,48}$/.test(id)) {
+    const raw = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(36).slice(2))
+      .replace(/[^a-zA-Z0-9_-]/g, '')
+      .slice(0, 28)
+    id = 'guest_' + raw
+    localStorage.setItem('jaiGuestMemberId', id)
+  }
+  return id
+}
+
+const normalizePhone10 = raw => {
+  const d = String(raw || '').replace(/[\s()-]/g, '').replace(/^(?:\+91|91)(?=\d{10}$)/, '')
+  return /^[6-9]\d{9}$/.test(d) ? d : ''
+}
+
+const cache = () => (local ? 'device-practice-v1' : 'queue-' + (memberId || 'visitor'))
 const read = () => {
   try {
     return JSON.parse(localStorage.getItem(cache()) || '{}')
@@ -42,44 +57,74 @@ const phaseLabel = p =>
       ? t('कथा', 'कथा', 'Katha')
       : t('उत्तर', 'नंतर', 'Post-event')
 
-const guestName = t('अनाम जप', 'अनाम जप', 'Anonymous Jap')
-if (!window.sankalp) $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
-const startLabel = t('जप शुरू करें', 'जप सुरू करा', 'Start Jap')
+const guestName = t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Anonymous Jap')
+if (!window.sankalp && $('#kathaLink')) {
+  $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
+}
+const startLabel = t('जप शुरू', 'जप सुरू', 'Start')
 const ramLabel = t('श्री राम', 'श्री राम', 'Shri Ram')
 const historyLabel = t('मेरी साधना', 'माझी साधना', 'History')
 const again = t('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Please try again')
 const titleJap = t('श्री राम नाम जप', 'श्री रामनाम जप', 'Shri Ram Naam Jap')
 
 applyDocumentMeta(titleJap + ' | ' + title)
-if (!window.sankalp) $('header strong').textContent = titleJap
-$('header a:not(#kathaLink)').setAttribute('aria-label', t('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'))
-$('#sound').setAttribute('aria-label', t('ध्वनि', 'ध्वनी', 'Sound'))
-$('#ring').setAttribute('aria-label', t('श्री राम नाम जप — एक स्पर्श, एक जाप', 'श्रीरामनाम जप — एक स्पर्श, एक जप', 'Ram Naam Jap — one tap, one Jap'))
-$('#screen h2').textContent = titleJap
-$('#screenPrompt').textContent = t('स्कैन करें और जप में जुड़ें', 'स्कॅन करून जपात सहभागी व्हा', 'Scan to join the Jap')
-$('#screen a').textContent = startLabel
-$('#full').textContent = t('पूर्ण स्क्रीन', 'पूर्ण स्क्रीन', 'Full screen')
-if (!window.sankalp) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
-$('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
-$('#malaUnit').textContent = t('माला', 'माळा', 'Mala')
-$('#history').textContent = historyLabel
-$('#pledge').textContent = t('संकल्प', 'संकल्प', 'Goal')
-$('#share').textContent = t('साझा करें', 'शेअर करा', 'Share')
-$('dialog form[method="dialog"] button').setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
+if (!window.sankalp && $('header strong')) $('header strong').textContent = titleJap
+$('header a:not(#kathaLink)')?.setAttribute('aria-label', t('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'))
+$('#sound')?.setAttribute('aria-label', t('ध्वनि', 'ध्वनी', 'Sound'))
+$('#ring')?.setAttribute('aria-label', t('श्री राम नाम जप — एक स्पर्श, एक जाप', 'श्रीरामनाम जप — एक स्पर्श, एक जप', 'Ram Naam Jap — one tap, one Jap'))
+if ($('#screen h2')) $('#screen h2').textContent = titleJap
+if ($('#screenPrompt')) $('#screenPrompt').textContent = t('स्कैन करें और जप में जुड़ें', 'स्कॅन करून जपात सहभागी व्हा', 'Scan to join the Jap')
+if ($('#screen a')) $('#screen a').textContent = startLabel
+if ($('#full')) $('#full').textContent = t('पूर्ण स्क्रीन', 'पूर्ण स्क्रीन', 'Full screen')
+if (!window.sankalp && $('.eyebrow')) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
+if ($('#roundLabel')) $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
+if ($('#malaUnit')) $('#malaUnit').textContent = t('माला', 'माळा', 'Mala')
+if ($('#history')) $('#history').textContent = historyLabel
+if ($('#pledge')) $('#pledge').textContent = t('संकल्प', 'संकल्प', 'Goal')
+if ($('#share')) $('#share').textContent = t('साझा करें', 'शेअर करा', 'Share')
+$('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
+
+// Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
+const tapBtn = $('#tap')
+if (tapBtn) {
+  tapBtn.innerHTML =
+    '<svg class="tap-orbit" viewBox="0 0 100 100" aria-hidden="true">' +
+    '<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,250,218,0.65)" stroke-width="1.2" stroke-dasharray="3 4"/>' +
+    Array.from({ length: 12 }, (_, i) => {
+      const a = (i * Math.PI * 2) / 12
+      return '<circle cx="' + (50 + 45 * Math.cos(a)).toFixed(1) + '" cy="' + (50 + 45 * Math.sin(a)).toFixed(1) + '" r="2.2" fill="#5e1507" stroke="#ffeaa4" stroke-width="0.6"/>'
+    }).join('') +
+    '</svg>' +
+    '<svg class="tap-icon" viewBox="0 0 32 32" aria-hidden="true">' +
+    '<path fill="currentColor" d="M16 4C18 10 21 13 27 16C21 19 18 22 16 28C14 22 11 19 5 16C11 13 14 10 16 4Z"/>' +
+    '<circle cx="16" cy="16" r="3.4" fill="#ffe89c"/>' +
+    '</svg>' +
+    '<span class="tap-label">' + ramLabel + '</span>'
+}
+
+function setTapLabel(text) {
+  const lbl = $('#tap .tap-label')
+  if (lbl) lbl.textContent = text
+  else if ($('#tap')) $('#tap').textContent = text
+}
 
 function modal(html) {
-  $('article').innerHTML = html
-  if (!$('dialog').open) $('dialog').showModal()
-  $('dialog').scrollTop = 0
+  const art = $('article')
+  const dlg = $('dialog')
+  if (!art || !dlg) return
+  art.innerHTML = html
+  if (!dlg.open) dlg.showModal()
+  dlg.scrollTop = 0
 }
 
 function message(s, heading) {
   modal((heading ? '<h2></h2>' : '') + '<p id="msgText"></p>')
-  if (heading) $('article h2').textContent = heading
-  $('#msgText').textContent = s
+  if (heading && $('article h2')) $('article h2').textContent = heading
+  if ($('#msgText')) $('#msgText').textContent = s
 }
 
 function animate(el, n) {
+  if (!el) return
   const formatted = fmt(n)
   if (el.textContent === formatted) return
   el.textContent = formatted
@@ -94,12 +139,81 @@ function animate(el, n) {
   }
 }
 
+function spawnFloatingRam(x, y) {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const el = document.createElement('span')
+  el.className = 'ram-float'
+  el.setAttribute('aria-hidden', 'true')
+  el.textContent = 'राम'
+  const drift = Math.round((Math.random() - 0.5) * 34)
+  el.style.setProperty('--rx', Math.round(x) + 'px')
+  el.style.setProperty('--ry', Math.round(y) + 'px')
+  el.style.setProperty('--rdrift', drift + 'px')
+  document.body.append(el)
+  setTimeout(() => el.remove(), reduced ? 420 : 1200)
+}
+
+function spawnMalaCelebration() {
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
+  const existing = document.querySelector('.mala-celebration')
+  if (existing) existing.remove()
+  const wrap = document.createElement('div')
+  wrap.className = 'mala-celebration'
+  wrap.setAttribute('role', 'status')
+  wrap.setAttribute('aria-live', 'polite')
+
+  if (!reduced) {
+    const w1 = document.createElement('i')
+    w1.className = 'cel-wave'
+    const w2 = document.createElement('i')
+    w2.className = 'cel-wave w2'
+    wrap.append(w1, w2)
+
+    const phrases = ['राम', 'राम राम', 'जय श्री राम', 'राम', 'राम राम', 'श्री राम']
+    const count = 28
+    for (let i = 0; i < count; i++) {
+      const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25
+      const radius = Math.min(window.innerWidth, window.innerHeight) * (0.28 + (i % 4) * 0.14)
+      const cx = Math.round(Math.cos(ang) * radius)
+      const cy = Math.round(Math.sin(ang) * radius)
+      const rot = Math.round((Math.random() - 0.5) * 28)
+      const s = document.createElement('span')
+      s.className = 'cel-ram'
+      s.textContent = phrases[i % phrases.length]
+      s.style.setProperty('--cx', cx + 'px')
+      s.style.setProperty('--cy', cy + 'px')
+      s.style.setProperty('--crot', rot + 'deg')
+      s.style.setProperty('--cdur', (2.0 + (i % 5) * 0.22).toFixed(2) + 's')
+      s.style.setProperty('--cdel', ((i % 6) * 0.06).toFixed(2) + 's')
+      wrap.append(s)
+    }
+
+    for (let j = 0; j < 26; j++) {
+      const p = document.createElement('b')
+      p.className = 'cel-petal'
+      p.style.left = ((j * 37) % 100) + '%'
+      p.style.setProperty('--px', Math.round((Math.random() - 0.5) * 140) + 'px')
+      p.style.setProperty('--pdur', (2.2 + (j % 4) * 0.35).toFixed(2) + 's')
+      p.style.setProperty('--pdel', ((j % 7) * 0.09).toFixed(2) + 's')
+      wrap.append(p)
+    }
+  }
+
+  const banner = document.createElement('div')
+  banner.className = 'cel-banner'
+  banner.textContent = t('॥ एक माला पूर्ण · जय श्री राम ॥', '॥ एक माळ पूर्ण · जय श्री राम ॥', '॥ One Mala Complete · Jai Shri Ram ॥')
+  wrap.append(banner)
+
+  document.body.append(wrap)
+  setTimeout(() => wrap.remove(), reduced ? 1800 : 3250)
+}
+
 function my() {
   const days = { ...(person?.days || {}) }
   let pending = 0
   if (person) {
     for (const [d, n] of Object.entries(read())) {
-      const p = Math.max(0, Number(n) - (person.acks[d] || 0))
+      const p = Math.max(0, Number(n) - (person.acks?.[d] || 0))
       days[d] = (days[d] || 0) + p
       pending += p
     }
@@ -113,7 +227,7 @@ function maybeCelebrateGoal(eventTotal) {
   if (local || !Number.isFinite(eventTotal) || eventTotal < goal) return
   if (localStorage.getItem('jai-goal-celebrated-v1') === '1') return
   localStorage.setItem('jai-goal-celebrated-v1', '1')
-  if (!led && !$('dialog').open) {
+  if (!led && !$('dialog')?.open) {
     message(
       t(
         'एक करोड़ राम नाम जप का सामूहिक संकल्प पूर्ण हुआ। सभी आगे के जाप सहेजे जा रहे हैं। जय श्री राम।',
@@ -132,33 +246,34 @@ function paint() {
   const isPracticePhase = currentPhase === 'practice'
   if (window.challenge) window.challenge.refresh(my().days, currentDay, person ? cache() : 'visitor')
   if (window.sankalp) {
-    window.sankalp.update({ sum, phase: currentPhase, local, online, event: shared.event })
-  } else {
-    const n = local ? null : shared.event
-    if (local) $('#total').textContent = t('अभ्यास', 'सराव', 'Practice')
+    window.sankalp.update({ sum, phase: currentPhase, local, online, event: shared.event, practice: shared.practice })
+  } else if ($('#total')) {
+    const combined = Number.isSafeInteger(shared.event) ? shared.event + (Number.isSafeInteger(shared.practice) ? shared.practice : 0) : null
+    const n = local ? null : combined
+    if (local) $('#total').textContent = t('स्थानीय', 'स्थानिक', 'Local')
     else if (n != null) animate($('#total'), n)
-    else $('#total').textContent = isPracticePhase ? t('२२ जनवरी से', '२२ जानेवारीपासून', 'From 22 Jan') : t('प्रतीक्षा', 'प्रतीक्षा', 'Waiting')
-    $('#target').hidden = n == null
-    $('.meter').hidden = n == null
-    const state = local ? t('इस फ़ोन पर', 'या फोनवर', 'Device only') : online ? t('● लाइव', '● थेट', '● Live') : navigator.onLine ? t('कनेक्शन लंबित', 'जोडणी बाकी', 'Connecting') : t('ऑफ़लाइन', 'ऑफलाइन', 'Offline')
-    $('#status').textContent = state + (local ? '' : ' · ' + phaseLabel(currentPhase))
-    $('#refresh').textContent = local
-      ? t('स्थानीय अभ्यास • संकल्प में नहीं जुड़ता', 'स्थानिक सराव • संकल्पात मोजला जात नाही', 'Local practice • excluded from goal')
-      : !online
-        ? t('सर्वर की पुष्टि बाकी है', 'सर्व्हरची पुष्टी बाकी', 'Server confirmation pending')
-        : isPracticePhase
-          ? t('सामूहिक अभ्यास', 'सामूहिक सराव', 'Group practice') + '  ' + fmt(shared.practice) + ' · ' + t('लक्ष्य से अलग', 'स्वतंत्र', 'separate')
-          : t('आपका योगदान', 'तुमचे योगदान', 'Your contribution') + ' · ' + fmt(Object.entries(person?.days || {}).reduce((v, [d, x]) => v + (phase(d) === 'event' ? x : 0), 0))
+    else $('#total').textContent = t('प्रतीक्षा', 'प्रतीक्षा', 'Waiting')
+    if ($('#target')) $('#target').hidden = n == null
+    if ($('.meter')) $('.meter').hidden = n == null
+    const state = local ? t('ऑफलाइन', 'ऑफलाइन', 'Offline') : online ? t('● लाइव', '● थेट', '● Live') : navigator.onLine ? t('● कनेक्शन हो रहा है', '● जोडणी सुरू आहे', 'Connecting') : t('ऑफलाइन', 'ऑफलाइन', 'Offline')
+    if ($('#status')) $('#status').textContent = state + (local ? '' : ' · ' + t('श्री रामकथा महासंकल्प', 'श्रीरामकथा महासंकल्प', 'Collective Sankalp'))
+    if ($('#refresh')) {
+      $('#refresh').textContent = local
+        ? t('स्थानीय जाप • संकल्प में नहीं जुड़ता', 'स्थानिक जप • संकल्पात मोजला जात नाही', 'Local Jap • excluded from goal')
+        : !online
+          ? t('सर्वर की पुष्टि बाकी है', 'सर्व्हरची पुष्टी बाकी', 'Server confirmation pending')
+          : t('आपका योगदान', 'तुमचे योगदान', 'Your contribution') + ' · ' + fmt(Object.entries(person?.days || {}).reduce((v, [, x]) => v + Number(x || 0), 0))
+    }
     const pct = n == null ? 0 : Math.min((n / goal) * 100, 100)
-    $('.meter i').style.width = pct + '%'
-    $('.meter').setAttribute('aria-valuenow', pct.toFixed(2))
-    $('#percent').textContent = n == null ? '' : pct.toFixed(2) + '%'
+    if ($('.meter i')) $('.meter i').style.width = pct + '%'
+    $('.meter')?.setAttribute('aria-valuenow', pct.toFixed(2))
+    if ($('#percent')) $('#percent').textContent = n == null ? '' : pct.toFixed(2) + '%'
   }
   const bead = sum ? ((sum - 1) % 108) + 1 : 0
   const round = Math.floor(sum / 108)
   animate($('#bead'), bead)
   animate($('#round'), round)
-  $('#round').classList.toggle('lit', sum >= 108)
+  $('#round')?.classList.toggle('lit', sum >= 108)
 
   document.body.dataset.count = String(sum)
   document.body.dataset.bead = String(bead)
@@ -169,255 +284,169 @@ function paint() {
 
   if (person && !local) {
     const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
-    const expired = Object.entries(read()).some(([d, v]) => Number(v) > (person.acks[d] || 0) && d < yesterdayIST)
+    const expired = Object.entries(read()).some(([d, v]) => Number(v) > (person.acks?.[d] || 0) && d < yesterdayIST)
     if (expired) {
       error = t('पुराने जाप केवल इस फ़ोन पर सहेजे गए हैं', 'पूर्वीचे जप फक्त या फोनवर जतन आहेत', 'Expired entries kept on this device')
     }
   }
 
-  const modePrefix = local ? t('अभ्यास', 'सराव', 'Practice') : person?.guest ? guestName : ''
-  $('#roundLabel').textContent = (modePrefix ? modePrefix + ' · ' : '') + t('इस माला में', 'या माळेत', 'This round')
-  $('#tap').textContent = person ? ramLabel : startLabel
-  $('#note').textContent =
-    error ||
-    (pending && !local && (!online || pending > 30)
-      ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
-      : sum && sum % 108 === 0
-        ? t('माला पूर्ण · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
-        : t('एक स्पर्श · एक जाप', 'एक स्पर्श · एक जप', 'One tap · One Jap'))
+  const modePrefix = local ? t('अभ्यास', 'सराव', 'Practice') : person?.guest ? guestName : person?.name || ''
+  if ($('#roundLabel')) {
+    $('#roundLabel').textContent = (modePrefix ? modePrefix + ' · ' : '') + t('इस माला में', 'या माळेत', 'This round')
+  }
+  setTapLabel(person ? ramLabel : startLabel)
+  if ($('#note')) {
+    $('#note').textContent =
+      error ||
+      (pending && !local && (!online || pending > 30)
+        ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
+        : sum && sum % 108 === 0
+          ? t('माला पूर्ण · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
+          : t('कहीं भी स्पर्श करें · एक जाप', 'कुठेही स्पर्श करा · एक जप', 'Tap anywhere · One Jap'))
+  }
 
   if (!local && typeof shared.event === 'number') {
-    maybeCelebrateGoal(shared.event)
+    maybeCelebrateGoal(shared.event + (Number.isSafeInteger(shared.practice) ? shared.practice : 0))
   }
 }
 
 async function request(route, data) {
-  const owner = user
-  const opts = { cache: 'no-store', signal: AbortSignal.timeout(12000) }
+  const opts = { cache: 'no-store', signal: AbortSignal.timeout?.(12000) }
   if (data) {
     opts.method = 'POST'
-    opts.headers = {
-      'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + (await owner.getIdToken()),
-    }
+    opts.headers = { 'Content-Type': 'application/json' }
     opts.body = JSON.stringify({ ...data, device })
   }
-  const r = await fetch(route === 'delete-account' ? '/api/delete-account' : '/api/jap?op=' + route, opts)
+  const r = await fetch('/api/jap?op=' + route, opts)
   if (!r.ok) throw r.status
-  const value = await r.json()
-  if (data && owner !== user) throw 401
-  return value
+  return r.json()
 }
 
-function mapAuthError(err) {
-  const code = err?.code || ''
-  if (code === 'auth/invalid-verification-code')
-    return t('गलत OTP। कृपया सही 6-अंकों का कोड भरें।', 'चुकीचा OTP. कृपया योग्य 6-अंकी कोड भरा.', 'Invalid OTP. Please enter the 6-digit code.')
-  if (code === 'auth/code-expired')
-    return t('OTP की समयसीमा समाप्त हो गई। नया OTP भेजें।', 'OTP कालबाह्य झाला. नवीन OTP पाठवा.', 'OTP expired. Please resend a new code.')
-  if (code === 'auth/too-many-requests' || code === 'auth/quota-exceeded')
-    return t('बहुत अधिक अनुरोध। कृपया थोड़ी देर बाद कोशिश करें।', 'अधिक विनंत्या झाल्या आहेत. कृपया थोड्या वेळाने प्रयत्न करा.', 'Too many requests or SMS quota reached. Please try again later.')
-  if (code === 'auth/invalid-phone-number')
-    return t('कृपया सही भारतीय मोबाइल नंबर (+91) भरें।', 'कृपया योग्य भारतीय मोबाईल क्रमांक (+91) भरा.', 'Please enter a valid Indian mobile number (+91).')
-  if (code === 'auth/captcha-check-failed')
-    return t('सुरक्षा जाँच पूरी नहीं हुई। कृपया फिर कोशिश करें।', 'सुरक्षा पडताळणी पूर्ण झाली नाही. पुन्हा प्रयत्न करा.', 'Security verification failed. Please retry.')
-  if (code === 'auth/network-request-failed')
-    return t('इंटरनेट कनेक्शन जाँचें और फिर कोशिश करें।', 'इंटरनेट कनेक्शन तपासून पुन्हा प्रयत्न करा.', 'Check your internet connection and retry.')
-  return again
-}
+const useFirestore = () => apiMode === 'firestore' && !!auth?.hasFirestore
 
-function clearResendTimer() {
-  if (resendTimer) {
-    clearInterval(resendTimer)
-    resendTimer = null
-  }
-}
-
-function showOtpModal(phone10) {
-  clearResendTimer()
-  let seconds = 60
+function registration() {
+  const savedName = localStorage.getItem('jaiMemberName') || ''
+  const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
   modal(
-    '<h2>SMS OTP</h2>' +
+    '<h2>' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाईलने सहभागी व्हा', 'Join with Name & Phone') + '</h2>' +
     '<form id="join">' +
-    '<p>' + t('भेजे गए 6-अंकों का OTP कोड दर्ज करें।', 'पाठवलेला 6-अंकी OTP कोड भरा.', 'Enter the 6-digit OTP sent to your phone.') + '</p>' +
-    '<input id="otp" required pattern="[0-9]{6}" maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit OTP">' +
+    '<label>' + t('पूरा नाम', 'पूर्ण नाव', 'Full name') + '<input id="name" required maxlength="70" autocomplete="name" value="' + savedName.replace(/"/g, '&quot;') + '" placeholder="' + t('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma') + '"></label>' +
+    '<label>' + t('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Indian mobile (+91)') + '<input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" required value="' + savedPhone.replace(/"/g, '&quot;') + '" placeholder="9876543210"><small class="phone-hint">' + t('कोई OTP नहीं लगेगा — सीधे 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'OTP आवश्यक नाही — थेट 10-अंकी भारतीय मोबाईल क्रमांक भरा.', 'No OTP required — enter your 10-digit Indian mobile number directly.') + '</small></label>' +
     '<output></output>' +
-    '<button type="submit">' + t('पुष्टि करें', 'पडताळा', 'Verify') + '</button>' +
-    '<button type="button" id="resendBtn" class="secondary-btn" disabled></button>' +
-    '</form>'
-  )
-  const resendBtn = $('#resendBtn')
-  const tick = () => {
-    if (seconds > 0) {
-      resendBtn.disabled = true
-      resendBtn.textContent = t('दोबारा भेजें (', 'पुन्हा पाठवा (', 'Resend in ') + seconds + 's' + (lang === 'en' ? '' : ')')
-      seconds--
-    } else {
-      clearResendTimer()
-      resendBtn.disabled = false
-      resendBtn.textContent = t('OTP दोबारा भेजें', 'OTP पुन्हा पाठवा', 'Resend OTP')
-    }
-  }
-  tick()
-  resendTimer = setInterval(tick, 1000)
-
-  resendBtn.onclick = () => {
-    clearResendTimer()
-    registration(phone10)
-  }
-
-  $('#join').onsubmit = async e => {
-    e.preventDefault()
-    const btn = $('#join button[type="submit"]')
-    btn.disabled = true
-    try {
-      await auth.confirm($('#otp').value.trim())
-      clearResendTimer()
-    } catch (err) {
-      btn.disabled = false
-      $('#join output').textContent = mapAuthError(err)
-    }
-  }
-}
-
-function registration(prefillPhone = '') {
-  clearResendTimer()
-  modal(
-    '<h2>' + startLabel + '</h2>' +
-    '<form id="join">' +
-    '<label>' + t('पूरा नाम', 'पूर्ण नाव', 'Full name') + '<input id="name" required maxlength="70" autocomplete="name"></label>' +
-    '<label>' + t('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile') + ' (+91)<input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="17" required value="' + prefillPhone + '"></label>' +
-    '<p>' +
-    (local
-      ? t(
-          'यह केवल इस फ़ोन पर स्थानीय अभ्यास है। सामूहिक संकल्प में जुड़ने के लिए लाइव वेबसाइट खोलें।',
-          'हा फक्त या फोनवरील स्थानिक सराव आहे. सामूहिक संकल्पात सहभागी होण्यासाठी लाइव्ह वेबसाइट उघडा.',
-          'This is local practice on this device only. Open the live website to contribute to the collective pledge.'
-        )
-      : t(
-          'नाम, नंबर और जप इतिहास आपके खाते में सुरक्षित रखने और दूसरे फ़ोन पर दिखाने के लिए सहेजे जाएंगे। Google को नंबर सत्यापन और दुरुपयोग रोकने (reCAPTCHA) के लिए मिलेगा। SMS शुल्क लग सकता है।',
-          'नाव, क्रमांक व जप इतिहास खात्यात साठवून इतर फोनवर उपलब्ध होतील. पडताळणी व गैरवापर टाळण्यासाठी (reCAPTCHA) क्रमांक Google ला दिला जाईल. SMS शुल्क लागू शकते.',
-          'Your name, number and Jap history are stored to restore your account across phones. Google processes your number for SMS verification and reCAPTCHA abuse prevention. SMS charges may apply.'
-        )) +
-    '</p>' +
-    '<label class="consent-row"><input id="consent" type="checkbox" required><span>' + t('मैं सहमत हूँ', 'मी सहमत आहे', 'I agree') + '</span></label>' +
-    '<div id="captcha" style="overflow:auto;margin:8px 0"></div>' +
-    '<output></output>' +
-    '<button type="submit">' + (local ? startLabel : t('OTP भेजें', 'OTP पाठवा', 'Send OTP')) + '</button>' +
+    '<button type="submit">' + t('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + '</button>' +
     '</form>'
   )
   const form = $('#join')
+  if (!form) return
   form.onsubmit = async e => {
     e.preventDefault()
-    const rawPhone = $('#phone').value.replace(/[\s()-]/g, '').replace(/^(?:\+91|91)(?=\d{10}$)/, '')
-    const name = $('#name').value.trim()
-    if (!/\p{L}/u.test(name) || !/^[6-9]\d{9}$/.test(rawPhone)) {
-      form.querySelector('output').textContent = t('नाम और सही नंबर भरें', 'नाव आणि योग्य क्रमांक भरा', 'Enter a name and valid Indian mobile')
+    const phone10 = normalizePhone10($('#phone')?.value || '')
+    const name = ($('#name')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
+    const out = form.querySelector('output')
+    if (!/\p{L}/u.test(name) || !phone10) {
+      if (out) out.textContent = t('कृपया सही नाम और वैध 10-अंकों का भारतीय मोबाइल नंबर (6–9 से शुरू) भरें।', 'कृपया योग्य नाव आणि वैध 10-अंकी भारतीय मोबाईल क्रमांक भरा.', 'Please enter a valid name and 10-digit Indian mobile number (starting 6–9).')
       return
     }
     if (local) {
-      person = { name, acks: {}, days: {} }
-      $('dialog').close()
+      person = { memberId: phone10, name, phone: '+91' + phone10, guest: false, acks: {}, days: {} }
+      memberId = phone10
+      $('dialog')?.close()
       paint()
       return
     }
     const submitBtn = form.querySelector('button[type="submit"]')
-    submitBtn.disabled = true
+    if (submitBtn) submitBtn.disabled = true
     try {
-      auth.clear()
-      await auth.send('+91' + rawPhone)
-      selectedName = name
-      showOtpModal(rawPhone)
-    } catch (err) {
-      submitBtn.disabled = false
-      form.querySelector('output').textContent = mapAuthError(err)
-    }
-  }
-}
-
-async function hydrate(u) {
-  if (local) return
-  user = u
-  person = null
-  if (!u && $('dialog').open && !$('#guest') && !$('#join')) $('dialog').close()
-  paint()
-  if (!u) return
-  pendingLogin = true
-  try {
-    person = await request('me', {})
-  } catch (e) {
-    if (e === 404 && selectedName) {
-      try {
-        person = await request('register', { name: selectedName, consent: true })
-      } catch (regErr) {
-        if (regErr === 409) {
-          message(
-            t('यह मोबाइल नंबर पहले से किसी अन्य खाते से जुड़ा है।', 'हा मोबाईल क्रमांक आधीच दुसऱ्या खात्याशी जोडलेला आहे.', 'This mobile number is already registered with another account.')
-          )
-        } else {
-          message(again)
-        }
+      if (!auth) await reconnect()
+      if (!auth?.hasFirestore) {
+        if (out) out.textContent = t('डेटाबेस से कनेक्शन नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।', 'डेटाबेसशी जोडणी होऊ शकली नाही.', 'Database connection unavailable. Please try again.')
+        if (submitBtn) submitBtn.disabled = false
+        return
       }
-    } else if (e === 404) {
-      await auth.leave()
-      registration()
-    } else {
-      message(again)
+      apiMode = 'firestore'
+      const mem = await auth.upsertMember({ name, phone: phone10 })
+      memberId = mem.memberId
+      person = mem
+      localStorage.setItem('jaiMemberId', memberId)
+      localStorage.setItem('jaiMemberName', name)
+      localStorage.setItem('jaiMemberPhone', phone10)
+      $('dialog')?.close()
+      paint()
+      sync()
+    } catch {
+      if (submitBtn) submitBtn.disabled = false
+      if (out) out.textContent = again
     }
-  } finally {
-    pendingLogin = false
-    selectedName = ''
-  }
-  if (person) {
-    $('dialog').close()
-    paint()
-    sync()
   }
 }
 
 function enter() {
-  if (pendingLogin) return
-  if (user && !person) return hydrate(user)
-  const canSign = !!auth && !local
+  const canSign = !!auth?.hasFirestore && !local
   modal(
-    '<h2>' + startLabel + '</h2>' +
-    '<p>' + t('अमित दुबे द्वारा आयोजित श्री रामकथा • नालासोपारा', 'अमित दुबे आयोजित श्रीरामकथा • नालासोपारा', 'Ramkatha hosted by Amit Dube • Nalasopara') + '</p>' +
-    '<button id="member">' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाइलने सहभागी व्हा', 'Name & verified mobile') + '</button>' +
-    '<p>' + t('OTP से किसी भी फ़ोन पर अपना इतिहास पाएँ।', 'OTP ने कोणत्याही फोनवर इतिहास पहा.', 'Use OTP to restore your history on another phone.') + '</p>' +
+    '<h2>' + t('श्री राम नाम जप से जुड़ें', 'श्री रामनाम जपात सहभागी व्हा', 'Join Shri Ram Naam Jap') + '</h2>' +
+    '<p>' + t('कोई OTP नहीं! अपना नाम और मोबाइल नंबर डालें — आपके सभी जाप व मालाएँ सुरक्षित रहेंगी और एडमिन पैनल से जुड़ी रहेंगी।', 'OTP नाही! तुमचे नाव व मोबाईल क्रमांक भरा — तुमचे सर्व जप व माळा सुरक्षित राहतील.', 'No OTP needed! Enter your name and mobile number — your Jap and Mala count stay synced across devices.') + '</p>' +
+    '<button id="member">' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाईलने सहभागी व्हा', 'Name & Mobile (No OTP)') + '</button>' +
     '<button id="guest">' + guestName + '</button>' +
-    '<p>' + t('नाम या नंबर नहीं। पहचान इस ब्राउज़र तक सीमित है। लॉग आउट पर इतिहास खो सकता है।', 'नाव किंवा नंबर नाही. इतिहास या ब्राउझरपुरता आहे. लॉग आउट केल्यास तो गमावू शकता.', 'No name or phone. A random ID stores synced history. Signing out can lose access.') + '</p>' +
+    '<p>' + t('नाम या नंबर नहीं — फिर भी आपके जाप सामूहिक संकल्प में जुड़ेंगे।', 'नाव किंवा नंबर नाही — तरीही तुमचे जप सामूहिक संकल्पात जोडले जातील.', 'No name or phone needed — still syncs with the collective counter.') + '</p>' +
     '<button id="practice">' + t('केवल इस फ़ोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this device') + '</button>' +
     '<p id="warn" role="status"></p>'
   )
+  const warnEl = $('#warn')
   const warn = () => {
-    $('#warn').textContent = t('लाइव सेवा उपलब्ध नहीं। स्थानीय अभ्यास अलग रहेगा।', 'थेट सेवा उपलब्ध नाही. सराव स्वतंत्र राहील.', 'Live sign-in unavailable. Device practice stays separate.')
+    if (warnEl) warnEl.textContent = t('लाइव डेटाबेस कनेक्शन तैयार हो रहा है। कृपया एक क्षण प्रतीक्षा करें या नीचे से अभ्यास चुनें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
   }
-  if (!canSign) {
+  if (!canSign && !local && warnEl) {
     warn()
-    $('#member').disabled = $('#guest').disabled = true
-    const check = setInterval(() => {
-      if (!$('#guest') || !$('dialog').open) return clearInterval(check)
-      if (auth && !local) {
-        $('#member').disabled = $('#guest').disabled = false
-        $('#warn').textContent = ''
-        clearInterval(check)
-      }
-    }, 500)
+    const retry = document.createElement('button')
+    retry.type = 'button'
+    retry.id = 'retryJap'
+    retry.dataset.testid = 'retry-connect'
+    retry.textContent = t('पुनः कनेक्ट करें', 'पुन्हा जोडा', 'Retry connection')
+    retry.onclick = async () => {
+      retry.disabled = true
+      await reconnect()
+      retry.disabled = false
+      if (auth?.hasFirestore && !local) enter()
+      else warn()
+    }
+    warnEl.after(retry)
   }
-  $('#member').onclick = () => (auth && !local ? registration() : warn())
-  $('#guest').onclick = async () => {
-    if (!auth || local) return warn()
-    try {
-      await auth.guest()
-    } catch {
-      if ($('#warn')) warn()
+  if ($('#member')) {
+    $('#member').onclick = () => registration()
+  }
+  if ($('#guest')) {
+    $('#guest').onclick = async () => {
+      const gBtn = $('#guest')
+      if (gBtn) gBtn.disabled = true
+      try {
+        if (!auth) await reconnect()
+        if (!auth?.hasFirestore) {
+          warn()
+          if (gBtn) gBtn.disabled = false
+          return
+        }
+        apiMode = 'firestore'
+        const gid = getOrCreateGuestId()
+        const mem = await auth.upsertMember({ name: guestName, guestId: gid })
+        memberId = mem.memberId
+        person = mem
+        localStorage.setItem('jaiMemberId', memberId)
+        $('dialog')?.close()
+        paint()
+        sync()
+      } catch {
+        if (gBtn) gBtn.disabled = false
+        if (warnEl) warnEl.textContent = again
+      }
     }
   }
-  $('#practice').onclick = () => {
-    local = true
-    person = { guest: true, name: guestName, days: {}, acks: {} }
-    $('dialog').close()
-    paint()
+  if ($('#practice')) {
+    $('#practice').onclick = () => {
+      local = true
+      person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
+      $('dialog')?.close()
+      paint()
+    }
   }
 }
 
@@ -425,38 +454,40 @@ async function runSyncLocked() {
   if (local || busy || document.hidden || Date.now() < (sync.retry || 0)) return
   busy = true
   try {
+    if (auth?.hasFirestore) {
+      apiMode = 'firestore'
+      const result = await auth.readGlobals()
+      if (local) return
+      shared = result
+      offset = shared.now - Date.now()
+      online = true
+      if (person && memberId && !local) {
+        const queue = read()
+        const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
+        const d = Object.keys(queue)
+          .sort()
+          .find(k => Number(queue[k]) > (person.acks?.[k] || 0) && k >= yesterdayIST)
+        if (d) {
+          const upto = Math.min(Number(queue[d]), (person.acks?.[d] || 0) + 32)
+          const updated = await auth.recordMemberCount(memberId, d, upto)
+          if (updated) person = updated
+          error = ''
+        }
+      }
+      sync.fail = 0
+      return
+    }
     const result = await request('total')
     if (local) return
     if (![result.now, result.event, result.practice].every(Number.isSafeInteger)) throw Error('invalid totals')
     shared = result
     offset = shared.now - Date.now()
-    lastRefreshAt = shared.now
     online = true
-    if (person && !local) {
-      const queue = read()
-      const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
-      const d = Object.keys(queue)
-        .sort()
-        .find(k => Number(queue[k]) > (person.acks[k] || 0) && k >= yesterdayIST)
-      if (d) {
-        person = await request('count', { d, n: Math.min(Number(queue[d]), (person.acks[d] || 0) + 32) })
-        error = ''
-      } else if (Date.now() - (sync.last || 0) > 20000) {
-        person = await request('me', {})
-        sync.last = Date.now()
-      }
-    }
     sync.fail = 0
-  } catch (e) {
+  } catch {
     online = false
     sync.fail = Math.min(4, (sync.fail || 0) + 1)
     sync.retry = Date.now() + 2000 * 2 ** sync.fail + Math.floor(Math.random() * 600)
-    if (e === 401) {
-      person = null
-      await auth?.leave()
-    } else if (e === 410) {
-      error = t('पुराने दिन का जाप केवल इस फ़ोन पर सहेजा है।', 'पूर्वीच्या दिवसाचे जप फक्त या फोनवर आहेत.', 'Expired day entry kept locally on this device.')
-    }
   } finally {
     busy = false
     paint()
@@ -474,27 +505,49 @@ function sync() {
   }
 }
 
-function count() {
-  if (led || performance.now() - last < 160) return
+function count(evtOrX, maybeY) {
+  if (led || performance.now() - last < 150) return
   if (!person) return enter()
   last = performance.now()
+
+  // Compute exact tap coordinates for floating "राम"
+  let fx = window.innerWidth / 2
+  let fy = window.innerHeight * 0.45
+  if (typeof evtOrX === 'number' && typeof maybeY === 'number') {
+    fx = evtOrX
+    fy = maybeY
+  } else if (evtOrX && typeof evtOrX.clientX === 'number' && (evtOrX.clientX > 0 || evtOrX.clientY > 0)) {
+    fx = evtOrX.clientX
+    fy = evtOrX.clientY
+  } else if ($('#tap')) {
+    const r = $('#tap').getBoundingClientRect()
+    fx = r.left + r.width / 2
+    fy = r.top + r.height / 2
+  }
+
   const queue = read()
   const d = day()
-  queue[d] = Math.max(Number(queue[d] || 0), person.acks[d] || 0) + 1
+  queue[d] = Math.max(Number(queue[d] || 0), person.acks?.[d] || 0) + 1
   try {
     localStorage.setItem(cache(), JSON.stringify(queue))
   } catch {
     message(again)
     return
   }
+
+  const nextSum = my().sum
   paint()
-  navigator.vibrate?.(10)
+  spawnFloatingRam(fx, fy)
+  if (nextSum > 0 && nextSum % 108 === 0) {
+    spawnMalaCelebration()
+  }
+  navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
   if (sound) {
     try {
       ctx ??= new AudioContext()
       const o = ctx.createOscillator()
       const g = ctx.createGain()
-      o.frequency.value = my().sum % 108 ? 540 : 820
+      o.frequency.value = nextSum % 108 ? 540 : 820
       g.gain.value = 0.05
       g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4)
       o.connect(g).connect(ctx.destination)
@@ -502,14 +555,43 @@ function count() {
       o.stop(ctx.currentTime + 0.45)
     } catch {}
   }
+  if (!local && online) sync()
 }
 
-$('#tap').onclick = count
-$('#ring').onclick = count
-$('#sound').onclick = () => {
-  sound = !sound
-  $('#sound').setAttribute('aria-pressed', String(sound))
-  $('#waves').setAttribute('d', sound ? 'M16 8Q20 12 16 16M19 5Q26 12 19 19' : 'M16 9L22 15M16 15L22 9')
+// Tap button counts with button center coordinates
+if ($('#tap')) {
+  $('#tap').onclick = e => {
+    const r = $('#tap').getBoundingClientRect()
+    count(r.left + r.width / 2, r.top + 8)
+    e.stopPropagation()
+  }
+}
+
+// Touch/click ANYWHERE inside .sanctum (including #ring, arches, pillars, diyas, courtyard) counts ONCE!
+const bindSanctumTap = () => {
+  const sanctum = $('.sanctum')
+  const ringEl = $('#ring')
+  if (ringEl) {
+    ringEl.onclick = e => {
+      e.stopPropagation()
+      count(e)
+    }
+  }
+  if (sanctum) {
+    sanctum.onclick = e => {
+      if (e.target.closest('button:not(#ring), a')) return
+      count(e)
+    }
+  }
+}
+bindSanctumTap()
+
+if ($('#sound')) {
+  $('#sound').onclick = () => {
+    sound = !sound
+    $('#sound').setAttribute('aria-pressed', String(sound))
+    $('#waves')?.setAttribute('d', sound ? 'M16 8Q20 12 16 16M19 5Q26 12 19 19' : 'M16 9L22 15M16 15L22 9')
+  }
 }
 
 function confirmSignOut(pending) {
@@ -519,7 +601,7 @@ function confirmSignOut(pending) {
     t(
       'कुछ जाप (' + fmt(pending) + ') अभी सर्वर पर सिंक नहीं हुए हैं। लॉग आउट करने से पहले उन्हें सिंक होने दें या फिर जारी रखें।',
       'काही जप (' + fmt(pending) + ') अजून सिंक झालेले नाहीत. तरीही बाहेर पडायचे का?',
-      fmt(pending) + ' Jap are not yet synced to the server. Keep this tab open to sync, or sign out anyway.'
+      fmt(pending) + ' Jap are not yet synced. Keep this tab open to sync, or sign out anyway.'
     ) +
     '</p>' +
     '<div class="btn-group">' +
@@ -527,182 +609,149 @@ function confirmSignOut(pending) {
     '<button type="button" id="confirmOut" class="danger">' + t('लॉग आउट करें', 'बाहेर पडा', 'Sign out') + '</button>' +
     '</div>'
   )
-  $('#cancelOut').onclick = () => $('dialog').close()
-  $('#confirmOut').onclick = async () => {
-    if (!local) await auth?.leave()
-    person = null
-    $('dialog').close()
-    paint()
-  }
-}
-
-function confirmDeleteAccount() {
-  modal(
-    '<h2>' + t('खाता हटाएँ', 'खाते हटवा', 'Delete account') + '</h2>' +
-    '<p>' +
-    t(
-      'आपका नाम, मोबाइल नंबर लिंक और व्यक्तिगत जप इतिहास स्थायी रूप से हट जाएगा। सामूहिक गणना कुल में पहले सिंक हुए जाप सुरक्षित रहेंगे।',
-      'तुमचे नाव, मोबाईल क्रमांक लिंक आणि वैयक्तिक जप इतिहास कायमस्वरूपी हटवला जाईल.',
-      'Your profile, verified phone record, and personal Jap history will be permanently deleted from the database. Previously synced anonymous totals remain unaffected.'
-    ) +
-    '</p>' +
-    '<output id="delOut" style="display:block;color:#ffcb8e;margin:6px 0"></output>' +
-    '<div class="btn-group">' +
-    '<button type="button" id="cancelDel">' + t('रद्द करें', 'रद्द करा', 'Cancel') + '</button>' +
-    '<button type="button" id="doDel" class="danger">' + t('स्थायी रूप से हटाएँ', 'कायमस्वरूपी हटवा', 'Delete permanently') + '</button>' +
-    '</div>'
-  )
-  $('#cancelDel').onclick = () => $('dialog').close()
-  $('#doDel').onclick = async () => {
-    $('#doDel').disabled = true
-    try {
-      await request('delete-account', { confirmDelete: true })
-      localStorage.removeItem(cache())
-      await auth?.leave()
+  if ($('#cancelOut')) $('#cancelOut').onclick = () => $('dialog')?.close()
+  if ($('#confirmOut')) {
+    $('#confirmOut').onclick = () => {
       person = null
-      message(t('आपका खाता हटा दिया गया है।', 'तुमचे खाते हटवले गेले आहे.', 'Your account has been deleted.'))
+      memberId = ''
+      localStorage.removeItem('jaiMemberId')
+      $('dialog')?.close()
       paint()
-    } catch {
-      $('#doDel').disabled = false
-      $('#delOut').textContent = again
     }
   }
 }
 
-$('#history').onclick = () => {
-  if (!person) return enter()
-  const { days, sum, event, pending } = my()
-  const sortedAsc = Object.entries(days).filter(([, n]) => Number(n) > 0).sort(([a], [b]) => a.localeCompare(b))
-  let accum = 0
-  const enriched = sortedAsc.map(([d, rawN]) => {
-    const n = Number(rawN)
-    const prevMalas = Math.floor(accum / 108)
-    accum += n
-    const cumMalas = Math.floor(accum / 108)
-    return { d, n, dayMalas: cumMalas - prevMalas, cumMalas, phase: phase(d) }
-  })
+if ($('#history')) {
+  $('#history').onclick = () => {
+    if (!person) return enter()
+    const { days, sum, event, pending } = my()
+    const sortedAsc = Object.entries(days).filter(([, n]) => Number(n) > 0).sort(([a], [b]) => a.localeCompare(b))
+    let accum = 0
+    const enriched = sortedAsc.map(([d, rawN]) => {
+      const n = Number(rawN)
+      const prevMalas = Math.floor(accum / 108)
+      accum += n
+      const cumMalas = Math.floor(accum / 108)
+      return { d, n, dayMalas: cumMalas - prevMalas, cumMalas, phase: phase(d) }
+    })
 
-  const rowsHtml = enriched.length
-    ? '<div class="hist-list">' +
-      enriched
-        .slice()
-        .reverse()
-        .map(
-          r =>
-            '<div class="hist-row"><div>' +
-            r.d +
-            '<small>' +
-            phaseLabel(r.phase) +
-            ' · ' +
-            t('कुल माला: ', 'एकूण माळा: ', 'Cumulative: ') +
-            fmt(r.cumMalas) +
-            '</small></div><b>' +
-            fmt(r.n) +
-            ' · +' +
-            fmt(r.dayMalas) +
-            ' ' +
-            t('माला', 'माळा', 'Mala') +
-            '</b></div>'
-        )
-        .join('') +
+    const rowsHtml = enriched.length
+      ? '<div class="hist-list">' +
+        enriched
+          .slice()
+          .reverse()
+          .map(
+            r =>
+              '<div class="hist-row"><div>' +
+              r.d +
+              '<small>' +
+              phaseLabel(r.phase) +
+              ' · ' +
+              t('कुल माला: ', 'एकूण माळा: ', 'Cumulative: ') +
+              fmt(r.cumMalas) +
+              '</small></div><b>' +
+              fmt(r.n) +
+              ' · +' +
+              fmt(r.dayMalas) +
+              ' ' +
+              t('माला', 'माळा', 'Mala') +
+              '</b></div>'
+          )
+          .join('') +
+        '</div>'
+      : '<p>' + t('अभी कोई जाप दर्ज नहीं है।', 'अजून कोणताही जप नोंदलेला नाही.', 'No Jap recorded yet.') + '</p>'
+
+    const phoneRow = !person.guest && person.phone ? '<br><small style="color:#ffdca3">' + person.phone + '</small>' : ''
+    modal(
+      '<h2 id="histName"></h2>' +
+      '<p>' +
+      fmt(sum) + ' ' + t('कुल जाप', 'एकूण जप', 'total Jap') +
+      ' · ' + fmt(Math.floor(sum / 108)) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'completed Mala') +
+      phoneRow +
+      '<br>' + t('कथा योगदान', 'कथा योगदान', 'Event contribution') + ': ' + fmt(event) +
+      (!local ? '<br>' + t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ': ' + fmt(pending) : '') +
+      '</p>' +
+      rowsHtml +
+      '<div class="btn-group">' +
+      (!local && !person.guest && sum > 0
+        ? '<button type="button" id="dlCert">' + t('प्रमाणपत्र डाउनलोड', 'प्रमाणपत्र डाउनलोड', 'Download certificate') + '</button>'
+        : '') +
+      '<button type="button" id="leave">' + t('लॉग आउट', 'बाहेर पडा', 'Sign out') + '</button>' +
       '</div>'
-    : '<p>' + t('अभी कोई जाप दर्ज नहीं है।', 'अजून कोणताही जप नोंदलेला नाही.', 'No Jap recorded yet.') + '</p>'
-
-  modal(
-    '<h2 id="histName"></h2>' +
-    '<p>' +
-    fmt(sum) + ' ' + t('कुल जाप', 'एकूण जप', 'total Jap') +
-    ' · ' + fmt(Math.floor(sum / 108)) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'completed Mala') +
-    '<br>' + t('कथा योगदान', 'कथा योगदान', 'Event contribution') + ': ' + fmt(event) +
-    (!local ? '<br>' + t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ': ' + fmt(pending) : '') +
-    '</p>' +
-    rowsHtml +
-    '<div class="btn-group">' +
-    (!local && !person.guest && Object.values(person.days || {}).reduce((a, b) => a + Number(b || 0), 0) > 0
-      ? '<button type="button" id="dlCert">' + t('प्रमाणपत्र डाउनलोड', 'प्रमाणपत्र डाउनलोड', 'Download certificate') + '</button>'
-      : '') +
-    '<button type="button" id="leave">' + t('लॉग आउट', 'बाहेर पडा', 'Sign out') + '</button>' +
-    (!local && !person.guest ? '<button type="button" id="delAcc" class="danger">' + t('खाता हटाएँ', 'खाते हटवा', 'Delete account') + '</button>' : '') +
-    '</div>'
-  )
-  $('#histName').textContent = person.guest ? guestName : person.name
-  const certBtn = $('#dlCert')
-  if (certBtn) {
-    certBtn.onclick = async () => {
-      await document.fonts.ready
-      const verifiedSum = Object.values(person.days || {}).reduce((a, b) => a + Number(b || 0), 0)
-      const verifiedMalas = Math.floor(verifiedSum / 108)
-      const c = document.createElement('canvas')
-      c.width = 1200; c.height = 850
-      const g = c.getContext('2d')
-      const grad = g.createLinearGradient(0, 0, 1200, 850)
-      grad.addColorStop(0, '#081830'); grad.addColorStop(1, '#3c0b0e')
-      g.fillStyle = grad; g.fillRect(0, 0, 1200, 850)
-      g.strokeStyle = '#ffd68a'; g.lineWidth = 10; g.strokeRect(32, 32, 1136, 786)
-      g.lineWidth = 2; g.strokeRect(52, 52, 1096, 746)
-      g.textAlign = 'center'
-      g.fillStyle = '#ffd68a'; g.font = '700 32px Jai, sans-serif'
-      g.fillText('जय ॐ सेवा संस्था · नालासोपारा (पूर्व)', 600, 130)
-      g.fillStyle = '#fff8eb'; g.font = '700 62px Eczar, serif'
-      g.fillText(t('राम नाम जप साधना प्रमाणपत्र', 'रामनाम जप साधना प्रमाणपत्र', 'Ram Naam Jap Certificate'), 600, 235)
-      g.fillStyle = '#e7eef8'; g.font = '600 28px Jai, sans-serif'
-      g.fillText(t('सत्यापित साधना प्रगति', 'पडताळलेली साधना प्रगती', 'Verified Devotional Progress'), 600, 315)
-      g.fillStyle = '#ffc477'; g.font = '700 54px Eczar, serif'
-      g.fillText(String(person.name).slice(0, 36), 600, 415)
-      g.fillStyle = '#fff8eb'; g.font = '700 40px Jai, sans-serif'
-      g.fillText(fmt(verifiedSum) + ' ' + t('जाप', 'जप', 'Jap') + '  ·  ' + fmt(verifiedMalas) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'Completed Malas'), 600, 515)
-      g.fillStyle = '#e7eef8'; g.font = '500 24px Jai, sans-serif'
-      g.fillText(t('संगीतमय श्री रामकथा 2027 · पूज्य श्री राजन जी महाराज', 'संगीतमय श्रीरामकथा 2027 · पूज्य श्री राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Shri Rajan Ji Maharaj'), 600, 625)
-      g.fillStyle = '#ffd68a'; g.font = '600 22px Jai, sans-serif'
-      g.fillText(day() + ' IST  ·  ' + t('आयोजक: अमित ओमप्रकाश दुबे', 'आयोजक: अमित ओमप्रकाश दुबे', 'Organiser: Amit Omprakash Dube'), 600, 710)
-      const a = document.createElement('a')
-      a.download = 'ram-naam-jap-certificate.png'
-      a.href = c.toDataURL('image/png')
-      a.click()
+    )
+    if ($('#histName')) $('#histName').textContent = person.guest ? guestName : person.name
+    const certBtn = $('#dlCert')
+    if (certBtn) {
+      certBtn.onclick = async () => {
+        await document.fonts.ready
+        const verifiedSum = my().sum
+        const verifiedMalas = Math.floor(verifiedSum / 108)
+        const c = document.createElement('canvas')
+        c.width = 1200; c.height = 850
+        const g = c.getContext('2d')
+        const grad = g.createLinearGradient(0, 0, 1200, 850)
+        grad.addColorStop(0, '#2a0414'); grad.addColorStop(1, '#580d1e')
+        g.fillStyle = grad; g.fillRect(0, 0, 1200, 850)
+        g.strokeStyle = '#ffd68a'; g.lineWidth = 10; g.strokeRect(32, 32, 1136, 786)
+        g.lineWidth = 2; g.strokeRect(52, 52, 1096, 746)
+        g.textAlign = 'center'
+        g.fillStyle = '#ffd68a'; g.font = '700 32px Jai, sans-serif'
+        g.fillText('जय ॐ सेवा संस्था · नालासोपारा (पूर्व)', 600, 130)
+        g.fillStyle = '#fff8eb'; g.font = '700 62px Eczar, serif'
+        g.fillText(t('राम नाम जप साधना प्रमाणपत्र', 'रामनाम जप साधना प्रमाणपत्र', 'Ram Naam Jap Certificate'), 600, 235)
+        g.fillStyle = '#e7eef8'; g.font = '600 28px Jai, sans-serif'
+        g.fillText(t('राम नाम जप प्रगति', 'रामनाम जप प्रगती', 'Devotional Jap Progress'), 600, 315)
+        g.fillStyle = '#ffc477'; g.font = '700 54px Eczar, serif'
+        g.fillText(String(person.name).slice(0, 36), 600, 415)
+        g.fillStyle = '#fff8eb'; g.font = '700 40px Jai, sans-serif'
+        g.fillText(fmt(verifiedSum) + ' ' + t('जाप', 'जप', 'Jap') + '  ·  ' + fmt(verifiedMalas) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'Completed Malas'), 600, 515)
+        g.fillStyle = '#e7eef8'; g.font = '500 24px Jai, sans-serif'
+        g.fillText(t('संगीतमय श्री रामकथा 2027 · पूज्य श्री राजन जी महाराज', 'संगीतमय श्रीरामकथा 2027 · पूज्य श्री राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Shri Rajan Ji Maharaj'), 600, 625)
+        g.fillStyle = '#ffd68a'; g.font = '600 22px Jai, sans-serif'
+        g.fillText(day() + ' IST  ·  ' + t('आयोजक: अमित ओमप्रकाश दुबे', 'आयोजक: अमित ओमप्रकाश दुबे', 'Organiser: Amit Omprakash Dube'), 600, 710)
+        const a = document.createElement('a')
+        a.download = 'ram-naam-jap-certificate.png'
+        a.href = c.toDataURL('image/png')
+        a.click()
+      }
+    }
+    if ($('#leave')) {
+      $('#leave').onclick = () => {
+        if (!local && pending > 0) return confirmSignOut(pending)
+        person = null
+        memberId = ''
+        localStorage.removeItem('jaiMemberId')
+        $('dialog')?.close()
+        paint()
+      }
     }
   }
-  $('#leave').onclick = async () => {
-    if (local) {
-      person = null
-      $('dialog').close()
-      paint()
-      return
-    }
-    if (pending && !local) {
-      confirmSignOut(pending)
-      return
-    }
-    if (!local) await auth?.leave()
-    person = null
-    $('dialog').close()
-    paint()
-  }
-  const delBtn = $('#delAcc')
-  if (delBtn) delBtn.onclick = confirmDeleteAccount
 }
 
-$('#pledge').onclick = () => {
-  modal(
-    '<h2>' + $('.eyebrow').textContent + '</h2>' + (window.sankalp?.detail() || '') +
-    '<p>' +
-    t(
-      '22–30 जनवरी 2027 · भारतीय समय (IST)। अभ्यास पहले अलग गिना जाता है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं। अगले दिन के अंत तक सिंक करें।',
-      '22–30 जानेवारी 2027 · भारतीय वेळ (IST). सराव वेगळा मोजला जातो. 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात. पुढील दिवस संपण्यापूर्वी सिंक करा.',
-      '22–30 January 2027 IST. Practice before the event is counted separately. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal. Submit queued offline days by the end of the next IST day.'
-    ) +
-    '</p>' +
-    languages +
-    '<div class="btn-group">' +
-    '<a href="?screen">' + t('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)') + '</a>' +
-    '</div>'
-  )
-  bindLang()
+if ($('#pledge')) {
+  $('#pledge').onclick = () => {
+    modal(
+      '<h2>' + ($('.eyebrow')?.textContent || titleJap) + '</h2>' + (window.sankalp?.detail() || '') +
+      '<p>' +
+      t(
+        '22–30 जनवरी 2027 · भारतीय समय (IST)। अभ्यास पहले अलग गिना जाता है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं।',
+        '22–30 जानेवारी 2027 · भारतीय वेळ (IST). सराव वेगळा मोजला जातो. 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात.',
+        '22–30 January 2027 IST. Practice before the event is counted separately. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal.'
+      ) +
+      '</p>' +
+      languages +
+      '<div class="btn-group">' +
+      '<a href="?screen">' + t('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)') + '</a>' +
+      '</div>'
+    )
+    bindLang()
+  }
 }
 
 function getCanonicalJapUrl() {
-  if (serverConfig?.canonicalOrigin) return serverConfig.canonicalOrigin + '/jap.html'
-  if (location.protocol === 'https:') return new URL('jap.html', location.href).href
-  return ''
+  if (serverConfig?.canonicalOrigin) return serverConfig.canonicalOrigin.replace(/\/+$/, '') + '/jap.html'
+  if (location.protocol.startsWith('http')) return new URL('jap.html', location.origin + '/').href
+  return 'https://amit-dube.vercel.app/jap.html'
 }
 
 function qr(url) {
@@ -712,76 +761,107 @@ function qr(url) {
   return q.createImgTag(6, 24, 'QR')
 }
 
-$('#share').onclick = () => {
-  const targetUrl = getCanonicalJapUrl()
-  if (!targetUrl) {
-    return message(
-      t(
-        'QR कोड केवल परिनियोजित HTTPS वेबसाइट पर उपलब्ध होगा।',
-        'QR कोड फक्त लाइव्ह HTTPS वेबसाइटवर उपलब्ध असेल.',
-        'QR code is generated only for the deployed HTTPS Jap page, never for local previews.'
-      )
+if ($('#share')) {
+  $('#share').onclick = () => {
+    const targetUrl = getCanonicalJapUrl()
+    modal(
+      '<h2>' + titleJap + '</h2>' +
+      qr(targetUrl) +
+      '<p id="qrUrlText" style="font-size:12.5px;word-break:break-all;color:#ffdfb0;margin:8px 0 4px"></p>' +
+      '<div class="btn-group">' +
+      '<button type="button" id="copyJapUrl">' + t('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
+      '<a class="primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' +
+      encodeURIComponent(t('अमित दुबे • श्री रामकथा, नालासोपारा | २२–३० जनवरी २०२७ • एक करोड़ राम नाम जप में जुड़ें', 'अमित दुबे • श्रीरामकथा, नालासोपारा | २२–३० जानेवारी २०२७ • एक कोटी रामनाम जपात सहभागी व्हा', 'Amit Dube • Nalasopara Ramkatha | 22–30 Jan 2027 • Join the one crore Ram Naam Jap pledge') + ' ' + targetUrl) +
+      '">WhatsApp</a>' +
+      '</div>'
     )
+    if ($('#qrUrlText')) $('#qrUrlText').textContent = targetUrl
+    if ($('#copyJapUrl')) {
+      $('#copyJapUrl').onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(targetUrl)
+          $('#copyJapUrl').textContent = t('कॉपी हो गया ✓', 'कॉपी झाले ✓', 'Copied ✓')
+        } catch {}
+      }
+    }
   }
-  modal(
-    '<h2>' + titleJap + '</h2>' +
-    qr(targetUrl) +
-    '<div class="btn-group"><a class="primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' +
-    encodeURIComponent(t('अमित दुबे • श्री रामकथा, नालासोपारा | २२–३० जनवरी २०२७ • एक करोड़ राम नाम जप में जुड़ें', 'अमित दुबे • श्रीरामकथा, नालासोपारा | २२–३० जानेवारी २०२७ • एक कोटी रामनाम जपात सहभागी व्हा', 'Amit Dube • Nalasopara Ramkatha | 22–30 Jan 2027 • Join the one crore Ram Naam Jap pledge') + ' ' + targetUrl) +
-    '">WhatsApp</a></div>'
-  )
 }
 
 if (led) {
   document.body.classList.add('led')
   const renderLedQr = () => {
     const targetUrl = getCanonicalJapUrl()
-    if (targetUrl) {
-      $('#code').innerHTML = qr(targetUrl)
-      $('#screenNote').textContent = ''
-    } else {
-      $('#code').innerHTML = ''
-      $('#screenNote').textContent = t(
-        'QR कोड तभी दिखेगा जब HTTPS डोमेन सेट किया जाएगा।',
-        'HTTPS डोमेन सेट केल्यावरच QR कोड दिसेल.',
-        'QR code appears once the canonical HTTPS domain is configured.'
-      )
-    }
+    if ($('#code')) $('#code').innerHTML = targetUrl ? qr(targetUrl) : ''
+    if ($('#screenNote')) $('#screenNote').textContent = ''
   }
   renderLedQr()
-  $('#full').onclick = () =>
-    document.fullscreenElement
-      ? document.exitFullscreen()
-      : document.documentElement.requestFullscreen?.()
+  if ($('#full')) {
+    $('#full').onclick = () =>
+      document.fullscreenElement
+        ? document.exitFullscreen()
+        : document.documentElement.requestFullscreen?.()
+  }
 }
 
 if (!local && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  navigator.serviceWorker.register('./sw.js').catch(() => {})
+  navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).catch(() => {})
 }
+
 let initializing = false
 async function reconnect() {
-  if (local || auth || initializing || (serverConfig && led)) return
+  if (local || auth || initializing) return
   initializing = true
-  await request('config')
-    .then(async c => {
-      if (c) {
-        serverConfig = c
-        if (led) {
-          const targetUrl = getCanonicalJapUrl()
-          if (targetUrl) {
-            $('#code').innerHTML = qr(targetUrl)
-            $('#screenNote').textContent = ''
+  try {
+    let c = await request('config').catch(() => null)
+    if (!c) {
+      const r = await fetch('./firebase-applet-config.json', { cache: 'no-store' }).catch(() => null)
+      if (r?.ok) c = await r.json()
+    }
+    if (c) {
+      serverConfig = c
+      if (led && $('#code')) {
+        const targetUrl = getCanonicalJapUrl()
+        if (targetUrl) $('#code').innerHTML = qr(targetUrl)
+      }
+      if (c.apiKey && c.projectId) {
+        auth = (await import('./jap-auth.js')).login(c, () => {}, lang)
+        if (auth.hasFirestore) {
+          apiMode = 'firestore'
+          if (unsubGlobals) unsubGlobals()
+          unsubGlobals = auth.subscribeGlobals(
+            data => {
+              shared = data
+              offset = shared.now - Date.now()
+              online = true
+              paint()
+            },
+            () => {}
+          )
+          // Restore saved no-OTP member seamlessly
+          const savedId = localStorage.getItem('jaiMemberId') || ''
+          if (savedId && !person) {
+            try {
+              const existing = await auth.getMember(savedId)
+              if (existing) {
+                memberId = existing.memberId
+                person = existing
+              } else {
+                localStorage.removeItem('jaiMemberId')
+              }
+            } catch {}
           }
-        } else if (c.apiKey && c.projectId) {
-          auth = (await import('./jap-auth.js')).login(c, hydrate, lang)
+          sync.retry = 0
+          sync.fail = 0
+          sync()
         }
       }
-    })
-    .catch(() => {})
-    .finally(() => {
-      initializing = false
-    })
+    }
+  } catch {}
+  finally {
+    initializing = false
+  }
 }
+
 reconnect()
 addEventListener('online', reconnect)
 if (!local) setInterval(() => { if (!document.hidden) reconnect() }, 30000)
@@ -791,4 +871,4 @@ addEventListener('online', sync)
 document.addEventListener('visibilitychange', sync)
 paint()
 sync()
-if (!local) setInterval(sync, 4000 + Math.random() * 900)
+if (!local) setInterval(sync, 4500 + Math.random() * 900)

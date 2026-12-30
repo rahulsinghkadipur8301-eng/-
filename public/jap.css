@@ -312,7 +312,7 @@ body.devotion main{background:radial-gradient(ellipse at center,#91363242,transp
 @media(orientation:portrait) and (max-height:620px){
   .devotion main{
     min-height:100dvh;
-    grid-template-rows:84px auto minmax(150px,1fr) 36px 24px 44px 16px 52px 42px;
+    grid-template-rows:82px auto minmax(140px,1fr) 34px 22px 76px 16px 50px 42px;
   }
   .devotion section{padding-top:2px}
   .devotion .eyebrow{font-size:18px;line-height:1.15}
@@ -324,4 +324,462 @@ body.devotion main{background:radial-gradient(ellipse at center,#91363242,transp
   .devotion .sign b{font-size:16px}
   .devotion nav button{height:42px;font-size:13px}
 }
+
+/* --- Tap-anywhere sanctum, Floating "राम", 108 Mala Celebration & Circular Medallion #tap --- */
+.devotion .sanctum{cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.devotion .sanctum:active #ring{transform:scale(.992);transition:transform .08s ease}
+.devotion main{
+  grid-template-rows:clamp(108px,15.5dvh,164px) auto minmax(190px,1fr) 40px 26px 96px 20px clamp(74px,9.6dvh,106px) 44px;
+}
+@media(max-height:755px){
+  .devotion main{grid-template-rows:98px auto minmax(168px,1fr) 38px 24px 86px 18px 66px 44px}
+}
+@media(min-height:900px){
+  .devotion main{grid-template-rows:min(15.5dvh,166px) auto minmax(210px,1fr) 48px 34px 108px 24px 88px 48px}
+}
+@media(orientation:portrait) and (max-height:620px){
+  .devotion main{grid-template-rows:78px auto minmax(136px,1fr) 34px 22px 78px 16px 48px 42px}
+}
+
+/* Floating "राम" word at exact tap coordinates */
+.ram-float{
+  position:fixed;
+  left:var(--rx,50vw);
+  top:var(--ry,50vh);
+  transform:translate(-50%,-50%) scale(.72);
+  pointer-events:none;
+  z-index:80;
+  font:700 clamp(24px,6.4vw,34px)/1 Eczar,serif;
+  color:#fff6c8;
+  text-shadow:
+    0 0 10px rgba(255,190,64,.95),
+    0 0 22px rgba(242,118,22,.85),
+    0 2px 6px rgba(48,4,14,.9);
+  white-space:nowrap;
+  will-change:transform,opacity;
+  animation:ramFloatUp 1.15s cubic-bezier(.18,.82,.28,1) forwards;
+}
+@keyframes ramFloatUp{
+  0%{opacity:0;transform:translate(-50%,-40%) scale(.68)}
+  16%{opacity:1;transform:translate(-50%,-72%) scale(1.16)}
+  60%{opacity:.94;transform:translate(calc(-50% + var(--rdrift,0px)),-145%) scale(1.06)}
+  100%{opacity:0;transform:translate(calc(-50% + var(--rdrift,0px)),-205%) scale(.92)}
+}
+
+/* Full-page 108 Mala Celebration burst */
+.mala-celebration{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:95;
+  overflow:hidden;
+}
+.mala-celebration .cel-wave{
+  position:absolute;
+  left:50%;
+  top:48%;
+  width:140px;
+  height:140px;
+  margin:-70px 0 0 -70px;
+  border-radius:50%;
+  border:3px solid rgba(255,222,126,.95);
+  box-shadow:0 0 42px rgba(255,178,44,.78),inset 0 0 32px rgba(255,232,162,.62);
+  animation:celShockwave 1.55s cubic-bezier(.15,.72,.28,1) forwards;
+}
+.mala-celebration .cel-wave.w2{animation-delay:.22s;border-color:rgba(255,154,60,.85)}
+@keyframes celShockwave{
+  0%{transform:scale(.4);opacity:1}
+  100%{transform:scale(7.2);opacity:0}
+}
+.mala-celebration .cel-ram{
+  position:absolute;
+  left:50%;
+  top:48%;
+  font:700 clamp(20px,5.5vw,32px)/1 Eczar,serif;
+  color:#fff8d2;
+  text-shadow:
+    0 0 12px rgba(255,194,64,1),
+    0 0 26px rgba(235,98,18,.9),
+    0 2px 8px rgba(40,4,12,.92);
+  white-space:nowrap;
+  opacity:0;
+  animation:celRamPop var(--cdur,2.4s) var(--cdel,0s) cubic-bezier(.16,.84,.3,1) forwards;
+}
+@keyframes celRamPop{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(0deg)}
+  16%{opacity:1;transform:translate(calc(-50% + var(--cx) * .45),calc(-50% + var(--cy) * .45)) scale(1.22) rotate(var(--crot,0deg))}
+  68%{opacity:.96;transform:translate(calc(-50% + var(--cx)),calc(-50% + var(--cy))) scale(1) rotate(var(--crot,0deg))}
+  100%{opacity:0;transform:translate(calc(-50% + var(--cx) * 1.18),calc(-50% + var(--cy) * 1.18 - 44px)) scale(.84) rotate(var(--crot,0deg))}
+}
+.mala-celebration .cel-petal{
+  position:absolute;
+  top:-16px;
+  width:10px;
+  height:16px;
+  border-radius:90% 10% 70% 15%;
+  background:linear-gradient(120deg,#ff6a26,#ffd46c);
+  box-shadow:0 0 8px rgba(255,194,76,.65);
+  animation:celPetalDrop var(--pdur,2.8s) var(--pdel,0s) ease-in forwards;
+}
+@keyframes celPetalDrop{
+  0%{opacity:0;transform:translate3d(0,0,0) rotate(0deg)}
+  12%{opacity:1}
+  100%{opacity:0;transform:translate3d(var(--px,40px),105vh,0) rotate(520deg)}
+}
+.mala-celebration .cel-banner{
+  position:absolute;
+  left:50%;
+  top:18%;
+  transform:translateX(-50%);
+  padding:12px 24px;
+  border-radius:999px;
+  background:linear-gradient(135deg,rgba(62,9,28,.96),rgba(122,22,22,.96));
+  border:2px solid #ffd87d;
+  color:#fff7d6;
+  font:700 clamp(16px,4.5vw,21px)/1.25 Eczar,serif;
+  box-shadow:0 12px 34px rgba(0,0,0,.62),0 0 32px rgba(255,190,62,.6);
+  white-space:nowrap;
+  animation:celBannerPop 3.1s cubic-bezier(.18,.84,.28,1) forwards;
+}
+@keyframes celBannerPop{
+  0%{opacity:0;transform:translate(-50%,-18px) scale(.86)}
+  12%{opacity:1;transform:translate(-50%,0) scale(1.06)}
+  20%{transform:translate(-50%,0) scale(1)}
+  82%{opacity:1;transform:translate(-50%,0) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-14px) scale(.95)}
+}
+
+/* Ultra-realistic 3D Rectangular Saffron-Gold #tap Button */
+.devotion .acts{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  padding:4px 5%;
+  height:100%;
+}
+.devotion #tap{
+  position:relative;
+  flex:1 1 58%;
+  width:auto;
+  height:clamp(54px,7.2dvh,64px);
+  min-height:54px;
+  padding:0 18px;
+  margin:0;
+  border-radius:16px;
+  border:2px solid #fff2bc;
+  border-bottom-color:#c96d12;
+  background:
+    linear-gradient(180deg,#fff7cf 0%,#ffd76f 18%,#ffaa36 52%,#e86c14 88%,#c4470c 100%);
+  color:#3c0c04;
+  display:flex;
+  flex-direction:row;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  gap:9px;
+  overflow:hidden;
+  box-shadow:
+    0 6px 0 #7b2608,
+    0 9px 0 rgba(34,6,14,.55),
+    0 14px 28px rgba(255,148,28,.48),
+    inset 0 2px 1px rgba(255,255,244,.95),
+    inset 0 -3px 6px rgba(154,52,8,.42);
+  transition:transform .09s cubic-bezier(.22,1,.36,1),box-shadow .09s ease,filter .15s ease;
+}
+.devotion #tap::before{
+  content:'';
+  position:absolute;
+  inset:2px 3px auto 3px;
+  height:42%;
+  border-radius:12px 12px 45% 45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.68),rgba(255,255,255,.08));
+  pointer-events:none;
+}
+.devotion #tap::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(112deg,transparent 30%,rgba(255,255,240,.62) 48%,transparent 62%);
+  transform:translateX(-120%);
+  animation:tapSweep3D 3.6s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes tapSweep3D{
+  0%,18%{transform:translateX(-130%)}
+  52%,100%{transform:translateX(130%)}
+}
+.devotion #tap:active{
+  transform:translateY(5px);
+  filter:brightness(1.06);
+  box-shadow:
+    0 1px 0 #7b2608,
+    0 3px 0 rgba(34,6,14,.55),
+    0 6px 18px rgba(255,168,48,.62),
+    inset 0 2px 5px rgba(255,245,205,.88);
+}
+.devotion #tap .tap-orbit{display:none}
+.devotion #tap .tap-icon{
+  position:relative;
+  z-index:2;
+  flex:0 0 auto;
+  display:block;
+  width:24px;
+  height:24px;
+  color:#5b1306;
+  filter:drop-shadow(0 1px 0 rgba(255,248,216,.9));
+  animation:tapIconSpin 8s linear infinite;
+}
+@keyframes tapIconSpin{to{transform:rotate(360deg)}}
+.devotion #tap .tap-label{
+  position:relative;
+  z-index:2;
+  display:inline-block;
+  font:800 clamp(20px,5.2vw,24px)/1.1 Eczar,serif;
+  color:#3c0c04;
+  letter-spacing:.01em;
+  text-shadow:0 1px 0 rgba(255,248,214,.85);
+  white-space:nowrap;
+}
+@media(max-height:620px){
+  .devotion #tap{height:48px;min-height:48px;padding:0 12px}
+  .devotion #tap .tap-icon{width:19px;height:19px}
+  .devotion #tap .tap-label{font-size:18px}
+}
+
+/* Ultra-realistic 3D Quest Card next to #tap */
+.devotion #quest{
+  flex:0 0 38%;
+  width:auto;
+  min-width:118px;
+  height:clamp(54px,7.2dvh,64px);
+  min-height:54px;
+  padding:6px 10px;
+  border-radius:16px;
+  border:1.5px solid rgba(255,222,148,.72);
+  border-bottom-color:rgba(164,96,28,.8);
+  background:linear-gradient(180deg,#7c2548 0%,#521530 58%,#33091f 100%);
+  box-shadow:
+    0 6px 0 #230414,
+    0 9px 0 rgba(12,2,8,.5),
+    0 12px 22px rgba(18,2,10,.45),
+    inset 0 2px 1px rgba(255,232,188,.34),
+    inset 0 -3px 6px rgba(20,2,12,.45);
+  transition:transform .09s ease,box-shadow .09s ease;
+}
+.devotion #quest:active{
+  transform:translateY(4px);
+  box-shadow:0 2px 0 #230414,0 5px 12px rgba(18,2,10,.48),inset 0 2px 4px rgba(255,220,165,.28);
+}
+
+/* Bigger, grander Amit Omprakash Dube Ji organiser banner in Hindi */
+.devotion main{
+  grid-template-rows:clamp(102px,14.5dvh,152px) auto minmax(176px,1fr) 38px 24px clamp(68px,8.8dvh,80px) 18px clamp(104px,13.6dvh,136px) clamp(60px,8dvh,72px);
+}
+@media(max-height:755px){
+  .devotion main{grid-template-rows:92px auto minmax(156px,1fr) 36px 22px 62px 16px 96px 58px}
+}
+@media(orientation:portrait) and (max-height:620px){
+  .devotion main{grid-template-rows:78px auto minmax(134px,1fr) 32px 20px 56px 14px 86px 54px}
+}
+.devotion .sign{
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  padding:0 12px 0 clamp(134px,36vw,172px);
+  background:
+    radial-gradient(ellipse at 18% 60%,rgba(255,198,92,.36),transparent 46%),
+    linear-gradient(96deg,#6f1a32 0%,#4e0f27 52%,#2e071c 100%);
+  border-block:1.5px solid rgba(255,214,128,.62);
+  box-shadow:0 -4px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,238,195,.35);
+  overflow:visible;
+}
+.devotion .sign::before{
+  opacity:.32;
+  background:linear-gradient(92deg,#420b20 0%,#501028 45%,#280616 100%),url(poster.webp) right 12%/160% auto;
+}
+.devotion .sign .amit{
+  position:absolute;
+  bottom:0;
+  left:4px;
+  height:112%;
+  aspect-ratio:1;
+  background:url(portrait.webp) bottom center/contain no-repeat;
+  mask-image:linear-gradient(black 90%,transparent 100%);
+  -webkit-mask-image:linear-gradient(black 90%,transparent 100%);
+  filter:drop-shadow(0 0 10px rgba(255,204,108,.55)) drop-shadow(3px 0 8px rgba(0,0,0,.6));
+  z-index:2;
+}
+.devotion .sign > span:not(.amit):not(.seal){
+  position:relative;
+  z-index:3;
+  text-align:left;
+  min-width:0;
+}
+.devotion .sign small{
+  display:block;
+  font:700 clamp(10.5px,2.7vw,12.5px)/1.25 Jai,sans-serif;
+  color:#ffd98e;
+  letter-spacing:.02em;
+  text-shadow:0 1px 4px rgba(0,0,0,.85);
+  margin-bottom:2px;
+}
+.devotion .sign small:before,.devotion .sign small:after{display:none}
+.devotion .sign b{
+  display:block;
+  font:800 clamp(16.5px,4.5vw,23px)/1.18 Eczar,serif;
+  color:#fff6dc;
+  -webkit-text-fill-color:#fff6dc;
+  background:none;
+  text-shadow:0 2px 8px rgba(0,0,0,.88),0 0 16px rgba(255,196,88,.48);
+  filter:none;
+}
+.devotion .sign .seal{display:none}
+
+/* Ultra-realistic 3D Bottom Nav Buttons on jap.html */
+.devotion nav{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#2a081b 0%,#14030e 100%);
+  border-top:1.5px solid rgba(255,212,126,.48);
+  box-shadow:0 -8px 24px rgba(0,0,0,.58);
+}
+.devotion nav button{
+  position:relative;
+  flex:1;
+  height:44px;
+  min-height:44px;
+  border-radius:14px;
+  border:1.5px solid rgba(255,222,148,.62);
+  border-bottom-color:rgba(128,62,18,.8);
+  background:linear-gradient(180deg,#7c2544 0%,#4f112a 55%,#31081c 100%);
+  color:#fff1cf;
+  font:700 clamp(12.5px,3.3vw,14px)/1 Jai,sans-serif;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+  overflow:hidden;
+  box-shadow:
+    0 5px 0 #1f0411,
+    0 8px 16px rgba(0,0,0,.52),
+    inset 0 1.5px 1px rgba(255,235,190,.42),
+    inset 0 -3px 5px rgba(18,2,10,.55);
+  transition:transform .09s cubic-bezier(.22,1,.36,1),box-shadow .09s ease,filter .15s ease;
+}
+.devotion nav button::before{
+  content:'';
+  position:absolute;
+  inset:2px 3px auto 3px;
+  height:44%;
+  border-radius:10px 10px 45% 45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.02));
+  pointer-events:none;
+}
+.devotion nav button:active{
+  transform:translateY(4px);
+  filter:brightness(1.12);
+  box-shadow:
+    0 1px 0 #1f0411,
+    0 3px 8px rgba(0,0,0,.52),
+    inset 0 2px 4px rgba(255,216,138,.35);
+}
+.devotion nav button#pledge{
+  background:linear-gradient(180deg,#ffe9a8 0%,#f5ad38 56%,#c6620f 100%);
+  border-color:#fff3c8;
+  color:#3c0c04;
+  text-shadow:0 1px 0 rgba(255,248,214,.8);
+  box-shadow:
+    0 5px 0 #7b2d07,
+    0 8px 18px rgba(255,152,32,.38),
+    inset 0 1.5px 1px rgba(255,255,245,.9),
+    inset 0 -3px 5px rgba(140,46,6,.38);
+}
+.devotion nav button#pledge:active{
+  box-shadow:0 1px 0 #7b2d07,0 3px 10px rgba(255,152,32,.48),inset 0 2px 4px rgba(255,245,205,.85);
+}
+
+/* Enhanced Motion Graphics & Shimmer on Ram Naam Jap */
+.devotion .sanctum{overflow:hidden}
+.devotion .sanctum-rays{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(160cqw,160cqh);
+  height:min(160cqw,160cqh);
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:repeating-conic-gradient(
+    from 0deg,
+    rgba(255,222,126,.14) 0deg 6deg,
+    rgba(255,222,126,.04) 6deg 9deg,
+    transparent 9deg 22deg
+  );
+  pointer-events:none;
+  animation:raysSpinSlow 32s linear infinite;
+  z-index:0;
+}
+@keyframes raysSpinSlow{
+  from{transform:translate(-50%,-50%) rotate(0deg)}
+  to{transform:translate(-50%,-50%) rotate(360deg)}
+}
+.devotion .ring-aura{
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:min(100cqh,98cqw);
+  height:min(100cqh,98cqw);
+  transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(255,212,102,.48) 0%,rgba(255,134,36,.24) 48%,rgba(255,112,24,.06) 66%,transparent 76%);
+  pointer-events:none;
+  animation:ringAuraBreathe 3.6s ease-in-out infinite;
+  z-index:0;
+}
+@keyframes ringAuraBreathe{
+  0%,100%{transform:translate(-50%,-50%) scale(.96);opacity:.65}
+  50%{transform:translate(-50%,-50%) scale(1.08);opacity:1}
+}
+.devotion .sanctum #ring{z-index:2}
+.devotion .sanctum > i{
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:radial-gradient(#fffbe0,#ffb83a);
+  box-shadow:0 0 10px 2px rgba(255,204,78,.85);
+  pointer-events:none;
+  z-index:3;
+  animation:sanctumSparkle 4.2s ease-in-out infinite;
+}
+@keyframes sanctumSparkle{
+  0%,100%{transform:translateY(0) scale(.5);opacity:.15}
+  50%{transform:translateY(-22px) scale(1.25);opacity:.95}
+}
+.devotion main section{
+  position:relative;
+  overflow:hidden;
+}
+.devotion main section::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:linear-gradient(110deg,transparent 25%,rgba(255,222,140,.14) 50%,transparent 75%);
+  transform:translateX(-120%);
+  animation:cardSheen 5.5s ease-in-out infinite;
+  pointer-events:none;
+}
+@keyframes cardSheen{
+  0%,25%{transform:translateX(-120%)}
+  68%,100%{transform:translateX(120%)}
+}
+@media(prefers-reduced-motion:reduce){
+  .ram-float,.mala-celebration,.devotion #tap::after,.devotion #tap .tap-icon,
+  .devotion .sanctum-rays,.devotion .ring-aura,.devotion .sanctum > i,.devotion main section::before{
+    animation:none!important;
+  }
+  .mala-celebration .cel-wave,.mala-celebration .cel-petal{display:none}
+}
+.auth-err-text{color:#ffcb8e;font-size:13.5px;min-height:1.2em;margin:6px 0}
+.phone-hint{display:block;font-size:12px;color:#e8c89e;margin-top:4px}
+
 

@@ -139,17 +139,21 @@ function closeLightbox() {
   if (lastTrigger && lastTrigger.focus) lastTrigger.focus()
 }
 
-document.getElementById('gClose').onclick = closeLightbox
-document.getElementById('gPrev').onclick = () => showIndex(currentIdx - 1)
-document.getElementById('gNext').onclick = () => showIndex(currentIdx + 1)
-document.getElementById('gZoomIn').onclick = () => {
-  scale = Math.min(4, +(scale + 0.5).toFixed(2))
-  applyTransform()
+if (document.getElementById('gClose')) document.getElementById('gClose').onclick = closeLightbox
+if (document.getElementById('gPrev')) document.getElementById('gPrev').onclick = () => showIndex(currentIdx - 1)
+if (document.getElementById('gNext')) document.getElementById('gNext').onclick = () => showIndex(currentIdx + 1)
+if (document.getElementById('gZoomIn')) {
+  document.getElementById('gZoomIn').onclick = () => {
+    scale = Math.min(4, +(scale + 0.5).toFixed(2))
+    applyTransform()
+  }
 }
-document.getElementById('gZoomOut').onclick = () => {
-  scale = Math.max(1, +(scale - 0.5).toFixed(2))
-  if (scale === 1) { tx = 0; ty = 0 }
-  applyTransform()
+if (document.getElementById('gZoomOut')) {
+  document.getElementById('gZoomOut').onclick = () => {
+    scale = Math.max(1, +(scale - 0.5).toFixed(2))
+    if (scale === 1) { tx = 0; ty = 0 }
+    applyTransform()
+  }
 }
 
 document.addEventListener('keydown', e => {

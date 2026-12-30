@@ -21,6 +21,7 @@ txt('cdHoursL', tr('घंटे', 'तास', 'Hours'))
 txt('cdMinsL', tr('मिनट', 'मिनिटे', 'Mins'))
 txt('cdSecsL', tr('सेकंड', 'सेकंद', 'Secs'))
 txt('rkJapCta', tr('राम नाम जप से जुड़ें', 'रामनाम जपात सहभागी व्हा', 'Join Ram Naam Jap'))
+txt('rkDirectInviteBtn', tr('व्यक्तिगत आमंत्रण बनाएँ ↗', 'वैयक्तिक आमंत्रण बनवा ↗', 'Create Personal Invite ↗'))
 txt('rkCalBtn', tr('कैलेंडर (.ics)', 'कॅलेंडर (.ics)', 'Save Calendar (.ics)'))
 txt('rkNowH', tr('आज का कार्यक्रम एवं अगला अवसर', 'आजचा कार्यक्रम व पुढील सोहळा', "Today's programme & next event"))
 txt('rkMsgH', tr('आज का आध्यात्मिक संदेश', 'आजचा आध्यात्मिक संदेश', 'Daily spiritual message'))
@@ -40,11 +41,11 @@ txt('rkVolP', tr(
   'कलश यात्रा, पाणी, मार्गदर्शन, ज्येष्ठ सहाय्य किंवा महाप्रसाद सेवेत सहभागी व्हा.',
   'Support procession guidance, drinking water, senior assistance, or Mahaprasad seva.'
 ))
-txt('rkCardH', tr('व्यक्तिगत आमंत्रण पत्रक डाउनलोड करें', 'वैयक्तिक आमंत्रण पत्रक डाउनलोड करा', 'Personalised invitation card'))
+txt('rkCardH', tr('अपना व्यक्तिगत आमंत्रण पत्र बनाएँ', 'आपले वैयक्तिक आमंत्रण पत्र तयार करा', 'Create your personalised invitation'))
 txt('rkCardP', tr(
-  'अपना नाम लिखकर श्री रामकथा 2027 का सुंदर आमंत्रण पत्रक (PNG) बनाएं और परिवार संग साझा करें।',
-  'तुमचे नाव लिहून श्रीरामकथा 2027 चे आमंत्रण पत्रक (PNG) तयार करा व कुटुंबीयांसोबत शेअर करा.',
-  'Enter your name to generate and download a personalised PNG invitation card.'
+  'अपना शुभ नाम लिखकर 2000×3000 उच्च-गुणवत्ता वाला श्री रामकथा 2027 आमंत्रण पत्र (PNG) बनाएँ। यह पूरी तरह आपके फ़ोन/कंप्यूटर पर ही बनता है।',
+  'तुमचे शुभ नाव लिहून 2000×3000 उच्च-दर्जाचे श्रीरामकथा 2027 आमंत्रण पत्र तयार करा.',
+  'Enter your name to create a high-resolution 2000×3000 personalised invitation card locally on your device.'
 ))
 txt('rkFaqH', tr('अक्सर पूछे जाने वाले प्रश्न (FAQ)', 'नेहमीचे प्रश्न (FAQ)', 'Frequently asked questions'))
 
@@ -61,10 +62,14 @@ txt('vfRoleL', tr('सेवा का क्षेत्र', 'सेवेच�
 txt('vfNotesL', tr('उपलब्धता / टिप्पणी (वैकल्पिक)', 'उपलब्धता / टीप (ऐच्छिक)', 'Availability / notes (optional)'))
 txt('vfConsentL', tr('मैं सेवा समन्वय के लिए अपना विवरण साझा करने की सहमति देता/देती हूँ।', 'मी सेवा समन्वयासाठी तपशील देण्यास सहमत आहे.', 'I consent to sharing my details for volunteer coordination.'))
 txt('vfSubmit', tr('सेवा पंजीकरण भेजें', 'सेवा नोंदणी पाठवा', 'Register as volunteer'))
-txt('invNameL', tr('आपका नाम (पत्रक पर अंकित होगा)', 'तुमचे नाव (पत्रकावर दिसेल)', 'Your name (shown on card)'))
+txt('invNameL', tr('अपना शुभ नाम लिखें', 'तुमचे शुभ नाव लिहा', 'Enter your auspicious name'))
 $id('invName').placeholder = tr('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma')
-txt('invGenBtn', tr('आमंत्रण पत्रक बनाएँ', 'आमंत्रण पत्रक तयार करा', 'Generate card'))
-txt('invDlBtn', tr('PNG डाउनलोड करें', 'PNG डाउनलोड करा', 'Download PNG'))
+txt('invGenBtn', tr('आमंत्रण पत्र बनाएँ', 'आमंत्रण पत्र तयार करा', 'Create invitation'))
+txt('invDlBtn', tr('आमंत्रण डाउनलोड करें', 'आमंत्रण डाउनलोड करा', 'Download invitation'))
+txt('invWaBtn', tr('WhatsApp पर साझा करें', 'WhatsApp वर शेअर करा', 'Share on WhatsApp'))
+txt('invCopyBtn', tr('आमंत्रण लिंक कॉपी करें', 'आमंत्रण लिंक कॉपी करा', 'Copy invitation link'))
+txt('invResetBtn', tr('पुनः बनाएँ', 'पुन्हा तयार करा', 'Reset'))
+txt('invJapLink', tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap'))
 
 const roleSelect = $id('vfRole')
 const roleOpts = [
@@ -191,7 +196,7 @@ schedule.forEach((s, idx) => {
 selectSched(0)
 
 // Calendar .ics download
-$id('rkCalBtn').onclick = () => {
+if ($id('rkCalBtn')) $id('rkCalBtn').onclick = () => {
   const ics = [
     'BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Jai Om Seva Sanstha//Shri Ramkatha 2027//HI','CALSCALE:GREGORIAN',
     'BEGIN:VEVENT','UID:kalash-yatra-2027@jaiomseva','DTSTAMP:20261229T000000Z','DTSTART:20270121T103000Z','DTEND:20270121T133000Z','SUMMARY:Kalash Yatra - Shri Ramkatha 2027','LOCATION:Nalasopara East','DESCRIPTION:Jai Om Seva Sanstha. Enquiries: +917769998917, +918087926626','END:VEVENT',
@@ -303,15 +308,17 @@ async function submitReg(endpoint, payload, statusEl, btn) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
+      signal: AbortSignal.timeout?.(15000),
     })
-    if (r.ok) {
+    const isJson = (r.headers.get('content-type') || '').includes('application/json')
+    if (r.ok && isJson) {
       statusEl.className = 's-status ok'
       statusEl.textContent = tr('पंजीकरण प्राप्त हुआ। जय श्री राम!', 'नोंदणी प्राप्त झाली. जय श्री राम!', 'Registration received. Jai Shri Ram!')
       return true
     }
     if (r.status === 409) {
       statusEl.textContent = tr('यह मोबाइल नंबर पहले से पंजीकृत है।', 'हा मोबाईल क्रमांक आधीच नोंदणीकृत आहे.', 'This mobile number is already registered.')
-    } else if (r.status === 503) {
+    } else if (r.status === 503 || (r.ok && !isJson)) {
       statusEl.textContent = tr('ऑनलाइन पंजीकरण सेवा अभी प्रारंभ नहीं हुई है। कृपया +91 77699 98917 पर संपर्क करें।', 'ऑनलाइन नोंदणी सध्या उपलब्ध नाही. कृपया +91 77699 98917 वर संपर्क साधा.', 'Online registration is not yet connected. Please call +91 77699 98917.')
     } else if (r.status === 429) {
       statusEl.textContent = tr('कृपया थोड़ी देर बाद दोबारा कोशिश करें।', 'कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.', 'Too many attempts. Please try again shortly.')
@@ -351,80 +358,114 @@ $id('volForm').onsubmit = async e => {
   if (ok) e.target.reset()
 }
 
-// Personalized Downloadable Invitation Card (client-side canvas)
+// Personalized Animated & Downloadable Invitation Card (local-only 2000x3000 canvas)
 const invCanvas = $id('invCanvas')
+const rkPatra = $id('rkPatra')
+const invNameInput = $id('invName')
+const invGenBtn = $id('invGenBtn')
 const invDlBtn = $id('invDlBtn')
-$id('invGenBtn').onclick = async () => {
-  await document.fonts.ready
-  const guest = $id('invName').value.trim() || tr('सम्माननीय भक्तगण', 'आदरणीय भक्तगण', 'Esteemed Devotee')
-  const ctx = invCanvas.getContext('2d')
-  const W = invCanvas.width, H = invCanvas.height
+const invWaBtn = $id('invWaBtn')
+const invCopyBtn = $id('invCopyBtn')
+const pausePatraBtn = $id('pausePatra')
+const invResetBtn = $id('invResetBtn')
+const invStatus = $id('invStatus')
 
-  const bg = ctx.createLinearGradient(0, 0, 0, H)
-  bg.addColorStop(0, '#081830')
-  bg.addColorStop(0.5, '#12294d')
-  bg.addColorStop(1, '#3b090e')
-  ctx.fillStyle = bg
-  ctx.fillRect(0, 0, W, H)
-
-  ctx.strokeStyle = '#ffd68a'
-  ctx.lineWidth = 10
-  ctx.strokeRect(36, 36, W - 72, H - 72)
-  ctx.lineWidth = 3
-  ctx.strokeRect(58, 58, W - 116, H - 116)
-
-  ctx.textAlign = 'center'
-  ctx.fillStyle = '#ffd68a'
-  ctx.font = '700 38px Jai, sans-serif'
-  ctx.fillText('जय ॐ सेवा संस्था · नालासोपारा (पूर्व)', W / 2, 165)
-
-  ctx.fillStyle = '#fff8eb'
-  ctx.font = '700 84px Eczar, serif'
-  ctx.fillText('संगीतमय श्री रामकथा', W / 2, 310)
-
-  ctx.fillStyle = '#ffc477'
-  ctx.font = '700 40px Jai, sans-serif'
-  ctx.fillText('पूज्य श्री राजन जी महाराज के श्रीमुख से', W / 2, 395)
-
-  // Guest greeting box
-  ctx.fillStyle = 'rgba(255,214,138,0.14)'
-  ctx.fillRect(110, 485, W - 220, 175)
-  ctx.strokeStyle = 'rgba(255,214,138,0.6)'
-  ctx.lineWidth = 2
-  ctx.strokeRect(110, 485, W - 220, 175)
-  ctx.fillStyle = '#e7eef8'
-  ctx.font = '600 30px Jai, sans-serif'
-  ctx.fillText(tr('सादर आमंत्रण', 'सस्नेह निमंत्रण', 'Cordial Invitation'), W / 2, 545)
-  ctx.fillStyle = '#fff8eb'
-  ctx.font = '700 48px Eczar, serif'
-  ctx.fillText(guest.slice(0, 32), W / 2, 622)
-
-  ctx.fillStyle = '#fff8eb'
-  ctx.font = '700 38px Jai, sans-serif'
-  ctx.fillText('21 जनवरी 2027 · भव्य कलश यात्रा (शाम 4 बजे से)', W / 2, 780)
-  ctx.fillText('22–30 जनवरी 2027 · संगीतमय श्री रामकथा', W / 2, 855)
-  ctx.fillText('31 जनवरी 2027 · महाप्रसाद एवं भजन संध्या', W / 2, 930)
-
-  ctx.fillStyle = '#ffc477'
-  ctx.font = '700 38px Jai, sans-serif'
-  ctx.fillText('आयोजक: अमित ओमप्रकाश दुबे', W / 2, 1080)
-  ctx.fillStyle = '#e7eef8'
-  ctx.font = '600 32px Jai, sans-serif'
-  ctx.fillText('संपर्क: +91 77699 98917  ·  +91 80879 26626', W / 2, 1150)
-
-  ctx.fillStyle = '#ffd68a'
-  ctx.font = '700 28px Jai, sans-serif'
-  ctx.fillText('जनसेवा ही प्रभु सेवा', W / 2, 1235)
-
-  invCanvas.style.display = 'block'
-  invDlBtn.hidden = false
+const reducedInvite = matchMedia('(prefers-reduced-motion: reduce)').matches
+if (reducedInvite && rkPatra) rkPatra.classList.add('paused')
+if (pausePatraBtn) {
+  pausePatraBtn.setAttribute('aria-pressed', String(reducedInvite))
+  pausePatraBtn.textContent = reducedInvite
+    ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion')
+    : tr('गति रोकें', 'गती थांबवा', 'Pause motion')
 }
-invDlBtn.onclick = () => {
+
+function getInviteUrl(name) {
+  const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 50)
+  return location.origin + '/invite.html' + (clean ? '?name=' + encodeURIComponent(clean) : '')
+}
+
+function updateInviteLinks(name) {
+  const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 50)
+  const link = getInviteUrl(clean)
+  const shareText = clean
+    ? tr(
+        `प्रिय ${clean} जी, आप सपरिवार श्री रामकथा 2027 में सादर आमंत्रित हैं। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी कथा, 31 जनवरी महाप्रसाद एवं भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। `,
+        `प्रिय ${clean} जी, आपण सपरिवार श्रीरामकथा 2027 साठी सस्नेह निमंत्रित आहात. 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या. `,
+        `Dear ${clean}, you and your family are warmly invited to Shri Ramkatha 2027 (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha. `
+      )
+    : tr(
+        '॥ श्री रामकथा 2027 · सादर आमंत्रण ॥ 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद एवं भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। ',
+        '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या. ',
+        'Shri Ramkatha 2027 · Cordial Invitation (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha. '
+      )
+  if (invWaBtn) invWaBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + link)
+  return link
+}
+
+async function makeCard(showMessage = false) {
+  const name = invNameInput ? invNameInput.value.trim() : ''
+  updateInviteLinks(name)
+  if (!window.invitation || !invCanvas || !rkPatra) return
+  try {
+    await window.invitation.render(invCanvas, name)
+    window.invitation.animate(rkPatra)
+    if (invDlBtn) invDlBtn.hidden = false
+    if (showMessage && invStatus) {
+      invStatus.className = 's-status ok'
+      invStatus.textContent = name
+        ? tr('आपका व्यक्तिगत आमंत्रण पत्र तैयार है।', 'तुमचे वैयक्तिक आमंत्रण पत्र तयार आहे.', 'Your personalised invitation card is ready.')
+        : tr('आमंत्रण पत्र तैयार है। अपना नाम लिखकर फिर बना सकते हैं।', 'आमंत्रण पत्र तयार आहे.', 'Invitation card is ready.')
+    }
+  } catch {
+    if (invStatus) {
+      invStatus.className = 's-status'
+      invStatus.textContent = tr('पत्रक बनाने में समस्या आई। कृपया पुनः प्रयास करें।', 'पत्रक तयार करताना त्रुटी आली.', 'Could not render invitation card.')
+    }
+  }
+}
+
+if (invGenBtn) invGenBtn.onclick = () => makeCard(true)
+if (invDlBtn) invDlBtn.onclick = async () => {
+  if (invCanvas.width < 1365) await makeCard(false)
+  const clean = (invNameInput?.value || '').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 30)
   const a = document.createElement('a')
-  a.download = 'shri-ramkatha-2027-invitation.png'
+  a.download = 'shri-ramkatha-2027' + (clean ? '-' + clean : '') + '.png'
   a.href = invCanvas.toDataURL('image/png')
+  document.body.append(a)
   a.click()
+  a.remove()
 }
+if (invCopyBtn) invCopyBtn.onclick = async () => {
+  const url = updateInviteLinks(invNameInput?.value || '')
+  if (navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(url)
+      if (invStatus) {
+        invStatus.className = 's-status ok'
+        invStatus.textContent = tr('आमंत्रण लिंक कॉपी हो गया है।', 'आमंत्रण लिंक कॉपी झाली आहे.', 'Invitation link copied.')
+      }
+      return
+    } catch {}
+  }
+  if (invStatus) {
+    invStatus.className = 's-status'
+    invStatus.textContent = url
+  }
+}
+if (pausePatraBtn) pausePatraBtn.onclick = () => {
+  if (!rkPatra) return
+  const paused = rkPatra.classList.toggle('paused')
+  pausePatraBtn.setAttribute('aria-pressed', String(paused))
+  pausePatraBtn.textContent = paused
+    ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion')
+    : tr('गति रोकें', 'गती थांबवा', 'Pause motion')
+}
+if (invResetBtn) invResetBtn.onclick = () => {
+  if (invNameInput) invNameInput.value = ''
+  if (invStatus) invStatus.textContent = ''
+  makeCard(false)
+}
+makeCard(false)
 
 // FAQ
 const faqs = [
@@ -456,24 +497,56 @@ faqs.forEach(({ q, a }) => {
   faqList.append(d)
 })
 
-// Event progress is server-confirmed. Never mix practice with the collective pledge.
+// Event progress is server-confirmed (Postgres or live Firestore). Never mix practice with the collective pledge.
 ;(() => {
+  // Spawn subtle ambient gold particles on hero (respecting reduced motion)
+  const pWrap = document.getElementById('rkParticles')
+  if (pWrap && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    for (let i = 0; i < 18; i++) {
+      const dot = document.createElement('i')
+      dot.style.left = ((i * 29 + 7) % 96) + '%'
+      dot.style.setProperty('--rk-dur', (6 + (i % 6)) + 's')
+      dot.style.setProperty('--rk-delay', '-' + (i * 0.7).toFixed(2) + 's')
+      dot.style.setProperty('--rk-drift', ((i % 2 ? 1 : -1) * (10 + (i % 5) * 6)) + 'px')
+      pWrap.append(dot)
+    }
+  }
+
+  // Smooth scroll-reveal for cards
+  const cards = [...document.querySelectorAll('main .s-card')]
+  if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cards.forEach(c => c.classList.add('rk-reveal'))
+    const io = new IntersectionObserver(
+      entries => {
+        entries.forEach(en => {
+          if (en.isIntersecting) {
+            en.target.classList.add('is-visible')
+            io.unobserve(en.target)
+          }
+        })
+      },
+      { threshold: 0.08, rootMargin: '0px 0px -24px 0px' }
+    )
+    cards.forEach(c => io.observe(c))
+  }
+
   const link = document.getElementById('rkJapCta')
   if (!link) return
   const block = document.createElement('div')
+  block.className = 'rk-sankalp-card'
   block.style.cssText =
-    'display:block;text-align:left;margin:14px 0;padding:15px 18px;border-radius:17px;color:#ffedbd;background:linear-gradient(110deg,#380813,#7f1c1a);box-shadow:inset 0 0 0 1px #dfa95090'
+    'display:block;text-align:left;margin:14px 0;padding:16px 18px;border-radius:18px;color:#ffedbd;background:linear-gradient(110deg,#380813,#7f1c1a);box-shadow:inset 0 0 0 1px #dfa95090'
   const sankalpTitle = tr('एक करोड़ राम नाम जप', 'एक कोटी रामनाम जप', 'One crore Ram Naam Jap')
   const ledLabel = tr('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)')
   block.innerHTML =
-    '<a href="jap.html" style="display:block;color:inherit;text-decoration:none">' +
-      '<b style="font:700 21px Eczar">' + sankalpTitle + ' ↗</b>' +
-      '<div class="rk-sk-sub" style="font-size:14px;margin-top:5px"></div>' +
-      '<progress style="width:100%;accent-color:#ffce75;margin-top:6px" max="10000000" hidden></progress>' +
+    '<a href="jap.html" style="display:block;color:inherit;text-decoration:none;position:relative;z-index:1">' +
+      '<b style="font:700 22px Eczar;color:#ffe5a2">' + sankalpTitle + ' ↗</b>' +
+      '<div class="rk-sk-sub" style="font-size:14px;margin-top:6px;color:#fff2d2"></div>' +
+      '<progress style="width:100%;accent-color:#ffce75;margin-top:8px" max="10000000" hidden></progress>' +
     '</a>' +
-    '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #ffdf9a30;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px">' +
-      '<a href="jap.html" style="color:#ffd88c;font-weight:600;text-decoration:none">' + tr('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + ' ↗</a>' +
-      '<a href="jap.html?screen" style="color:#ffecc0;text-decoration:none;opacity:.9">' + ledLabel + ' ↗</a>' +
+    '<div style="position:relative;z-index:1;margin-top:10px;padding-top:9px;border-top:1px solid #ffdf9a38;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px">' +
+      '<a href="jap.html" style="color:#ffd88c;font-weight:700;text-decoration:none">' + tr('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + ' ↗</a>' +
+      '<a href="jap.html?screen" style="color:#ffecc0;text-decoration:none;opacity:.92">' + ledLabel + ' ↗</a>' +
     '</div>'
   link.parentElement.before(block)
   link.hidden = true
@@ -482,20 +555,47 @@ faqs.forEach(({ q, a }) => {
   const meter = block.querySelector('progress')
   const fallback = tr('२२–३० जनवरी • १०८ जप की एक माला', '२२–३० जानेवारी • १०८ जपांची एक माळ', '22–30 Jan • 108 Jap per Mala')
   sub.textContent = fallback
+  let fsApi = null
+
+  function paintTotals(data) {
+    const { event, practice } = data || {}
+    if (!Number.isSafeInteger(event) && !Number.isSafeInteger(practice)) return false
+    const total = (Number.isSafeInteger(event) ? event : 0) + (Number.isSafeInteger(practice) ? practice : 0)
+    sub.textContent = tr('सामूहिक जप', 'सामूहिक जप', 'Collective Jap') + ': ' + total.toLocaleString('en-IN') + ' / 1,00,00,000'
+    meter.hidden = false
+    meter.value = Math.min(1e7, total)
+    meter.setAttribute('aria-label', sankalpTitle)
+    return true
+  }
+
+  async function initFirestoreLive() {
+    if (fsApi) return fsApi
+    const cfgRes = await fetch('/firebase-applet-config.json', { cache: 'no-store' })
+    if (!cfgRes.ok) return null
+    const cfg = await cfgRes.json()
+    const mod = await import('./jap-auth.js')
+    const api = mod.login(cfg, () => {}, lang)
+    if (!api.hasFirestore) return null
+    fsApi = api
+    api.subscribeGlobals(paintTotals, () => {})
+    return api
+  }
+
   async function update() {
-    if (document.hidden) return
+    if (document.hidden || fsApi) return
     try {
       const r = await fetch('/api/jap?op=total', { cache: 'no-store' })
-      if (!r.ok) throw Error()
-      const { event, practice, now } = await r.json()
-      if (!Number.isSafeInteger(event) || !Number.isSafeInteger(practice)) throw Error()
-      const before = now < KATHA_START_MS
-      sub.textContent = before
-        ? tr('कथा से पहले अभ्यास', 'कथेपूर्वी सराव', 'Practice before Katha') + ' · ' + practice.toLocaleString('en-IN')
-        : event.toLocaleString('en-IN') + ' / 1,00,00,000'
-      meter.hidden = before
-      meter.value = Math.min(1e7, event)
-      meter.setAttribute('aria-label', sankalpTitle)
+      if (r.ok) {
+        const data = await r.json()
+        if (paintTotals(data)) return
+      }
+      const api = await initFirestoreLive()
+      if (api) {
+        const data = await api.readGlobals()
+        if (paintTotals(data)) return
+      }
+      sub.textContent = fallback
+      meter.hidden = true
     } catch {
       sub.textContent = fallback
       meter.hidden = true
@@ -505,4 +605,5 @@ faqs.forEach(({ q, a }) => {
   setInterval(update, 15000)
   document.addEventListener('visibilitychange', update)
 })()
+
 

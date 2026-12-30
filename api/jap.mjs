@@ -10,6 +10,7 @@ export default async function handler(req, res) {
     else if (op === 'me') mapped.pathname = '/api/me'
     else if (op === 'register') mapped.pathname = '/api/register'
     else if (op === 'count') mapped.pathname = '/api/count'
+    else if (op === 'ready') mapped.pathname = '/api/ready'
     else mapped.pathname = '/api/jap'
     req.url = mapped.pathname + mapped.search
     return await handleApiRequest(req, res)
