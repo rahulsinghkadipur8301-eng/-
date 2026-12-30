@@ -53,4 +53,26 @@ CREATE TABLE IF NOT EXISTS event_config(
  value text NOT NULL CHECK(length(value) <= 800),
  updated_at timestamptz NOT NULL DEFAULT now()
 );
+-- Keep pseudonymous anonymous Firebase UIDs separate from verified phone accounts.
+CREATE TABLE IF NOT EXISTS guest_jap(
+ uid text,
+ d date,
+ upto bigint NOT NULL DEFAULT 0,
+ available timestamptz NOT NULL DEFAULT '-infinity',
+ PRIMARY KEY(uid, d)
+);
+CREATE OR REPLACE FUNCTION contribute_guest(person text, day_id date, upto_n bigint)
+RETURNS bigint LANGUAGE plpgsql AS $$
+DECLARE old_n bigint; delta bigint; at_time timestamptz; ts timestamptz := clock_timestamp();
+BEGIN
+ INSERT INTO guest_jap(uid, d) VALUES(person, day_id) ON CONFLICT DO NOTHING;
+ SELECT upto, available INTO STRICT old_n, at_time FROM guest_jap WHERE uid=person AND d=day_id FOR UPDATE;
+ IF upto_n <= old_n THEN RETURN old_n; END IF;
+ delta := upto_n - old_n;
+ IF delta > 32 OR upto_n > 600000 THEN RAISE EXCEPTION 'range' USING ERRCODE='P0002'; END IF;
+ IF at_time > ts + interval '8 seconds' THEN RAISE EXCEPTION 'slow' USING ERRCODE='P0003'; END IF;
+ UPDATE guest_jap SET upto=upto_n, available=greatest(ts, at_time) + interval '130 milliseconds' * delta WHERE uid=person AND d=day_id;
+ INSERT INTO shards VALUES(day_id, hashtext(person) & 127, delta) ON CONFLICT(d, slot) DO UPDATE SET n=shards.n + excluded.n;
+ RETURN upto_n;
+END $$;
 COMMIT;

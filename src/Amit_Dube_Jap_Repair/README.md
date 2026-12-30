@@ -1,0 +1,27 @@
+# Amit Dube • Ramkatha and Jap repair
+
+30 December 2026 IST. Integration package assembled from the site's public frontend, local reference counting code and a new isolated Jap handler. No production secrets or account data. The live private server source was unavailable. Do not replace the entire existing deployment with this archive. The existing event registration, admin, delete-account and other backend routes must be retained and independently repaired.
+
+## What failed
+
+GET /, /jap.html, /ramkatha.html, /gallery.html, /seva.html, /admin.html, the manifest, service worker and referenced public assets returned 200. Public GET /api/config and /api/total returned HTTP 500 FUNCTION_INVOCATION_FAILED. /api/health and /api/event-info also returned 500. Inspect the production function logs for the first failing import, configuration parsing error or database error. The public responses cannot establish the cause. No live data was written.
+
+The iPhone recording shows empty bands as the mobile rows move. The revised grid constrains each row and fixes the pixel span of each equal sequence, with per-row backup photos. Keep gallery originals separate from background crops.
+
+## Integration
+
+1. In a staging branch compare public/home.js, home.css, jap.html, jap.css, client.js, ramkatha.js, sw.js, language.js, manifest.webmanifest and jap-auth.js against the current repo. Keep other routes and existing config. The auth.js at repository root builds public/jap-auth.js. The original public/auth.js remains for admin. Preserve the custom service worker cache list if the existing project generates one. Bump its cache version on each release.
+2. Merge api/jap.mjs and data.mjs and the referenced pg, firebase-admin, firebase and esbuild dependencies. Preserve the existing build command and add the esbuild step from package.json. Confirm no catch-all rewrite shadows /api/jap. Use the included vercel.json only for isolated previews. Run npm ci, npm run build and npm start for a local review at http://127.0.0.1:8096. This local service exposes only the new Jap API and frontend. Static practice is available without credentials.
+3. Confirm the production schema and backup before migration. Use schema.sql only on an empty staging PostgreSQL database first. It defines the reference tables and contributions functions. Map existing UIDs, daily counts, queue acknowledgements and aggregates before integration. Avoid double imports. If production already has the identical reference schema, compare stored procedures and migrate only the new guest tables and functions. Never execute test files against production.
+4. Set DATABASE_URL to a private pooled PostgreSQL connection with validated TLS and FIREBASE_WEB_CONFIG to JSON with projectId, apiKey, authDomain and appId. Use Vercel environment settings for the correct environments. Keep database credentials and service accounts out of browser code. Enable Firebase Phone and Anonymous sign-in, authorize the deployment domains and verify the project's SMS regions and quotas. The handler verifies Firebase ID tokens against the configured project. A guest has a pseudonymous Firebase ID, no name or phone. Signing out can lose access. Do not merge sessions or use a phone number as a password.
+5. Verify /api/jap?op=config returns only the public web fields and /api/jap?op=total returns numeric event, practice and now. Check POST operations me, register and count with real staging identities. Test OTP on two phones, guest onboarding, account deletion via existing backend, reload, offline recovery, background resume, installed iOS and Android, sharing and QR. Existing /api/config and /api/health are still needed by other pages. Do not remove them.
+6. Add edge rate limits and anti-abuse protections for new guest identities. Set pooled connection limits, SMS budget alerts and monitoring. Limit anonymous account creation. Tap events are self-reported. Collect only necessary data and document retention and deletion. Users tapping simultaneously in different tabs on one device may race on local storage. Use one active counting tab per device until this is hardened. The anonymous aggregate persists after sign-out. Verify retention requirements before release.
+
+## Counting
+
+1 tap = 1 Jap. 108 Jap = 1 Mala. The 10,000,000 target is individual recitations, not rounds. Only synced Jap dated 22–30 January 2027 IST count toward this target. Prior practice has its own total. Device-only practice is independent and never uploaded. Queued contributions must sync by the end of the next IST day. Online totals are refreshed every few seconds. Verify before changing this window with the organizer.
+
+## Evidence
+
+Database checks used an isolated local PostgreSQL instance and test identity injection. test-db.mjs seeds the goal edge and measures 4,500 database batches, then test-api.mjs tests guest and phone identities. Use only a throwaway empty database on localhost port 25432, then discard it. These are not public traffic or SMS benchmarks.
+Layout checks used Chromium mobile emulation in Hindi, Marathi and English at 320, 360, 390, 430 and 768 CSS pixels. The first 0 is uncovered track positions out of 303 at 390px. The triplets are minimum vertical separation, horizontal overflow and ring width minus height. 108 taps completed a glowing Mala in the local preview. Offline checks tested a cached practice tap. No actual iPhone, cloud database or deployment verification.

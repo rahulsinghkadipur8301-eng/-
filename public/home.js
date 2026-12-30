@@ -404,63 +404,76 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     mobileRowDefs.forEach(def => {
       const row = document.createElement('div')
       const belt = document.createElement('div')
-      const initial = document.createElement('div')
       row.className = 'm-row'
       belt.className = 'm-belt'
-      initial.className = 'm-set'
-      const waiters = def.ids.map(num => {
-        const img = new Image()
-        img.src = `scene-${num}.webp`
-        img.alt = ''
-        img.loading = 'eager'
-        const done = new Promise(resolve => {
-          const finish = () => {
-            if (img.naturalWidth > 0 && img.naturalHeight > 0) {
-              img.style.aspectRatio = img.naturalWidth + ' / ' + img.naturalHeight
-            }
-            resolve(img)
-          }
-          if (img.complete && img.naturalWidth > 0) return finish()
-          img.addEventListener('load', finish, { once: true })
-          img.addEventListener('error', finish, { once: true })
-        })
-        initial.append(img)
-        return done
-      })
-      belt.append(initial)
       row.append(belt)
       mWall.append(row)
-
-      Promise.all(waiters).then(imgs => {
-        const valid = imgs.filter(im => im.naturalWidth > 0 && im.naturalHeight > 0)
-        if (!valid.length) return
-        const base = document.createElement('div')
-        base.className = 'm-set'
-        valid.forEach(im => {
-          const c = im.cloneNode(true)
-          c.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight
-          base.append(c)
-        })
-        const ratioSum = valid.reduce((s, im) => s + im.naturalWidth / im.naturalHeight, 0)
-        const fill = () => {
-          const rowH = row.clientHeight || Math.max(160, Math.round(window.innerHeight / 3))
-          const rowW = row.clientWidth || window.innerWidth
-          const groupW = ratioSum * rowH + valid.length * 4
-          if (groupW <= 0) return
-          const copies = Math.max(1, Math.min(8, Math.ceil((rowW + 120) / groupW)))
-          const group = document.createElement('div')
-          group.className = 'm-set'
-          for (let i = 0; i < copies; i++) {
-            for (const ch of base.children) group.append(ch.cloneNode(true))
+      const redraw = () => {
+        const h = row.clientHeight
+        const w = row.clientWidth
+        if (!h || !w) return
+        const width = Math.ceil(h * 1.22)
+        const count = def.ids.length * Math.max(1, Math.ceil((w + width) / (def.ids.length * width)))
+        const span = count * width
+        belt.style.cssText =
+          'width:' + span * 2 + 'px;height:' + h + 'px;--m-time:' + span / def.speed + 's;--m-start:' + def.start + 's;--travel:-' + span + 'px'
+        if (belt.childElementCount !== 2 * count) {
+          const frag = document.createDocumentFragment()
+          for (let j = 0; j < count * 2; j++) {
+            const id = def.ids[j % def.ids.length]
+            const pic = new Image()
+            pic.alt = ''
+            pic.loading = 'eager'
+            pic.decoding = 'async'
+            pic.src = 'scene-' + id + '.webp'
+            pic.style.objectPosition = 'center ' + (id === 2 ? 40 : 12) + '%'
+            pic.onerror = () => {
+              pic.onerror = null
+              pic.src = 'scene-' + def.ids[(j + 1) % def.ids.length] + '.webp'
+            }
+            frag.append(pic)
           }
-          belt.replaceChildren(group, group.cloneNode(true))
-          belt.style.setProperty('--m-time', (groupW * copies) / def.speed + 's')
-          belt.style.setProperty('--m-start', def.start + 's')
+          belt.replaceChildren(frag)
         }
-        fill()
-        new ResizeObserver(fill).observe(row)
-      })
+        for (const pic of belt.children) pic.style.width = width + 'px'
+      }
+      redraw()
+      new ResizeObserver(redraw).observe(row)
     })
+  }
+
+  // Optional compact live Sankalp progress chip (strictly hidden unless real server total responds)
+  const mFoot = q('.m-foot')
+  if (mFoot) {
+    const chip = document.createElement('a')
+    chip.className = 'm-sankalp-chip'
+    chip.href = 'jap.html'
+    chip.hidden = true
+    mFoot.append(chip)
+    const loadSankalpChip = async () => {
+      if (document.hidden) return
+      try {
+        const res = await fetch('/api/jap?op=total', { cache: 'no-store' })
+        if (!res.ok) throw new Error('unavailable')
+        const data = await res.json()
+        if (!Number.isSafeInteger(data.event) || !Number.isSafeInteger(data.now)) throw new Error('invalid')
+        const kathaStartMs = Date.parse('2027-01-22T00:00:00+05:30')
+        const dot = document.createElement('i')
+        dot.setAttribute('aria-hidden', 'true')
+        const label = document.createElement('span')
+        if (data.now < kathaStartMs && Number.isSafeInteger(data.practice)) {
+          label.textContent = tr('अभ्यास जप', 'सराव जप', 'Practice Jap') + ' · ' + data.practice.toLocaleString('en-IN')
+        } else {
+          label.textContent = tr('संकल्प', 'संकल्प', 'Goal') + ' · ' + data.event.toLocaleString('en-IN') + ' / 1,00,00,000'
+        }
+        chip.replaceChildren(dot, label)
+        chip.hidden = false
+      } catch {
+        chip.hidden = true
+      }
+    }
+    loadSankalpChip()
+    document.addEventListener('visibilitychange', loadSankalpChip)
   }
 
   // Mobile hamburger dropdown items mapped to full pages & existing modals
@@ -585,6 +598,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     const dialogOpen = info.open || q('#installDialog').open
     const paused = userPaused || document.hidden || dialogOpen
     mOpening.classList.toggle('paused', paused)
+    if (mWall) mWall.classList.toggle('hold', paused)
     const iconPath = mMotion.querySelector('path')
     if (iconPath) {
       iconPath.setAttribute('d', userPaused ? 'M6 4V20L20 12Z' : 'M8 5V19M16 5V19')

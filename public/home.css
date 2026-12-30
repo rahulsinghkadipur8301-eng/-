@@ -967,3 +967,41 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
   .m-opening .m-belt{animation:none!important}
 }
 
+#mWall{grid-template-columns:minmax(0,1fr);opacity:1;background:#152843}
+#mWall .m-row{min-width:0;width:100%;height:100%;background:url(scene-2.webp) center 38%/cover}
+#mWall .m-row:nth-child(2){background-image:url(scene-18.webp)}
+#mWall .m-row:nth-child(3){background-image:url(scene-6.webp)}
+#mWall .m-belt{animation-name:fixedRail;flex-wrap:nowrap;gap:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#mWall .m-row:nth-child(2) .m-belt{animation-direction:reverse}
+#mWall .m-belt img{box-sizing:border-box;flex:none;height:100%;max-width:none;object-fit:cover;border-right:4px solid #18283e;display:block}
+#mWall.hold .m-belt{animation-play-state:paused}
+@keyframes fixedRail{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--travel),0,0)}}
+#info .gallery button{height:auto;aspect-ratio:auto}
+#info .gallery img{height:auto;object-fit:contain;aspect-ratio:auto}
+#mDock a[href="jap.html"]{color:#8f3109!important;font-weight:700}
+#mDock a[href="jap.html"] svg{filter:drop-shadow(0 2px 4px #ea9f5444)}
+.m-sankalp-chip{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:30px;
+  padding:4px 12px;
+  border-radius:999px;
+  background:rgba(56,11,37,0.88);
+  border:1px solid rgba(241,197,128,0.65);
+  color:#ffedbd;
+  font-size:12px!important;
+  font-weight:600;
+  text-decoration:none;
+  box-shadow:0 4px 12px rgba(0,0,0,0.28);
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+}
+.m-sankalp-chip i{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#ffc25c;
+  box-shadow:0 0 6px #ffb02a;
+}

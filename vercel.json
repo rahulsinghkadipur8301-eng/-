@@ -6,6 +6,7 @@
   "cleanUrls": false,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/api/jap", "destination": "/api/jap" },
     { "source": "/api/(.*)", "destination": "/api/index" },
     { "source": "/jap", "destination": "/jap.html" },
     { "source": "/ramkatha", "destination": "/ramkatha.html" },

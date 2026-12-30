@@ -10,6 +10,7 @@ const poolConfig = {
   connectionTimeoutMillis: 4000,
   idleTimeoutMillis: 30000,
   statement_timeout: 6500,
+  keepAlive: true,
 }
 
 const wantsSsl =
@@ -31,7 +32,17 @@ if (process.env.DATABASE_URL) {
 }
 
 export const pool = new pg.Pool(poolConfig)
-pool.on('error', () => console.error('database pool disconnected'))
+pool.on('error', err => console.error('database pool disconnected', err?.code || ''))
+
+export async function checkDbHealth() {
+  if (!dbConfigured) return false
+  try {
+    await pool.query('SELECT 1')
+    return true
+  } catch {
+    return false
+  }
+}
 
 export const today = todayIST
 export { validDay }
@@ -44,6 +55,24 @@ export const save = (uid, phone, name) =>
 
 export const write = async (uid, device, d, n) =>
   Number((await pool.query('SELECT contribute($1,$2,$3,$4) ack', [uid, device, d, n])).rows[0].ack)
+
+export const writeGuest = async (uid, d, n) =>
+  Number((await pool.query('SELECT contribute_guest($1,$2,$3) ack', [uid, d, n])).rows[0].ack)
+
+export async function guestProfile(uid) {
+  const r = await pool.query(
+    `SELECT to_char(d,'YYYY-MM-DD') AS d, upto
+     FROM guest_jap
+     WHERE uid=$1
+     ORDER BY d DESC`,
+    [uid]
+  )
+  const days = {}
+  for (const row of r.rows) {
+    if (row.d) days[row.d] = +row.upto || 0
+  }
+  return { guest: true, days, acks: { ...days } }
+}
 
 export async function profile(uid, phone, device) {
   const r = await pool.query(

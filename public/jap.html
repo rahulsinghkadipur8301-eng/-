@@ -9,11 +9,11 @@
 <meta name="description" content="नालासोपारा में अमित ओमप्रकाश दुबे और जय ॐ सेवा संस्था के जनसेवा कार्य, श्री रामकथा 2027 और एक करोड़ राम नाम जप संकल्प से जुड़ें।">
 <meta property="og:type" content="website">
 <meta property="og:title" content="श्री राम नाम जप | जय ॐ सेवा संस्था, नालासोपारा">
-<meta property="og:description" content="108 मनकों की तुलसी माला, श्री रामकथा 2027 और एक करोड़ राम नाम जप संकल्प से जुड़ें।">
+<meta property="og:description" content="108 मनकों की रुद्राक्ष माला, श्री रामकथा 2027 और एक करोड़ राम नाम जप संकल्प से जुड़ें।">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="श्री राम नाम जप | जय ॐ सेवा संस्था, नालासोपारा">
-<meta name="twitter:description" content="108 मनकों की तुलसी माला, श्री रामकथा 2027 और एक करोड़ राम नाम जप संकल्प से जुड़ें।">
-<meta name="theme-color" content="#300406">
+<meta name="twitter:description" content="108 मनकों की रुद्राक्ष माला, श्री रामकथा 2027 और एक करोड़ राम नाम जप संकल्प से जुड़ें।">
+<meta name="theme-color" content="#2c0a25">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,6 +21,11 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="lotus.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon180.png">
+<link rel="preload" as="image" href="rudraksha.webp">
+<link rel="preload" as="image" href="dawn.webp">
+<link rel="preload" as="image" href="parivar.webp">
+<link rel="preload" as="image" href="poster.webp">
+<link rel="preload" as="image" href="portrait.webp">
 <link rel="stylesheet" href="jap.css">
 <link rel="stylesheet" href="common.css">
 <script src="language.js"></script>
@@ -40,9 +45,10 @@
       </svg>
     </button>
   </header>
+  <a id="kathaLink" href="ramkatha.html"></a>
   <section aria-live="polite">
     <div class="eyebrow">सामूहिक संकल्प · १ करोड़ जाप</div>
-    <div id="total" data-testid="shared-total">—</div>
+    <div class="numbers"><div id="total" data-testid="shared-total">—</div><small id="target"> / 1,00,00,000</small></div>
     <div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     <div class="meta">
       <span id="status">जुड़ रहे हैं…</span>
@@ -50,7 +56,7 @@
     </div>
     <div id="refresh" class="refresh-meta"></div>
   </section>
-  <div id="temple" aria-hidden="true"></div>
+  <div class="aura" aria-hidden="true"></div><div id="temple" aria-hidden="true"></div>
   <div class="veil" aria-hidden="true"></div>
   <button id="ring" type="button" data-testid="mala-ring" aria-label="श्री राम नाम जप — एक स्पर्श, एक जाप">
     <canvas data-testid="mala-canvas"></canvas>
@@ -83,6 +89,8 @@
 </dialog>
 <script src="qr.js"></script>
 <script src="mala.js"></script>
+<script src="pledge.js"></script>
+<script src="challenge.js"></script>
 <script src="client.js" defer></script>
 </body>
 </html>

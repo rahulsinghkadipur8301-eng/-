@@ -8,9 +8,12 @@ import {
   profile,
   save,
   write,
+  writeGuest,
+  guestProfile,
   removeAccount,
   validDay,
   dbConfigured,
+  checkDbHealth,
   saveRegistration,
   listRegistrations,
   updateRegistrationStatus,
@@ -22,7 +25,7 @@ import {
 } from './data.mjs'
 import { IN_PHONE_RE, UUID_V4_RE, isHttpsUrl, isValidDisplayName, normalizeIndianPhone } from './domain.mjs'
 
-function parseFirebaseWebConfig() {
+function getWebConfig() {
   const raw = process.env.FIREBASE_WEB_CONFIG
   if (!raw) return null
   try {
@@ -34,9 +37,13 @@ function parseFirebaseWebConfig() {
   }
 }
 
-const web = parseFirebaseWebConfig()
-if (web && !getApps().length) {
-  initializeApp({ projectId: web.projectId })
+function getFirebaseAuth() {
+  const web = getWebConfig()
+  if (!web) throw new Error('Firebase auth not configured')
+  if (!getApps().length) {
+    initializeApp({ projectId: web.projectId })
+  }
+  return getAuth()
 }
 
 const canonicalHttpsUrl = isHttpsUrl(process.env.CANONICAL_ORIGIN)
@@ -52,6 +59,14 @@ const CLEAN_ROUTES = {
   seva: 'seva.html',
   admin: 'admin.html',
 }
+
+const JAP_OPS = new Map([
+  ['config', 'api/config'],
+  ['total', 'api/total'],
+  ['me', 'api/me'],
+  ['register', 'api/register'],
+  ['count', 'api/count'],
+])
 
 const EVENT_CONFIG_KEYS = [
   'venueAddress',
@@ -104,7 +119,7 @@ function isAuthorizedAdmin(user) {
   return false
 }
 
-// Simple bounded rate limiter for public form submissions (per key per 10 minutes)
+// Simple bounded rate limiter (per key per window)
 const rateBuckets = new Map()
 function checkRateLimit(key, maxHits = 8, windowMs = 600_000) {
   const now = Date.now()
@@ -127,14 +142,17 @@ const publicDir = path.resolve('public')
 const files = new Map()
 function loadPublicFiles() {
   files.clear()
-  for (const entry of readdirSync(publicDir)) {
-    const full = path.join(publicDir, entry)
-    if (full.startsWith(publicDir + path.sep) && statSync(full).isFile()) {
-      files.set(entry, readFileSync(full))
+  try {
+    for (const entry of readdirSync(publicDir)) {
+      const full = path.join(publicDir, entry)
+      if (full.startsWith(publicDir + path.sep) && statSync(full).isFile()) {
+        files.set(entry, readFileSync(full))
+      }
     }
+  } catch {
+    // On serverless platforms (e.g. Vercel), public/ is served from CDN and may not exist in the function bundle.
   }
 }
-loadPublicFiles()
 
 const mimeTypes = {
   html: 'text/html;charset=utf-8',
@@ -193,18 +211,28 @@ function clientIp(req) {
   return req.socket?.remoteAddress || 'unknown'
 }
 
-export async function handleApiRequest(req, res, verify = async token => getAuth().verifyIdToken(token)) {
+export async function handleApiRequest(req, res, verify = async token => getFirebaseAuth().verifyIdToken(token)) {
   const out = (status, v = {}) => writeJson(res, status, v)
 
   try {
+    const web = getWebConfig()
     const reqUrl = new URL(req.url || '/', 'http://localhost')
-    const p = reqUrl.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
+    let p = reqUrl.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
+
+    if (p === 'api/jap') {
+      const op = reqUrl.searchParams.get('op') || ''
+      const mappedOp = JAP_OPS.get(op)
+      if (!mappedOp) return out(404, { error: 'Not found' })
+      p = mappedOp
+    }
 
     if (p === 'api/health') {
+      const dbReachable = dbConfigured ? await checkDbHealth().catch(() => false) : false
       return out(200, {
         ok: true,
         authConfigured: Boolean(web),
         dbConfigured,
+        dbReachable,
         canonicalOrigin: canonicalHttpsUrl,
         posterArchiveAfter,
       })
@@ -410,17 +438,38 @@ export async function handleApiRequest(req, res, verify = async token => getAuth
     }
 
     const { uid, phone_number: phone } = user || {}
-    if (!uid || user.firebase?.sign_in_provider !== 'phone' || !IN_PHONE_RE.test(phone || '')) {
-      return out(403, { error: 'Phone verification required' })
+    const provider = user?.firebase?.sign_in_provider
+    const isGuest = Boolean(uid) && provider === 'anonymous'
+    const isPhone = Boolean(uid) && provider === 'phone' && IN_PHONE_RE.test(phone || '')
+
+    if (!isGuest && !isPhone) {
+      return out(403, { error: 'Phone verification or anonymous session required' })
     }
 
     const data = await readJsonBody(req, 2000)
     const { device, d, n, name } = data
 
     if (p === 'api/delete-account') {
+      if (!isPhone) return out(403, { error: 'Phone verification required' })
       if (data.confirmDelete !== true) return out(400, { error: 'Confirmation required' })
       await removeAccount(uid, phone)
       return out(200, { deleted: true })
+    }
+
+    if (isGuest) {
+      if (p === 'api/register') return out(403, { error: 'Phone verification required' })
+      if (p !== 'api/me' && p !== 'api/count') return out(404, { error: 'Not found' })
+      if (p === 'api/count') {
+        if (!checkRateLimit(`guest:${clientIp(req)}`, 120, 60_000) || !checkRateLimit(`g:${uid}`, 60, 60_000)) {
+          return out(429, { error: 'Rate limited' })
+        }
+        if (!Number.isSafeInteger(n) || n <= 0 || typeof d !== 'string') {
+          return out(400, { error: 'Invalid count payload' })
+        }
+        if (!validDay(d)) return out(410, { error: 'Submission window expired' })
+        await writeGuest(uid, d, n)
+      }
+      return out(200, await guestProfile(uid))
     }
 
     if (!UUID_V4_RE.test(device || '')) return out(400, { error: 'Invalid device identifier' })
@@ -457,14 +506,14 @@ export async function handleApiRequest(req, res, verify = async token => getAuth
   }
 }
 
-export function serve(verify = async token => getAuth().verifyIdToken(token)) {
+export function serve(verify = async token => getFirebaseAuth().verifyIdToken(token)) {
   loadPublicFiles()
   return createServer(async (req, res) => {
     try {
       const reqUrl = new URL(req.url || '/', 'http://localhost')
       const rawPath = reqUrl.pathname.replace(/^\/+/, '').replace(/\/+$/, '')
 
-      if (rawPath.startsWith('api/')) {
+      if (rawPath === 'api' || rawPath.startsWith('api/')) {
         return handleApiRequest(req, res, verify)
       }
 

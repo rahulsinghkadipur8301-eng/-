@@ -1,0 +1,12 @@
+hi 320 108 beads, no horizontal overflow, scroll height 612
+hi 360 108 beads, no horizontal overflow, scroll height 640
+hi 390 108 beads, no horizontal overflow, scroll height 844
+hi 430 108 beads, no horizontal overflow, scroll height 932
+mr 320 108 beads, no horizontal overflow, scroll height 612
+mr 360 108 beads, no horizontal overflow, scroll height 640
+mr 390 108 beads, no horizontal overflow, scroll height 844
+mr 430 108 beads, no horizontal overflow, scroll height 932
+en 320 108 beads, no horizontal overflow, scroll height 612
+en 360 108 beads, no horizontal overflow, scroll height 640
+en 390 108 beads, no horizontal overflow, scroll height 844
+en 430 108 beads, no horizontal overflow, scroll height 932

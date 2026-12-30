@@ -3,7 +3,7 @@ const t = tr
 const fmt = n => Number(n).toLocaleString('en-IN')
 const goal = 10000000
 const led = location.search.includes('screen')
-const local = location.protocol === 'file:' || new URLSearchParams(location.search).has('preview')
+let local = location.protocol === 'file:' || new URLSearchParams(location.search).has('preview')
 
 let user = null
 let auth = null
@@ -25,7 +25,7 @@ let resendTimer = null
 const device = localStorage.jaiDevice || crypto.randomUUID()
 localStorage.jaiDevice = device
 
-const cache = () => (local ? 'sample-only' : 'queue-' + user.uid)
+const cache = () => (local ? 'device-practice-v1' : 'queue-' + user.uid)
 const read = () => {
   try {
     return JSON.parse(localStorage.getItem(cache()) || '{}')
@@ -42,6 +42,8 @@ const phaseLabel = p =>
       ? t('कथा', 'कथा', 'Katha')
       : t('उत्तर', 'नंतर', 'Post-event')
 
+const guestName = t('अनाम जप', 'अनाम जप', 'Anonymous Jap')
+if (!window.sankalp) $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
 const startLabel = t('जप शुरू करें', 'जप सुरू करा', 'Start Jap')
 const ramLabel = t('श्री राम', 'श्री राम', 'Shri Ram')
 const historyLabel = t('मेरी साधना', 'माझी साधना', 'History')
@@ -49,15 +51,15 @@ const again = t('फिर कोशिश करें', 'पुन्हा �
 const titleJap = t('श्री राम नाम जप', 'श्री रामनाम जप', 'Shri Ram Naam Jap')
 
 applyDocumentMeta(titleJap + ' | ' + title)
-$('header strong').textContent = titleJap
-$('header a').setAttribute('aria-label', t('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'))
+if (!window.sankalp) $('header strong').textContent = titleJap
+$('header a:not(#kathaLink)').setAttribute('aria-label', t('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'))
 $('#sound').setAttribute('aria-label', t('ध्वनि', 'ध्वनी', 'Sound'))
 $('#ring').setAttribute('aria-label', t('श्री राम नाम जप — एक स्पर्श, एक जाप', 'श्रीरामनाम जप — एक स्पर्श, एक जप', 'Ram Naam Jap — one tap, one Jap'))
 $('#screen h2').textContent = titleJap
 $('#screenPrompt').textContent = t('स्कैन करें और जप में जुड़ें', 'स्कॅन करून जपात सहभागी व्हा', 'Scan to join the Jap')
 $('#screen a').textContent = startLabel
 $('#full').textContent = t('पूर्ण स्क्रीन', 'पूर्ण स्क्रीन', 'Full screen')
-$('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
+if (!window.sankalp) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
 $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
 $('#malaUnit').textContent = t('माला', 'माळा', 'Mala')
 $('#history').textContent = historyLabel
@@ -127,34 +129,31 @@ function paint() {
   const { sum, pending } = my()
   const currentDay = day()
   const currentPhase = phase(currentDay)
-  const demoMode = currentPhase === 'practice'
-  const n = local ? sum : shared[demoMode ? 'practice' : 'event']
-
-  if (n != null) animate($('#total'), n)
-
-  const stateText = local
-    ? t('डेमो · व्यक्तिगत', 'नमुना · वैयक्तिक', 'Local demo')
-    : (online
-        ? '● ' + t('ऑनलाइन', 'ऑनलाइन', 'Online')
-        : t('ऑफ़लाइन', 'ऑफलाइन', 'Offline')) +
-      ' · ' +
-      phaseLabel(currentPhase)
-  $('#status').textContent = stateText
-
-  const refreshEl = $('#refresh')
-  if (refreshEl) {
-    refreshEl.textContent = local
-      ? t('केवल नमूना दृश्य — सर्वर पर नहीं भेजा जाता', 'फक्त नमुना दृश्य — सर्व्हरवर पाठवले जात नाही', 'Sample preview only — not sent to server')
-      : online && lastRefreshAt
-        ? t('ताज़ा किया गया: ', 'शेवटचे अद्यतन: ', 'Refreshed: ') + formatISTTime(lastRefreshAt)
-        : t('सर्वर से संपर्क होने पर कुल संख्या दिखेगी', 'सर्व्हर उपलब्ध झाल्यावर एकूण संख्या दिसेल', 'Server totals appear when connected')
+  const isPracticePhase = currentPhase === 'practice'
+  if (window.challenge) window.challenge.refresh(my().days, currentDay, person ? cache() : 'visitor')
+  if (window.sankalp) {
+    window.sankalp.update({ sum, phase: currentPhase, local, online, event: shared.event })
+  } else {
+    const n = local ? null : shared.event
+    if (local) $('#total').textContent = t('अभ्यास', 'सराव', 'Practice')
+    else if (n != null) animate($('#total'), n)
+    else $('#total').textContent = isPracticePhase ? t('२२ जनवरी से', '२२ जानेवारीपासून', 'From 22 Jan') : t('प्रतीक्षा', 'प्रतीक्षा', 'Waiting')
+    $('#target').hidden = n == null
+    $('.meter').hidden = n == null
+    const state = local ? t('इस फ़ोन पर', 'या फोनवर', 'Device only') : online ? t('● लाइव', '● थेट', '● Live') : navigator.onLine ? t('कनेक्शन लंबित', 'जोडणी बाकी', 'Connecting') : t('ऑफ़लाइन', 'ऑफलाइन', 'Offline')
+    $('#status').textContent = state + (local ? '' : ' · ' + phaseLabel(currentPhase))
+    $('#refresh').textContent = local
+      ? t('स्थानीय अभ्यास • संकल्प में नहीं जुड़ता', 'स्थानिक सराव • संकल्पात मोजला जात नाही', 'Local practice • excluded from goal')
+      : !online
+        ? t('सर्वर की पुष्टि बाकी है', 'सर्व्हरची पुष्टी बाकी', 'Server confirmation pending')
+        : isPracticePhase
+          ? t('सामूहिक अभ्यास', 'सामूहिक सराव', 'Group practice') + '  ' + fmt(shared.practice) + ' · ' + t('लक्ष्य से अलग', 'स्वतंत्र', 'separate')
+          : t('आपका योगदान', 'तुमचे योगदान', 'Your contribution') + ' · ' + fmt(Object.entries(person?.days || {}).reduce((v, [d, x]) => v + (phase(d) === 'event' ? x : 0), 0))
+    const pct = n == null ? 0 : Math.min((n / goal) * 100, 100)
+    $('.meter i').style.width = pct + '%'
+    $('.meter').setAttribute('aria-valuenow', pct.toFixed(2))
+    $('#percent').textContent = n == null ? '' : pct.toFixed(2) + '%'
   }
-
-  const pct = n == null ? 0 : Math.min((n / goal) * 100, 100)
-  $('.meter i').style.width = pct + '%'
-  $('.meter').setAttribute('aria-valuenow', pct.toFixed(2))
-  $('#percent').textContent = n == null ? '—' : ((n / goal) * 100).toFixed(2) + '%'
-
   const bead = sum ? ((sum - 1) % 108) + 1 : 0
   const round = Math.floor(sum / 108)
   animate($('#bead'), bead)
@@ -176,10 +175,12 @@ function paint() {
     }
   }
 
+  const modePrefix = local ? t('अभ्यास', 'सराव', 'Practice') : person?.guest ? guestName : ''
+  $('#roundLabel').textContent = (modePrefix ? modePrefix + ' · ' : '') + t('इस माला में', 'या माळेत', 'This round')
   $('#tap').textContent = person ? ramLabel : startLabel
   $('#note').textContent =
     error ||
-    (pending && !local && !online
+    (pending && !local && (!online || pending > 30)
       ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
       : sum && sum % 108 === 0
         ? t('माला पूर्ण · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
@@ -201,7 +202,7 @@ async function request(route, data) {
     }
     opts.body = JSON.stringify({ ...data, device })
   }
-  const r = await fetch('/api/' + route, opts)
+  const r = await fetch(route === 'delete-account' ? '/api/delete-account' : '/api/jap?op=' + route, opts)
   if (!r.ok) throw r.status
   const value = await r.json()
   if (data && owner !== user) throw 401
@@ -288,7 +289,11 @@ function registration(prefillPhone = '') {
     '<label>' + t('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile') + ' (+91)<input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="17" required value="' + prefillPhone + '"></label>' +
     '<p>' +
     (local
-      ? t('डेमो के लिए काल्पनिक नाम और 9000000000 डालें।', 'नमुन्यासाठी काल्पनिक नाव आणि 9000000000 वापरा.', 'Demo only. Use a sample name and 9000000000.')
+      ? t(
+          'यह केवल इस फ़ोन पर स्थानीय अभ्यास है। सामूहिक संकल्प में जुड़ने के लिए लाइव वेबसाइट खोलें।',
+          'हा फक्त या फोनवरील स्थानिक सराव आहे. सामूहिक संकल्पात सहभागी होण्यासाठी लाइव्ह वेबसाइट उघडा.',
+          'This is local practice on this device only. Open the live website to contribute to the collective pledge.'
+        )
       : t(
           'नाम, नंबर और जप इतिहास आपके खाते में सुरक्षित रखने और दूसरे फ़ोन पर दिखाने के लिए सहेजे जाएंगे। Google को नंबर सत्यापन और दुरुपयोग रोकने (reCAPTCHA) के लिए मिलेगा। SMS शुल्क लग सकता है।',
           'नाव, क्रमांक व जप इतिहास खात्यात साठवून इतर फोनवर उपलब्ध होतील. पडताळणी व गैरवापर टाळण्यासाठी (reCAPTCHA) क्रमांक Google ला दिला जाईल. SMS शुल्क लागू शकते.',
@@ -331,9 +336,10 @@ function registration(prefillPhone = '') {
 }
 
 async function hydrate(u) {
+  if (local) return
   user = u
   person = null
-  if (!u && $('dialog').open) $('dialog').close()
+  if (!u && $('dialog').open && !$('#guest') && !$('#join')) $('dialog').close()
   paint()
   if (!u) return
   pendingLogin = true
@@ -372,27 +378,61 @@ async function hydrate(u) {
 function enter() {
   if (pendingLogin) return
   if (user && !person) return hydrate(user)
-  if (!auth && !local) {
-    return message(
-      t(
-        'सर्वर अभी उपलब्ध नहीं है। इसलिए वास्तविक पंजीकरण बंद है। कृपया बाद में फिर कोशिश करें।',
-        'सर्व्हर सध्या उपलब्ध नाही. त्यामुळे प्रत्यक्ष नोंदणी बंद आहे. कृपया नंतर पुन्हा प्रयत्न करा.',
-        'Backend service is currently unavailable. Live sign-in is disabled until configured. Please try later.'
-      )
-    )
+  const canSign = !!auth && !local
+  modal(
+    '<h2>' + startLabel + '</h2>' +
+    '<p>' + t('अमित दुबे द्वारा आयोजित श्री रामकथा • नालासोपारा', 'अमित दुबे आयोजित श्रीरामकथा • नालासोपारा', 'Ramkatha hosted by Amit Dube • Nalasopara') + '</p>' +
+    '<button id="member">' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाइलने सहभागी व्हा', 'Name & verified mobile') + '</button>' +
+    '<p>' + t('OTP से किसी भी फ़ोन पर अपना इतिहास पाएँ।', 'OTP ने कोणत्याही फोनवर इतिहास पहा.', 'Use OTP to restore your history on another phone.') + '</p>' +
+    '<button id="guest">' + guestName + '</button>' +
+    '<p>' + t('नाम या नंबर नहीं। पहचान इस ब्राउज़र तक सीमित है। लॉग आउट पर इतिहास खो सकता है।', 'नाव किंवा नंबर नाही. इतिहास या ब्राउझरपुरता आहे. लॉग आउट केल्यास तो गमावू शकता.', 'No name or phone. A random ID stores synced history. Signing out can lose access.') + '</p>' +
+    '<button id="practice">' + t('केवल इस फ़ोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this device') + '</button>' +
+    '<p id="warn" role="status"></p>'
+  )
+  const warn = () => {
+    $('#warn').textContent = t('लाइव सेवा उपलब्ध नहीं। स्थानीय अभ्यास अलग रहेगा।', 'थेट सेवा उपलब्ध नाही. सराव स्वतंत्र राहील.', 'Live sign-in unavailable. Device practice stays separate.')
   }
-  registration()
+  if (!canSign) {
+    warn()
+    $('#member').disabled = $('#guest').disabled = true
+    const check = setInterval(() => {
+      if (!$('#guest') || !$('dialog').open) return clearInterval(check)
+      if (auth && !local) {
+        $('#member').disabled = $('#guest').disabled = false
+        $('#warn').textContent = ''
+        clearInterval(check)
+      }
+    }, 500)
+  }
+  $('#member').onclick = () => (auth && !local ? registration() : warn())
+  $('#guest').onclick = async () => {
+    if (!auth || local) return warn()
+    try {
+      await auth.guest()
+    } catch {
+      if ($('#warn')) warn()
+    }
+  }
+  $('#practice').onclick = () => {
+    local = true
+    person = { guest: true, name: guestName, days: {}, acks: {} }
+    $('dialog').close()
+    paint()
+  }
 }
 
 async function runSyncLocked() {
   if (local || busy || document.hidden || Date.now() < (sync.retry || 0)) return
   busy = true
   try {
-    shared = await request('total')
+    const result = await request('total')
+    if (local) return
+    if (![result.now, result.event, result.practice].every(Number.isSafeInteger)) throw Error('invalid totals')
+    shared = result
     offset = shared.now - Date.now()
     lastRefreshAt = shared.now
     online = true
-    if (person) {
+    if (person && !local) {
       const queue = read()
       const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
       const d = Object.keys(queue)
@@ -578,14 +618,14 @@ $('#history').onclick = () => {
     '</p>' +
     rowsHtml +
     '<div class="btn-group">' +
-    (!local && Object.values(person.days || {}).reduce((a, b) => a + Number(b || 0), 0) > 0
+    (!local && !person.guest && Object.values(person.days || {}).reduce((a, b) => a + Number(b || 0), 0) > 0
       ? '<button type="button" id="dlCert">' + t('प्रमाणपत्र डाउनलोड', 'प्रमाणपत्र डाउनलोड', 'Download certificate') + '</button>'
       : '') +
     '<button type="button" id="leave">' + t('लॉग आउट', 'बाहेर पडा', 'Sign out') + '</button>' +
-    (!local ? '<button type="button" id="delAcc" class="danger">' + t('खाता हटाएँ', 'खाते हटवा', 'Delete account') + '</button>' : '') +
+    (!local && !person.guest ? '<button type="button" id="delAcc" class="danger">' + t('खाता हटाएँ', 'खाते हटवा', 'Delete account') + '</button>' : '') +
     '</div>'
   )
-  $('#histName').textContent = person.name
+  $('#histName').textContent = person.guest ? guestName : person.name
   const certBtn = $('#dlCert')
   if (certBtn) {
     certBtn.onclick = async () => {
@@ -622,6 +662,12 @@ $('#history').onclick = () => {
     }
   }
   $('#leave').onclick = async () => {
+    if (local) {
+      person = null
+      $('dialog').close()
+      paint()
+      return
+    }
     if (pending && !local) {
       confirmSignOut(pending)
       return
@@ -637,7 +683,7 @@ $('#history').onclick = () => {
 
 $('#pledge').onclick = () => {
   modal(
-    '<h2>' + $('.eyebrow').textContent + '</h2>' +
+    '<h2>' + $('.eyebrow').textContent + '</h2>' + (window.sankalp?.detail() || '') +
     '<p>' +
     t(
       '22–30 जनवरी 2027 · भारतीय समय (IST)। अभ्यास पहले अलग गिना जाता है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं। अगले दिन के अंत तक सिंक करें।',
@@ -668,7 +714,7 @@ function qr(url) {
 
 $('#share').onclick = () => {
   const targetUrl = getCanonicalJapUrl()
-  if (local || !targetUrl) {
+  if (!targetUrl) {
     return message(
       t(
         'QR कोड केवल परिनियोजित HTTPS वेबसाइट पर उपलब्ध होगा।',
@@ -681,7 +727,7 @@ $('#share').onclick = () => {
     '<h2>' + titleJap + '</h2>' +
     qr(targetUrl) +
     '<div class="btn-group"><a class="primary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' +
-    encodeURIComponent(titleJap + ' ' + targetUrl) +
+    encodeURIComponent(t('अमित दुबे • श्री रामकथा, नालासोपारा | २२–३० जनवरी २०२७ • एक करोड़ राम नाम जप में जुड़ें', 'अमित दुबे • श्रीरामकथा, नालासोपारा | २२–३० जानेवारी २०२७ • एक कोटी रामनाम जपात सहभागी व्हा', 'Amit Dube • Nalasopara Ramkatha | 22–30 Jan 2027 • Join the one crore Ram Naam Jap pledge') + ' ' + targetUrl) +
     '">WhatsApp</a></div>'
   )
 }
@@ -712,8 +758,11 @@ if (led) {
 if (!local && 'serviceWorker' in navigator && location.protocol.startsWith('http')) {
   navigator.serviceWorker.register('./sw.js').catch(() => {})
 }
-if (!local) {
-  request('config')
+let initializing = false
+async function reconnect() {
+  if (local || auth || initializing || (serverConfig && led)) return
+  initializing = true
+  await request('config')
     .then(async c => {
       if (c) {
         serverConfig = c
@@ -724,12 +773,18 @@ if (!local) {
             $('#screenNote').textContent = ''
           }
         } else if (c.apiKey && c.projectId) {
-          auth = (await import('./auth.js')).login(c, hydrate, lang)
+          auth = (await import('./jap-auth.js')).login(c, hydrate, lang)
         }
       }
     })
     .catch(() => {})
+    .finally(() => {
+      initializing = false
+    })
 }
+reconnect()
+addEventListener('online', reconnect)
+if (!local) setInterval(() => { if (!document.hidden) reconnect() }, 30000)
 
 addEventListener('storage', paint)
 addEventListener('online', sync)

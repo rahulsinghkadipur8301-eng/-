@@ -455,3 +455,54 @@ faqs.forEach(({ q, a }) => {
   d.append(s, p)
   faqList.append(d)
 })
+
+// Event progress is server-confirmed. Never mix practice with the collective pledge.
+;(() => {
+  const link = document.getElementById('rkJapCta')
+  if (!link) return
+  const block = document.createElement('div')
+  block.style.cssText =
+    'display:block;text-align:left;margin:14px 0;padding:15px 18px;border-radius:17px;color:#ffedbd;background:linear-gradient(110deg,#380813,#7f1c1a);box-shadow:inset 0 0 0 1px #dfa95090'
+  const sankalpTitle = tr('एक करोड़ राम नाम जप', 'एक कोटी रामनाम जप', 'One crore Ram Naam Jap')
+  const ledLabel = tr('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)')
+  block.innerHTML =
+    '<a href="jap.html" style="display:block;color:inherit;text-decoration:none">' +
+      '<b style="font:700 21px Eczar">' + sankalpTitle + ' ↗</b>' +
+      '<div class="rk-sk-sub" style="font-size:14px;margin-top:5px"></div>' +
+      '<progress style="width:100%;accent-color:#ffce75;margin-top:6px" max="10000000" hidden></progress>' +
+    '</a>' +
+    '<div style="margin-top:10px;padding-top:8px;border-top:1px solid #ffdf9a30;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px">' +
+      '<a href="jap.html" style="color:#ffd88c;font-weight:600;text-decoration:none">' + tr('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + ' ↗</a>' +
+      '<a href="jap.html?screen" style="color:#ffecc0;text-decoration:none;opacity:.9">' + ledLabel + ' ↗</a>' +
+    '</div>'
+  link.parentElement.before(block)
+  link.hidden = true
+  link.style.display = 'none'
+  const sub = block.querySelector('.rk-sk-sub')
+  const meter = block.querySelector('progress')
+  const fallback = tr('२२–३० जनवरी • १०८ जप की एक माला', '२२–३० जानेवारी • १०८ जपांची एक माळ', '22–30 Jan • 108 Jap per Mala')
+  sub.textContent = fallback
+  async function update() {
+    if (document.hidden) return
+    try {
+      const r = await fetch('/api/jap?op=total', { cache: 'no-store' })
+      if (!r.ok) throw Error()
+      const { event, practice, now } = await r.json()
+      if (!Number.isSafeInteger(event) || !Number.isSafeInteger(practice)) throw Error()
+      const before = now < KATHA_START_MS
+      sub.textContent = before
+        ? tr('कथा से पहले अभ्यास', 'कथेपूर्वी सराव', 'Practice before Katha') + ' · ' + practice.toLocaleString('en-IN')
+        : event.toLocaleString('en-IN') + ' / 1,00,00,000'
+      meter.hidden = before
+      meter.value = Math.min(1e7, event)
+      meter.setAttribute('aria-label', sankalpTitle)
+    } catch {
+      sub.textContent = fallback
+      meter.hidden = true
+    }
+  }
+  update()
+  setInterval(update, 15000)
+  document.addEventListener('visibilitychange', update)
+})()
+

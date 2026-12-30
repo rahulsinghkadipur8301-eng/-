@@ -1,0 +1,47 @@
+@font-face{font-family:Eczar;src:url(eczar-devanagari-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0900-097F}
+@font-face{font-family:Eczar;src:url(eczar-latin-700-normal.woff2) format('woff2');font-weight:700;font-display:swap;unicode-range:U+0000-00FF}
+@font-face{font-family:Jai;src:url(noto-sans-devanagari-devanagari-500-normal.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0900-097F}
+@font-face{font-family:Jai;src:url(noto-sans-devanagari-latin-500-normal.woff2) format('woff2');font-weight:400 700;font-display:swap;unicode-range:U+0000-00FF}
+:root{
+  --ivory:#fff9ed;
+  --ivory-soft:#fff4e3;
+  --maroon:#6e160a;
+  --maroon-deep:#4c0f06;
+  --gold:#c9903d;
+  --gold-light:#f7c578;
+  --saffron:#b85316;
+  --ink:#301f13;
+  --type-h1:clamp(28px,7vw,54px);
+  --type-h2:clamp(22px,4.5vw,32px);
+  --type-body:clamp(16px,2.2vw,18px);
+  --type-label:clamp(13px,2vw,15px);
+  --tap-min:44px;
+}
+body,button,small,p,nav a,article,input,select,#note{font-family:Jai,system-ui,sans-serif!important}
+h1,h2,header strong,#tap{font-family:Eczar,serif!important}
+button,a,select,input{touch-action:manipulation}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--gold-light);
+  outline-offset:2px;
+}
+dialog{max-height:90dvh;overscroll-behavior:contain}
+#lang{
+  background:#fff6e5f5;
+  border:1.5px solid var(--gold);
+  color:var(--maroon);
+  font:600 14px Jai;
+  min-height:var(--tap-min);
+  min-width:var(--tap-min);
+  border-radius:24px;
+  padding:8px 12px;
+  cursor:pointer;
+  box-shadow:0 2px 10px #3e19021a;
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+    scroll-behavior:auto!important;
+  }
+}

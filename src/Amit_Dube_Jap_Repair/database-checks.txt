@@ -1,0 +1,33 @@
+waiting for server to start.... done
+server started
+[ { server_version: '19.0' } ]
+Unique phone, second-device history, concurrent duplicate replay, phase isolation, IST boundaries PASS
+Seeded 9,999,999 -> 10,000,000 -> 10,000,001 PASS
+{
+  concurrency: 10,
+  requests: 1500,
+  errors: 0,
+  batchesPerSecond: 7839,
+  p95ms: 3
+}
+{
+  concurrency: 50,
+  requests: 1500,
+  errors: 0,
+  batchesPerSecond: 11070,
+  p95ms: 7
+}
+{
+  concurrency: 100,
+  requests: 1500,
+  errors: 0,
+  batchesPerSecond: 11637,
+  p95ms: 12
+}
+Aggregate after 4500 batches PASS
+Jap request 23505
+Jap request P0002
+Jap request P0002
+Phone and guest, replay, rate bounds, duplicate phone, date expiry, history, atomic aggregate PASS (test identities)
+waiting for server to shut down.... done
+server stopped
