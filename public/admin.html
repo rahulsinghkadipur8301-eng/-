@@ -22,13 +22,13 @@
     <div style="position:relative;z-index:1">
       <span class="s-kicker">जय ॐ सेवा संस्था · सुरक्षित प्रबंधन</span>
       <h1>व्यवस्थापन पैनल</h1>
-      <p>अधिकृत Google खाते से सुरक्षित लॉग इन। एक करोड़ राम नाम जप, श्रद्धालु प्रबंधन, प्रमाण पत्र सत्यापन, लीडरबोर्ड, घोषणाएँ एवं लाइव स्वास्थ्य निगरानी।</p>
+      <p>Google खाते से सुरक्षित लॉग इन। एक करोड़ राम नाम जप, भक्त लिस्ट, सर्टिफिकेट वेरिफिकेशन, लीडरबोर्ड, घोषणाएँ और लाइव हेल्थ मॉनिटर।</p>
     </div>
   </section>
 
   <section class="s-card" id="admAuthCard">
     <h2>आयोजक साइन-इन (Google OAuth)</h2>
-    <p class="s-muted" id="admConfigNote">सत्यापन सेवा तैयार हो रही है…</p>
+    <p class="s-muted" id="admConfigNote">वेरिफिकेशन सेवा तैयार हो रही है…</p>
     <div class="s-btn-row" style="margin-top:14px">
       <button type="button" class="s-btn saffron" id="admGoogleBtn">Google से लॉग इन करें</button>
     </div>
@@ -54,9 +54,9 @@
       <button type="button" class="adm-tab" data-tab="devotees" role="tab" aria-selected="false">श्रद्धालु</button>
       <button type="button" class="adm-tab" data-tab="analytics" role="tab" aria-selected="false">विश्लेषण</button>
       <button type="button" class="adm-tab" data-tab="leaderboard" role="tab" aria-selected="false">लीडरबोर्ड</button>
-      <button type="button" class="adm-tab" data-tab="certificates" role="tab" aria-selected="false">प्रमाण पत्र</button>
+      <button type="button" class="adm-tab" data-tab="certificates" role="tab" aria-selected="false">सर्टिफिकेट</button>
       <button type="button" class="adm-tab" data-tab="announcements" role="tab" aria-selected="false">घोषणाएँ</button>
-      <button type="button" class="adm-tab" data-tab="registrations" role="tab" aria-selected="false">पंजीकरण</button>
+      <button type="button" class="adm-tab" data-tab="registrations" role="tab" aria-selected="false">रजिस्ट्रेशन</button>
       <button type="button" class="adm-tab" data-tab="health" role="tab" aria-selected="false">स्वास्थ्य व ऑडिट</button>
     </nav>
 
@@ -80,15 +80,15 @@
 
       <div class="adm-stats adm-stats-4">
         <div class="adm-stat"><b id="stEventJap">0</b><span>सामूहिक लाइव जप</span></div>
-        <div class="adm-stat"><b id="stCollectiveMalas">0</b><span>सामूहिक पूर्ण मालाएँ</span></div>
+        <div class="adm-stat"><b id="stCollectiveMalas">0</b><span>कुल पूरी माला</span></div>
         <div class="adm-stat"><b id="stMembers">0</b><span>कुल श्रद्धालु खाते</span></div>
         <div class="adm-stat"><b id="stActiveNow">—</b><span>सक्रिय सत्र (2 मिनट)</span></div>
         <div class="adm-stat"><b id="stVerified">0</b><span>मोबाइल सहित श्रद्धालु</span></div>
         <div class="adm-stat"><b id="stGuests">0</b><span>अनाम श्रद्धालु</span></div>
         <div class="adm-stat"><b id="stMalas">0</b><span>सदस्य मालाओं का योग</span></div>
-        <div class="adm-stat"><b id="stCertCount">0</b><span>जारी प्रमाण पत्र</span></div>
+        <div class="adm-stat"><b id="stCertCount">0</b><span>जारी सर्टिफिकेट</span></div>
       </div>
-      <p class="adm-disclaimer">ईमानदार नोट: "सक्रिय सत्र (2 मिनट)" वास्तविक <code>presence</code> हार्टबीट से गिना जाता है। कुल सामूहिक जप सीधे Firestore <code>counters/global</code> से आता है — कोई काल्पनिक संख्या नहीं।</p>
+      <p class="adm-disclaimer">नोट: "सक्रिय सत्र (2 मिनट)" असली <code>presence</code> हार्टबीट से गिना जाता है। कुल जप सीधे Firestore <code>counters/global</code> से आता है — कोई नकली संख्या नहीं।</p>
     </section>
 
     <section class="s-card adm-pane" data-pane="devotees" hidden>
@@ -146,12 +146,12 @@
 
     <section class="s-card adm-pane" data-pane="certificates" hidden>
       <div class="adm-pane-head">
-        <h2 style="margin:0">डिजिटल प्रमाण पत्र प्रबंधन</h2>
-        <span class="s-muted">QR सत्यापन लिंक: <code>/verify.html?id=…</code></span>
+        <h2 style="margin:0">डिजिटल सर्टिफिकेट</h2>
+        <span class="s-muted">QR वेरिफिकेशन लिंक: <code>/verify.html?id=…</code></span>
       </div>
       <div class="adm-table-wrap">
         <table class="adm-table">
-          <thead><tr><th>प्रमाण पत्र आईडी</th><th>नाम</th><th>माइलस्टोन</th><th>कुल जप</th><th>तिथि</th><th>स्थिति</th><th>कार्य</th></tr></thead>
+          <thead><tr><th>सर्टिफिकेट आईडी</th><th>नाम</th><th>माइलस्टोन</th><th>कुल जप</th><th>तिथि</th><th>स्थिति</th><th>कार्य</th></tr></thead>
           <tbody id="admCertBody"></tbody>
         </table>
       </div>
@@ -168,9 +168,9 @@
     </section>
 
     <section class="s-card adm-pane" data-pane="registrations" hidden>
-      <h2>कलश यात्रा एवं स्वयंसेवक पंजीकरण</h2>
+      <h2>कलश यात्रा और वॉलंटियर रजिस्ट्रेशन</h2>
       <div class="adm-stats" style="margin-bottom:10px">
-        <div class="adm-stat"><b id="stKalash">0</b><span>कलश पंजीकरण</span></div>
+        <div class="adm-stat"><b id="stKalash">0</b><span>कलश रजिस्ट्रेशन</span></div>
         <div class="adm-stat"><b id="stVol">0</b><span>स्वयंसेवक</span></div>
       </div>
       <div class="adm-table-wrap">

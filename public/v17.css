@@ -124,7 +124,8 @@
   box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 2px 8px rgba(182,118,22,.18);
 }
 .v17-menu-list [aria-current="page"] svg,.v17-menu-list [aria-current="location"] svg{stroke:#420719}
-.v17-menu-jap{
+.v17-menu-jap,
+#m-links.v17-menu-sheet .v17-menu-jap{
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
@@ -133,13 +134,13 @@
   flex:0 0 auto;
   margin:12px 0 14px;
   padding:8px 18px;
-  border-radius:999px;
-  border:1.5px solid #c98829;
-  background:linear-gradient(180deg,#fff0b3 0%,#f5be54 55%,#e19a2d 100%);
+  border-radius:999px!important;
+  border:1.5px solid #c98829!important;
+  background:linear-gradient(180deg,#fff0b3 0%,#f5be54 55%,#e19a2d 100%)!important;
   color:#420719!important;
   text-decoration:none;
   font:700 19.5px/1.2 Eczar,serif!important;
-  box-shadow:0 4px 14px rgba(186,112,18,.28),inset 0 1.5px 0 rgba(255,255,240,.85);
+  box-shadow:0 4px 14px rgba(186,112,18,.28),inset 0 1.5px 0 rgba(255,255,240,.85)!important;
 }
 .v17-menu-mala{width:28px;height:28px;color:#5e140c;flex:0 0 auto}
 .v17-flourish{color:#9d5813;font-size:22px;line-height:1}
@@ -149,26 +150,29 @@
   min-height:185px;
   position:relative;
   overflow:hidden;
-  background:linear-gradient(180deg,#fff3de 0%,#5f4734 100%),url(scene-10.webp) center/cover no-repeat;
+  background:#fff5e2;
   display:flex;
   justify-content:center;
   align-items:flex-end;
 }
 .v17-menu-portrait::before{
   content:'';position:absolute;inset:0;
-  backdrop-filter:blur(3px);
-  background:linear-gradient(180deg,#fff5e2 0%,rgba(255,245,226,.72) 24%,rgba(43,4,18,.18) 65%,rgba(43,4,18,.42) 100%);
+  background:radial-gradient(ellipse 72% 88% at 50% 68%,rgba(218,176,104,.22) 0%,rgba(255,245,226,0) 70%);
+  pointer-events:none;
 }
 .v17-menu-portrait img{
   position:relative;
   z-index:1;
   height:100%;
-  max-height:220px;
+  max-height:224px;
   width:auto;
   max-width:100%;
   object-fit:contain;
   object-position:center bottom;
-  filter:drop-shadow(0 6px 18px rgba(0,0,0,.38));
+  -webkit-mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 100%),linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(180deg,transparent 0%,#000 18%,#000 100%),linear-gradient(90deg,transparent 0%,#000 18%,#000 82%,transparent 100%);
+  mask-composite:intersect;
 }
 
 /* --- 12-Contact.webp Royal Temple Header Contact Dialog --- */
@@ -633,7 +637,7 @@ body.v17-invite-body .inv-res-pill{
 body.v17-invite-body .inv-input{
   border:1.4px solid #c99a56!important;border-radius:12px!important;
   background:#fffdf8!important;color:#2b1116!important;box-shadow:none!important;
-  min-height:46px!important;font-size:15.5px!important;
+  min-height:48px!important;font-size:16px!important;
 }
 body.v17-invite-body .inv-btn.primary{
   background:linear-gradient(180deg,#7a0e1d,#460612)!important;
@@ -667,3 +671,44 @@ body.v17-invite-body .inv-sub-links button{
 body.v17-invite-body .inv-sub-links span{color:#c99640}
 body.v17-invite-body .inv-note{color:#5c3a28!important}
 body.v17-invite-body .inv-status{color:#5f0a16!important}
+
+/* --- V19 Menu Large-Text Toggle & Global Readable Scaling --- */
+.v19-menu-toggle-row .v19-toggle-state{
+  font:700 12.5px/1 Jai,system-ui,sans-serif;
+  padding:5px 10px;
+  border-radius:999px;
+  border:1.2px solid #c99241;
+  background:#fff6e2;
+  color:#5c1118;
+  flex:0 0 auto;
+}
+.v19-menu-toggle-row[aria-pressed="true"] .v19-toggle-state{
+  background:var(--v17-navy);
+  border-color:#d4a14e;
+  color:#ffe5a5;
+}
+html.v19-large-text body{
+  font-size:18px;
+}
+html.v19-large-text .s-card p,
+html.v19-large-text .s-card li,
+html.v19-large-text .v17-rk-tl-row span,
+html.v19-large-text .v17-c-lead,
+html.v19-large-text .s-muted{
+  font-size:16.5px!important;
+  line-height:1.6!important;
+}
+html.v19-large-text .s-btn,
+html.v19-large-text .v17-rk-cta-gold,
+html.v19-large-text .v17-rk-cta-ivory,
+html.v19-large-text .v17-rk-cta-wa,
+html.v19-large-text .v17-wa-btn,
+html.v19-large-text .v17-phone-call{
+  min-height:50px!important;
+  font-size:17px!important;
+}
+html.v19-large-text .s-dock a,
+html.v19-large-text .s-dock button{
+  font-size:12.5px!important;
+}
+

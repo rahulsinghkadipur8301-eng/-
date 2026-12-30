@@ -77,68 +77,72 @@ function timestampToMs(ts) {
 export function mapAuthError(err, lang = 'hi') {
   const code = err?.code || ''
   const msgs = {
-    'auth/invalid-api-key':{hi:'Firebase सेटिंग जाँचें।',mr:'Firebase सेटिंग तपासा.',en:'Check Firebase web configuration.'},
+    'auth/invalid-api-key': {
+      hi: 'कनेक्शन सेटिंग में दिक्कत है। थोड़ी देर बाद फिर कोशिश करें।',
+      mr: 'जोडणी सेटिंगमध्ये अडचण आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'Connection setup issue. Please try again later.',
+    },
     'auth/invalid-phone-number': {
-      hi: 'कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।',
-      mr: 'कृपया योग्य 10-अंकी भारतीय मोबाईल क्रमांक भरा.',
-      en: 'Please enter a valid 10-digit Indian mobile number.',
+      hi: 'सही 10 अंकों का मोबाइल नंबर डालें।',
+      mr: 'योग्य 10 अंकी मोबाईल नंबर टाका.',
+      en: 'Please enter a valid 10-digit mobile number.',
     },
     'auth/too-many-requests': {
-      hi: 'बहुत अधिक प्रयास हुए हैं। कृपया थोड़ी देर बाद पुनः प्रयास करें।',
-      mr: 'खूप प्रयत्न झाले आहेत. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
-      en: 'Too many OTP requests. Please wait a while and try again.',
+      hi: 'अभी बहुत बार कोशिश हुई है। थोड़ी देर बाद फिर कोशिश करें।',
+      mr: 'आत्ता खूप वेळा प्रयत्न झाले आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'Too many attempts right now. Please wait a bit and try again.',
     },
     'auth/quota-exceeded': {
-      hi: 'आज का SMS कोटा पूरा हो गया है। अभी बिना पंजीकरण जाप जारी रखें।',
-      mr: 'आजचा SMS कोटा पूर्ण झाला आहे. सध्या नोंदणीशिवाय जप सुरू ठेवा.',
-      en: 'SMS quota exceeded. You can continue chanting anonymously for now.',
+      hi: 'अभी SMS भेजने की सीमा पूरी हो गई है। थोड़ी देर बाद फिर कोशिश करें या बिना नंबर के जप करें।',
+      mr: 'आत्ता SMS मर्यादा पूर्ण झाली आहे. थोड्या वेळाने पुन्हा प्रयत्न करा किंवा नंबरशिवाय जप करा.',
+      en: 'SMS limit reached for now. Please try again later or chant without a number.',
     },
     'auth/invalid-verification-code': {
-      hi: 'OTP गलत है। कृपया 6 अंकों का सही OTP डालें।',
-      mr: 'OTP चुकीचा आहे. कृपया 6-अंकी योग्य OTP भरा.',
-      en: 'Invalid OTP code. Please check the 6 digits and try again.',
+      hi: 'गलत OTP है। फिर कोशिश करें।',
+      mr: 'चुकीचा OTP आहे. पुन्हा प्रयत्न करा.',
+      en: 'Wrong OTP. Please try again.',
     },
     'auth/code-expired': {
-      hi: 'OTP की समय सीमा समाप्त हो गई। कृपया नया OTP मँगवाएँ।',
-      mr: 'OTP कालबाह्य झाला. कृपया नवीन OTP मागवा.',
+      hi: 'OTP का समय खत्म हो गया। नया OTP मंगाएं।',
+      mr: 'OTP ची वेळ संपली. नवीन OTP मागवा.',
       en: 'OTP expired. Please request a new OTP.',
     },
     'auth/captcha-check-failed': {
-      hi: 'सुरक्षा सत्यापन (reCAPTCHA) विफल रहा। कृपया पुनः प्रयास करें।',
-      mr: 'सुरक्षा पडताळणी (reCAPTCHA) अयशस्वी झाली.',
-      en: 'reCAPTCHA verification failed. Please retry.',
+      hi: 'सुरक्षा जांच पूरी नहीं हुई। फिर कोशिश करें।',
+      mr: 'सुरक्षा तपासणी पूर्ण झाली नाही. पुन्हा प्रयत्न करा.',
+      en: 'Security check did not finish. Please try again.',
     },
     'auth/network-request-failed': {
-      hi: 'इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।',
-      mr: 'इंटरनेट जोडणी तपासा आणि पुन्हा प्रयत्न करा.',
-      en: 'Network error. Please check your connection and try again.',
+      hi: 'इंटरनेट चेक करें और फिर कोशिश करें।',
+      mr: 'इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.',
+      en: 'Please check your internet connection and try again.',
     },
     'auth/credential-already-in-use': {
-      hi: 'यह मोबाइल नंबर पहले से किसी खाते से जुड़ा है। सीधे इस नंबर से OTP लॉग इन करें।',
-      mr: 'हा नंबर आधीच दुसऱ्या खात्याशी जोडला आहे. थेट OTP लॉग इन करा.',
-      en: 'This phone number is already linked to an account. Please sign in directly with OTP.',
+      hi: 'यह नंबर पहले से जुड़ा है। सीधे इस नंबर से OTP लेकर जुड़ें।',
+      mr: 'हा नंबर आधीच जोडलेला आहे. थेट OTP घेऊन जोडा.',
+      en: 'This number is already linked. Please sign in directly with OTP.',
     },
     'auth/operation-not-allowed': {
-      hi: 'Firebase Console में Phone SMS OTP अभी चालू नहीं है। अभी नाम/नंबर या बिना पंजीकरण के तुरंत जाप जारी रखें।',
-      mr: 'Firebase Console मध्ये Phone SMS OTP अद्याप सुरू नाही. सध्या नाव/नंबर किंवा नोंदणीशिवाय जप सुरू ठेवा.',
-      en: 'Phone SMS OTP is not enabled yet in Firebase Console. Continue instantly without OTP or anonymously.',
+      hi: 'SMS OTP अभी चालू नहीं है। अभी आप बिना नंबर के जप कर सकते हैं।',
+      mr: 'SMS OTP आत्ता सुरू नाही. सध्या तुम्ही नंबरशिवाय जप करू शकता.',
+      en: 'SMS OTP is not enabled yet. You can chant without a number for now.',
     },
     'auth/billing-not-enabled': {
-      hi: 'SMS OTP के लिए Firebase प्रोजेक्ट में Billing चालू होना आवश्यक है। अभी आप तुरंत बिना OTP के जाप कर सकते हैं।',
-      mr: 'SMS OTP साठी Firebase Billing सुरू असणे आवश्यक आहे. सध्या तुम्ही लगेच जप सुरू ठेवू शकता.',
-      en: 'SMS OTP requires Firebase Billing to be enabled. You can continue chanting right away.',
+      hi: 'SMS OTP अभी तैयार हो रहा है। अभी आप बिना नंबर के जप कर सकते हैं।',
+      mr: 'SMS OTP आत्ता तयार होत आहे. सध्या तुम्ही नंबरशिवाय जप करू शकता.',
+      en: 'SMS OTP is not ready yet. You can chant without a number for now.',
     },
     'auth/unauthorized-domain': {
-      hi: 'इस डोमेन को Firebase Console → Authorized domains में जोड़ें।',
-      mr: 'हा डोमेन Firebase Console → Authorized domains मध्ये जोडा.',
-      en: 'Add this domain to Firebase Console → Authorized domains.',
+      hi: 'इस वेबसाइट से OTP अभी जुड़ नहीं पाया। थोड़ी देर बाद फिर कोशिश करें।',
+      mr: 'या वेबसाइटवरून OTP आत्ता जोडता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'OTP is not authorised on this domain yet. Please try again later.',
     },
   }
   const hit = msgs[code]
   if (hit) return hit[lang] || hit.hi
-  if (lang === 'en') return 'Verification could not be completed. Please try again or continue chanting anonymously.'
-  if (lang === 'mr') return 'पडताळणी पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.'
-  return 'सत्यापन पूरा नहीं हो सका। कृपया पुनः प्रयास करें या बिना पंजीकरण जाप जारी रखें।'
+  if (lang === 'en') return 'Could not verify right now. Please try again or chant without a number.'
+  if (lang === 'mr') return 'वेरिफिकेशन पूर्ण झाले नाही. पुन्हा प्रयत्न करा किंवा नंबरशिवाय जप करा.'
+  return 'वेरिफिकेशन पूरा नहीं हो पाया। फिर कोशिश करें या बिना नंबर के जप करें।'
 }
 
 export function login(config, cb, language) {
@@ -188,15 +192,27 @@ export function login(config, cb, language) {
     return activeRecaptcha
   }
 
+  let sendingOtp = false
+
   async function sendPhoneOtp(phone10, containerEl) {
+    if (sendingOtp) {
+      const e = new Error('OTP send already in progress')
+      e.code = 'auth/too-many-requests'
+      throw e
+    }
     const clean = normalizePhone10(phone10)
     if (!clean) {
       const e = new Error('Invalid phone')
       e.code = 'auth/invalid-phone-number'
       throw e
     }
-    const verifier = setupRecaptcha(containerEl)
-    return signInWithPhoneNumber(auth, '+91' + clean, verifier)
+    sendingOtp = true
+    try {
+      const verifier = setupRecaptcha(containerEl)
+      return await signInWithPhoneNumber(auth, '+91' + clean, verifier)
+    } finally {
+      sendingOtp = false
+    }
   }
 
   async function linkPhoneOtp(phone10, containerEl) {
@@ -322,7 +338,8 @@ export function login(config, cb, language) {
 
     try {
       const snap = await getDoc(ref)
-      if (!snap.exists()) {
+      const isNew = !snap.exists()
+      if (isNew) {
         await setDoc(ref, {
           memberId,
           name: displayName,
@@ -335,16 +352,24 @@ export function login(config, cb, language) {
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         })
-      } else if (!isGuest && snap.data().name !== displayName && name && String(name).trim()) {
-        await updateDoc(ref, {
-          name: displayName,
-          updatedAt: serverTimestamp(),
-        })
       }
-      return await getMember(memberId)
+      // Never overwrite an existing verified member's saved name simply because
+      // a different name was typed before OTP login. Explicit renames happen
+      // inside the logged-in profile via updateMemberName().
+      const mem = await getMember(memberId)
+      if (mem) mem.isNewMember = isNew
+      return mem
     } catch (err) {
       handleFirestoreError(err, OperationType.WRITE, path)
     }
+  }
+
+  async function updateMemberName(memberId, nextName) {
+    if (!memberId || memberId !== identity()) throw new Error('Account mismatch')
+    const displayName = cleanName(nextName, 'राम भक्त')
+    const ref = doc(db, 'japMembers', memberId)
+    await updateDoc(ref, { name: displayName, updatedAt: serverTimestamp() })
+    return getMember(memberId)
   }
 
   async function recordMemberCount(memberId, d, upto) {
@@ -703,6 +728,7 @@ export function login(config, cb, language) {
     subscribeGlobals,
     getMember,
     upsertMember,
+    updateMemberName,
     recordMemberCount,
     deleteGuestMember,
     getPublicLeaderboard,

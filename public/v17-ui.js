@@ -53,14 +53,20 @@
       mala: '<svg class="v17-menu-mala" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="24" r="2" fill="currentColor" stroke="none"/><circle cx="20.4" cy="23" r="1.8" fill="currentColor" stroke="none"/><circle cx="24" cy="20" r="1.8" fill="currentColor" stroke="none"/><circle cx="26" cy="15.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="25.6" cy="11.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="23" cy="7.4" r="1.8" fill="currentColor" stroke="none"/><circle cx="18.5" cy="5.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="13.5" cy="5.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="9" cy="7.4" r="1.8" fill="currentColor" stroke="none"/><circle cx="6.4" cy="11.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="6" cy="15.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="20" r="1.8" fill="currentColor" stroke="none"/><circle cx="11.6" cy="23" r="1.8" fill="currentColor" stroke="none"/><path d="M16 25.5v4.5M13.5 30l2.5-3.2 2.5 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
     }
     drawer.classList.add('v17-menu-sheet')
+    const largeOn = typeof isLargeTextEnabled === 'function' ? isLargeTextEnabled() : false
     drawer.innerHTML =
       '<div class="v17-menu-list">' +
-        '<a href="index.html"' + cur('home') + '>' + ico.home + '<span>' + tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home') + '</span>' + ico.chev + '</a>' +
-        '<a href="index.html#about">' + ico.about + '<span>' + tr('परिचय', 'परिचय', 'About') + '</span>' + ico.chev + '</a>' +
+        '<a href="index.html"' + cur('home') + '>' + ico.home + '<span>' + tr('होम', 'होम', 'Home') + '</span>' + ico.chev + '</a>' +
+        '<a href="index.html#about">' + ico.about + '<span>' + tr('मेरे बारे में', 'माझ्याबद्दल', 'About') + '</span>' + ico.chev + '</a>' +
         '<a href="seva.html"' + cur('seva') + '>' + ico.seva + '<span>' + tr('जनसेवा', 'जनसेवा', 'Public Service') + '</span>' + ico.chev + '</a>' +
         '<a href="ramkatha.html"' + cur('ramkatha') + '>' + ico.katha + '<span>' + tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha') + '</span>' + ico.chev + '</a>' +
-        '<a href="gallery.html"' + cur('gallery') + '>' + ico.gallery + '<span>' + tr('तस्वीरें', 'छायाचित्रे', 'Gallery') + '</span>' + ico.chev + '</a>' +
+        '<a href="gallery.html"' + cur('gallery') + '>' + ico.gallery + '<span>' + tr('फोटो', 'फोटो', 'Photos') + '</span>' + ico.chev + '</a>' +
         '<button type="button" data-contact-open="1">' + ico.contact + '<span>' + tr('संपर्क', 'संपर्क', 'Contact') + '</span>' + ico.chev + '</button>' +
+        '<button type="button" class="v19-menu-toggle-row" id="sLargeTextBtn" aria-pressed="' + String(largeOn) + '">' +
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9 5l5 14M6 14h6M16 12l2.5 7 2.5-7M17 16h3"/></svg>' +
+          '<span>' + tr('बड़े अक्षर', 'मोठी अक्षरे', 'Large Text') + '</span>' +
+          '<b class="v19-toggle-state">' + (largeOn ? tr('चालू', 'चालू', 'ON') : tr('बंद', 'बंद', 'OFF')) + '</b>' +
+        '</button>' +
       '</div>' +
       '<a href="jap.html" class="v17-menu-jap">' +
         '<span class="v17-flourish" aria-hidden="true">~</span>' +
@@ -69,6 +75,16 @@
         '<span class="v17-flourish" aria-hidden="true">~</span>' +
       '</a>' +
       '<div class="v17-menu-portrait" aria-hidden="true"><img src="portrait.webp" alt=""></div>'
+    const sLargeTextBtn = drawer.querySelector('#sLargeTextBtn')
+    if (sLargeTextBtn) {
+      sLargeTextBtn.onclick = () => {
+        const next = !(typeof isLargeTextEnabled === 'function' ? isLargeTextEnabled() : false)
+        if (typeof setLargeTextEnabled === 'function') setLargeTextEnabled(next)
+        sLargeTextBtn.setAttribute('aria-pressed', String(next))
+        const st = sLargeTextBtn.querySelector('.v19-toggle-state')
+        if (st) st.textContent = next ? tr('चालू', 'चालू', 'ON') : tr('बंद', 'बंद', 'OFF')
+      }
+    }
     drawer.querySelectorAll('[data-contact-open]').forEach(el => {
       el.onclick = () => {
         drawer.hidden = true

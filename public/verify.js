@@ -26,12 +26,12 @@
       const p = document.createElement('p')
       p.style.color = '#8f1d1d'
       p.style.fontWeight = '700'
-      p.textContent = 'अमान्य प्रमाण पत्र आईडी। कृपया QR स्कैन करें या सही RNJ- आईडी दर्ज करें।'
+      p.textContent = 'गलत सर्टिफिकेट आईडी। कृपया QR स्कैन करें या सही RNJ- आईडी डालें।'
       out.append(p)
       return
     }
     if (!fb?.getCertificateById) {
-      out.textContent = 'सत्यापन सेवा अभी उपलब्ध नहीं है।'
+      out.textContent = 'वेरिफिकेशन सेवा अभी उपलब्ध नहीं है।'
       return
     }
     out.textContent = 'जाँच जारी है…'
@@ -42,7 +42,7 @@
         const p = document.createElement('p')
         p.style.color = '#8f1d1d'
         p.style.fontWeight = '700'
-        p.textContent = 'इस आईडी का कोई प्रमाण पत्र नहीं मिला।'
+        p.textContent = 'इस आईडी का कोई सर्टिफिकेट नहीं मिला।'
         out.append(p)
         return
       }
@@ -57,7 +57,7 @@
       details.textContent = `माइलस्टोन: ${fmt(cert.milestoneMalas)} माला · कुल जाप: ${fmt(cert.totalJap)} · जारी तिथि: ${cert.issuedDate || '—'} · आईडी: ${cert.certId}`
       out.append(badge, title, details)
     } catch {
-      out.textContent = 'सत्यापन में त्रुटि हुई। कृपया पुनः प्रयास करें।'
+      out.textContent = 'जाँच में दिक्कत आई। कृपया फिर कोशिश करें।'
     }
   }
 
@@ -67,5 +67,5 @@
   })
 
   if (initialId) lookup(initialId)
-  else if ($('verResult')) $('verResult').textContent = 'ऊपर प्रमाण पत्र आईडी दर्ज करें।'
+  else if ($('verResult')) $('verResult').textContent = 'ऊपर सर्टिफिकेट आईडी लिखें।'
 })()

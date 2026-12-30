@@ -1,13 +1,13 @@
 ;(function initSiteChrome() {
   const page = document.body.dataset.page || ''
   const labels = {
-    home: tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'),
+    home: tr('होम', 'होम', 'Home'),
     ramkatha: tr('रामकथा', 'रामकथा', 'Ramkatha'),
     jap: tr('राम नाम जप', 'रामनाम जप', 'Ram Jap'),
-    gallery: tr('तस्वीरें', 'छायाचित्रे', 'Gallery'),
+    gallery: tr('फोटो', 'फोटो', 'Photos'),
     seva: tr('जनसेवा', 'जनसेवा', 'Service'),
     contact: tr('संपर्क', 'संपर्क', 'Contact'),
-    admin: tr('प्रबंधन', 'व्यवस्थापन', 'Admin'),
+    admin: tr('एडमिन', 'अॅडमिन', 'Admin'),
     brand: tr('अमित दुबे', 'अमित दुबे', 'Amit Dube'),
     menu: tr('मेनू', 'मेनू', 'Menu'),
   }

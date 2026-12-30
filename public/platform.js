@@ -1,11 +1,13 @@
-/* Platform extension for Ram Naam Jap: Dashboard, Sankalp, Leaderboard, Certificates, Official Firebase Phone OTP & IndexedDB backup. */
+/* Platform extension for Ram Naam Jap: Dashboard, Sankalp, Leaderboard, Certificates, Official Firebase Phone OTP, Personalised Welcome & IndexedDB backup. */
 window.japPlatform = (() => {
   const CERT_MILESTONES = [11, 21, 51, 108, 501, 1008]
   const SANKALP_PRESETS = [1, 5, 11, 21, 51, 108, 1008]
   const GOAL_TOTAL = 10_000_000
   const IDB_NAME = 'jai-om-offline-v1'
   const IDB_STORE = 'pendingDays'
-  const OTP_LOG_KEY = 'jaiOtpRequestsLog'
+  const OTP_RESEND_UNTIL_KEY = 'jaiOtpResendUntil'
+  const OTP_COOLDOWN_MS = 60_000
+  const LARGE_TEXT_KEY = 'jaiLargeText'
 
   const fmt = n => Number(n || 0).toLocaleString('en-IN')
   const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -28,6 +30,36 @@ window.japPlatform = (() => {
   function normalizePhone10Local(raw) {
     const d = String(raw || '').replace(/[\s()-]/g, '').replace(/^(?:\+91|91)(?=\d{10}$)/, '')
     return /^[6-9]\d{9}$/.test(d) ? d : ''
+  }
+
+  function isLargeTextEnabled() {
+    try { return localStorage.getItem(LARGE_TEXT_KEY) === '1' } catch { return false }
+  }
+
+  function setLargeTextEnabled(val) {
+    try { localStorage.setItem(LARGE_TEXT_KEY, val ? '1' : '0') } catch {}
+    document.documentElement.classList.toggle('v19-large-text', !!val)
+  }
+
+  if (isLargeTextEnabled()) {
+    document.documentElement.classList.add('v19-large-text')
+  }
+
+  // Timestamp-based 60-second resend cooldown (accurate across backgrounding/refresh)
+  function getOtpResendRemainingSec() {
+    try {
+      const until = Number(localStorage.getItem(OTP_RESEND_UNTIL_KEY) || 0)
+      if (!Number.isFinite(until) || until <= Date.now()) return 0
+      return Math.ceil((until - Date.now()) / 1000)
+    } catch {
+      return 0
+    }
+  }
+
+  function startOtpResendCooldown(ms = OTP_COOLDOWN_MS) {
+    try {
+      localStorage.setItem(OTP_RESEND_UNTIL_KEY, String(Date.now() + ms))
+    } catch {}
   }
 
   function computeStreaks(daysMap, clockOffset = 0) {
@@ -94,11 +126,11 @@ window.japPlatform = (() => {
   }
 
   function getLeaderboardConsent() {
-    return localStorage.getItem('jaiConsent:'+localStorage.getItem('jaiMemberId')) === '1'
+    return localStorage.getItem('jaiConsent:' + localStorage.getItem('jaiMemberId')) === '1'
   }
 
   function setLeaderboardConsent(val) {
-    localStorage.setItem('jaiConsent:'+localStorage.getItem('jaiMemberId'), val ? '1' : '0')
+    localStorage.setItem('jaiConsent:' + localStorage.getItem('jaiMemberId'), val ? '1' : '0')
   }
 
   function getShareBaseUrl() {
@@ -158,11 +190,11 @@ window.japPlatform = (() => {
 
     g.fillStyle = '#fff8eb'
     g.font = '700 58px Eczar, serif'
-    g.fillText(trLocal('राम नाम जप साधना प्रमाणपत्र', 'रामनाम जप साधना प्रमाणपत्र', 'Ram Naam Jap Certificate'), 600, 218)
+    g.fillText(trLocal('राम नाम जप सर्टिफिकेट', 'रामनाम जप सर्टिफिकेट', 'Ram Naam Jap Certificate'), 600, 218)
 
     g.fillStyle = '#f2dec0'
     g.font = '600 26px Jai, sans-serif'
-    g.fillText(trLocal(`${fmt(milestoneMalas)} माला पूर्णता सम्मान`, `${fmt(milestoneMalas)} माळा पूर्णता सन्मान`, `${fmt(milestoneMalas)} Mala Completion Honour`), 600, 286)
+    g.fillText(trLocal(`${fmt(milestoneMalas)} माला पूरी करने का सम्मान`, `${fmt(milestoneMalas)} माळा पूर्ण केल्याचा सन्मान`, `${fmt(milestoneMalas)} Mala Completion Honour`), 600, 286)
 
     g.fillStyle = '#ffcb6e'
     g.font = '700 56px Eczar, serif'
@@ -170,11 +202,11 @@ window.japPlatform = (() => {
 
     g.fillStyle = '#fff8eb'
     g.font = '700 38px Jai, sans-serif'
-    g.fillText(`${fmt(sum)} ${trLocal('जाप', 'जप', 'Jap')}  ·  ${fmt(completedMalas)} ${trLocal('पूर्ण माला', 'पूर्ण माळा', 'Completed Malas')}`, 600, 480)
+    g.fillText(`${fmt(sum)} ${trLocal('जप', 'जप', 'Jap')}  ·  ${fmt(completedMalas)} ${trLocal('पूरी माला', 'पूर्ण माळा', 'Completed Malas')}`, 600, 480)
 
     g.fillStyle = '#ecd7c2'
     g.font = '500 22px Jai, sans-serif'
-    g.fillText(trLocal('संगीतमय श्री रामकथा 2027 · पूज्य राजन जी महाराज', 'संगीतमय श्रीरामकथा 2027 · पूज्य राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Rajan Ji Maharaj'), 600, 560)
+    g.fillText(trLocal('श्री रामकथा 2027 · पूज्य राजन जी महाराज', 'श्रीरामकथा 2027 · पूज्य राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Rajan Ji Maharaj'), 600, 560)
     g.fillStyle = '#ffd68a'
     g.font = '600 21px Jai, sans-serif'
     g.fillText(`${issuedDate} IST  ·  ID: ${certId}`, 600, 622)
@@ -200,7 +232,7 @@ window.japPlatform = (() => {
         }
         g.fillStyle = '#ffe1a2'
         g.font = '600 13px Jai, sans-serif'
-        g.fillText(trLocal('सत्यापन QR', 'पडताळणी QR', 'Verify QR'), qx + size / 2, qy + size + 24)
+        g.fillText(trLocal('जांच QR', 'तपासणी QR', 'Verify QR'), qx + size / 2, qy + size + 24)
       } catch {}
     }
 
@@ -215,10 +247,10 @@ window.japPlatform = (() => {
     const win = document.createElement('div')
     win.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;color:#2b1014;padding:40px;text-align:center;font-family:Jai,serif'
     const h = document.createElement('h1')
-    h.textContent = trLocal('राम नाम जप साधना प्रमाणपत्र', 'रामनाम जप साधना प्रमाणपत्र', 'Ram Naam Jap Certificate')
+    h.textContent = trLocal('राम नाम जप सर्टिफिकेट', 'रामनाम जप सर्टिफिकेट', 'Ram Naam Jap Certificate')
     const p1 = document.createElement('p')
     p1.style.fontSize = '22px'
-    p1.textContent = `${person?.name || 'राम भक्त'} — ${fmt(sum)} ${trLocal('जाप', 'जप', 'Jap')} (${fmt(milestoneMalas)} ${trLocal('माला', 'माळा', 'Malas')})`
+    p1.textContent = `${person?.name || 'राम भक्त'} — ${fmt(sum)} ${trLocal('जप', 'जप', 'Jap')} (${fmt(milestoneMalas)} ${trLocal('माला', 'माळा', 'Malas')})`
     const p2 = document.createElement('p')
     p2.textContent = `ID: ${certId || '—'} · जय ॐ सेवा संस्था, नालासोपारा (पूर्व)`
     win.append(h, p1, p2)
@@ -227,7 +259,11 @@ window.japPlatform = (() => {
     setTimeout(() => win.remove(), 400)
   }
 
-  function openDashboard({ modal, $, person, memberId, auth, my, local, offset, onSignOut, onOpenOtp }) {
+  function diyaHeaderSvg() {
+    return '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
+  }
+
+  function openDashboard({ modal, $, person, memberId, auth, my, local, offset, onSignOut, onOpenOtp, onNameUpdated }) {
     const stats = my()
     const sum = Number(stats.sum || 0)
     const malas = Math.floor(sum / 108)
@@ -249,42 +285,72 @@ window.japPlatform = (() => {
     }
 
     const sankalpHtml = sankalp
-      ? `<p style="font-size:12.5px;margin:6px 0">${trLocal('मेरा संकल्प', 'माझा संकल्प', 'Personal Sankalp')}: <b>${fmt(Math.max(0, malas - Math.floor((sankalp.startSum || 0) / 108)))} / ${fmt(sankalp.targetMalas)}</b> ${trLocal('माला', 'माळा', 'Malas')}</p>`
+      ? `<p style="font-size:13px;margin:6px 0">${trLocal('मेरा संकल्प', 'माझा संकल्प', 'My Sankalp')}: <b>${fmt(Math.max(0, malas - Math.floor((sankalp.startSum || 0) / 108)))} / ${fmt(sankalp.targetMalas)}</b> ${trLocal('माला', 'माळा', 'Malas')}</p>`
       : ''
 
     const certHtml = eligible.length
-      ? `<p style="font-size:12px;margin:10px 0 4px;color:#ffdca3">${trLocal('उपलब्ध प्रमाण पत्र:', 'उपलब्ध प्रमाणपत्रे:', 'Eligible Certificates:')}</p><div class="pf-cert-row">${eligible.map(m => `<button type="button" data-cert-m="${m}">${fmt(m)} ${trLocal('माला', 'माळा', 'Mala')} PNG</button>`).join('')}</div>`
-      : `<p style="font-size:12px;margin:10px 0 4px;color:#e7c9aa">${trLocal(`पहला प्रमाण पत्र ${CERT_MILESTONES[0]} माला पर खुलेगा (${fmt(Math.max(0, CERT_MILESTONES[0] - malas))} शेष)।`, `पहिले प्रमाणपत्र ${CERT_MILESTONES[0]} माळांवर उघडेल.`, `First certificate unlocks at ${CERT_MILESTONES[0]} Malas.`)}</p>`
+      ? `<p style="font-size:12.5px;margin:10px 0 4px;color:#ffdca3">${trLocal('उपलब्ध सर्टिफिकेट:', 'उपलब्ध सर्टिफिकेट:', 'Available Certificates:')}</p><div class="pf-cert-row">${eligible.map(m => `<button type="button" data-cert-m="${m}">${fmt(m)} ${trLocal('माला', 'माळा', 'Mala')} PNG</button>`).join('')}</div>`
+      : `<p style="font-size:12.5px;margin:10px 0 4px;color:#e7c9aa">${trLocal(`पहला सर्टिफिकेट ${CERT_MILESTONES[0]} माला पर मिलेगा (${fmt(Math.max(0, CERT_MILESTONES[0] - malas))} बाकी)।`, `पहिले सर्टिफिकेट ${CERT_MILESTONES[0]} माळांवर मिळेल.`, `First certificate unlocks at ${CERT_MILESTONES[0]} Malas.`)}</p>`
+
+    const renameHtml = (!person.guest && !local && auth?.updateMemberName)
+      ? `<form id="pfRenameForm" class="v19-rename-row"><input id="pfRenameInput" maxlength="70" value="${esc(person.name || '')}" aria-label="${trLocal('नाम बदलें', 'नाव बदला', 'Edit name')}"><button type="submit">${trLocal('नाम बदलें', 'नाव बदला', 'Save name')}</button></form>`
+      : ''
 
     modal(
+      diyaHeaderSvg() +
       `<h2 id="pfDashTitle"></h2>` +
-      (masked ? `<p style="font-size:12px;color:#ffdca3;margin:0 0 6px">${esc(masked)}</p>` : '') +
+      (masked ? `<p style="font-size:12.5px;color:#ffdca3;margin:0 0 6px">${esc(masked)}</p>` : '') +
+      renameHtml +
       `<div class="pf-kpi-grid">` +
-        `<div class="pf-kpi"><b>${fmt(sum)}</b><span>${trLocal('कुल जाप', 'एकूण जप', 'Total Jap')}</span></div>` +
-        `<div class="pf-kpi"><b>${fmt(malas)}</b><span>${trLocal('पूर्ण मालाएँ', 'पूर्ण माळा', 'Completed Malas')}</span></div>` +
+        `<div class="pf-kpi"><b>${fmt(sum)}</b><span>${trLocal('कुल जप', 'एकूण जप', 'Total Jap')}</span></div>` +
+        `<div class="pf-kpi"><b>${fmt(malas)}</b><span>${trLocal('पूरी माला', 'पूर्ण माळा', 'Malas Done')}</span></div>` +
         `<div class="pf-kpi"><b>${fmt(todayCount)}</b><span>${trLocal('आज का जप', 'आजचा जप', 'Today')}</span></div>` +
         `<div class="pf-kpi"><b>${fmt(yestCount)}</b><span>${trLocal('कल का जप', 'कालचा जप', 'Yesterday')}</span></div>` +
-        `<div class="pf-kpi"><b>${fmt(streaks.current)}</b><span>${trLocal('निरंतर दिन', 'सलग दिवस', 'Current Streak')}</span></div>` +
-        `<div class="pf-kpi"><b>${fmt(streaks.longest)}</b><span>${trLocal('सर्वोच्च क्रम', 'सर्वोच्च सलगता', 'Best Streak')}</span></div>` +
+        `<div class="pf-kpi"><b>${fmt(streaks.current)}</b><span>${trLocal('लगातार दिन', 'सलग दिवस', 'Current Streak')}</span></div>` +
+        `<div class="pf-kpi"><b>${fmt(streaks.longest)}</b><span>${trLocal('सबसे लंबा क्रम', 'सर्वोच्च सलगता', 'Best Streak')}</span></div>` +
       `</div>` +
       sankalpHtml +
-      `<p style="font-size:11.5px;color:#f3d8b8;margin:6px 0 2px">${trLocal('पिछले 28 दिन (IST)', 'मागील 28 दिवस (IST)', 'Last 28 days (IST)')}</p>` +
+      `<p style="font-size:12px;color:#f3d8b8;margin:6px 0 2px">${trLocal('पिछले 28 दिन (IST)', 'मागील 28 दिवस (IST)', 'Last 28 days (IST)')}</p>` +
       `<div class="pf-cal">${calCells.join('')}</div>` +
       certHtml +
-      `<label class="pf-consent"><input type="checkbox" id="pfLbConsent" ${consentOn ? 'checked' : ''}><span>${trLocal('सार्वजनिक लीडरबोर्ड पर केवल मेरा नाम और जप संख्या दिखाएँ (फ़ोन कभी नहीं दिखेगा)।', 'सार्वजनिक लीडरबोर्डवर फक्त माझे नाव व जप संख्या दाखवा (मोबाईल कधीही नाही).', 'Show only my display name & count on the public leaderboard (phone never shown).')}</span></label>` +
+      `<label class="pf-consent"><input type="checkbox" id="pfLbConsent" ${consentOn ? 'checked' : ''}><span>${trLocal('टॉप राम भक्त लिस्ट में सिर्फ मेरा नाम और जप दिखाएं (नंबर कभी नहीं दिखेगा)।', 'टॉप राम भक्त यादीत फक्त माझे नाव व जप दाखवा (नंबर कधीही नाही).', 'Show only my name & count in Top Ram Bhakts (phone never shown).')}</span></label>` +
       `<div id="pfDashMsg" class="auth-err-text"></div>` +
       `<div class="btn-group">` +
-        `<button type="button" id="pfOpenLbBtn" class="primary">${trLocal('शीर्ष भक्त (लीडरबोर्ड)', 'शीर्ष भक्त (लीडरबोर्ड)', 'Leaderboard')}</button>` +
-        (person.guest && onOpenOtp ? `<button type="button" id="pfLinkPhone">${trLocal('मोबाइल OTP जोड़ें', 'मोबाईल OTP जोडा', 'Link Phone OTP')}</button>` : '') +
-        `<button type="button" id="pfShareDash">${trLocal('WhatsApp साझा', 'WhatsApp शेअर', 'WhatsApp Share')}</button>` +
-        `<button type="button" id="pfSignOutBtn">${trLocal('लॉग आउट', 'बाहेर पडा', 'Sign out')}</button>` +
+        `<button type="button" id="pfOpenLbBtn" class="primary">${trLocal('टॉप राम भक्त', 'टॉप राम भक्त', 'Top Ram Bhakts')}</button>` +
+        (person.guest && onOpenOtp ? `<button type="button" id="pfLinkPhone">${trLocal('मोबाइल नंबर जोड़ें', 'मोबाईल नंबर जोडा', 'Link Mobile OTP')}</button>` : '') +
+        `<button type="button" id="pfShareDash">${trLocal('WhatsApp पर शेयर करें', 'WhatsApp वर शेअर करा', 'Share on WhatsApp')}</button>` +
+        `<button type="button" id="pfSignOutBtn">${trLocal('लॉग आउट', 'बाहेर पडा', 'Log out')}</button>` +
       `</div>`
     )
+
     if ($('#pfOpenLbBtn')) {
       $('#pfOpenLbBtn').onclick = () => openLeaderboard({ modal, $, auth, memberId, person, my })
     }
     const titleEl = $('#pfDashTitle')
-    if (titleEl) titleEl.textContent = person.guest ? trLocal('मेरी जाप यात्रा (अनाम)', 'माझी जप यात्रा (अनामिक)', 'My Jap Journey (Guest)') : person.name
+    if (titleEl) titleEl.textContent = person.guest ? trLocal('मेरा जप (बिना नाम)', 'माझा जप (नावाशिवाय)', 'My Jap (Guest)') : person.name
+
+    const renameForm = $('#pfRenameForm')
+    if (renameForm) {
+      renameForm.onsubmit = async e => {
+        e.preventDefault()
+        const nextName = String($('#pfRenameInput')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
+        if (!/\p{L}/u.test(nextName)) {
+          if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal('सही नाम लिखें।', 'योग्य नाव लिहा.', 'Enter a valid name.')
+          return
+        }
+        try {
+          const updated = await auth.updateMemberName(memberId, nextName)
+          if (updated) {
+            localStorage.setItem('jaiMemberName', updated.name)
+            if (titleEl) titleEl.textContent = updated.name
+            onNameUpdated?.(updated)
+            if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal('नाम सेव हो गया।', 'नाव सेव्ह झाले.', 'Name updated.')
+          }
+        } catch {
+          if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal('नाम बदल नहीं पाया। फिर कोशिश करें।', 'नाव बदलता आले नाही. पुन्हा प्रयत्न करा.', 'Could not update name. Retry.')
+        }
+      }
+    }
 
     document.querySelectorAll('[data-cert-m]').forEach(btn => {
       btn.onclick = async () => {
@@ -292,9 +358,9 @@ window.japPlatform = (() => {
         const m = Number(btn.getAttribute('data-cert-m') || 11)
         try {
           const out = await downloadCertificatePng({ auth, person, memberId, sum, milestoneMalas: m, clockOffset: offset })
-          if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal(`प्रमाण पत्र डाउनलोड हुआ · ID: ${out.certId}`, `प्रमाणपत्र डाउनलोड झाले · ID: ${out.certId}`, `Downloaded · ID: ${out.certId}`)
+          if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal(`सर्टिफिकेट डाउनलोड हुआ · ID: ${out.certId}`, `सर्टिफिकेट डाउनलोड झाले · ID: ${out.certId}`, `Downloaded · ID: ${out.certId}`)
         } catch {
-          if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal('डाउनलोड में समस्या आई।', 'डाउनलोड करताना त्रुटी.', 'Could not generate certificate.')
+          if ($('#pfDashMsg')) $('#pfDashMsg').textContent = trLocal('डाउनलोड नहीं हो पाया। फिर कोशिश करें।', 'डाउनलोड झाले नाही. पुन्हा प्रयत्न करा.', 'Could not generate certificate.')
         } finally {
           btn.disabled = false
         }
@@ -321,8 +387,8 @@ window.japPlatform = (() => {
         }
         if ($('#pfDashMsg')) {
           $('#pfDashMsg').textContent = lbChk.checked
-            ? trLocal('लीडरबोर्ड सहमति चालू है।', 'लीडरबोर्ड संमती सुरू आहे.', 'Leaderboard visibility enabled.')
-            : trLocal('लीडरबोर्ड से नाम हटा दिया गया।', 'लीडरबोर्डवरून नाव काढले.', 'Removed from public leaderboard.')
+            ? trLocal('आपका नाम लिस्ट में दिखेगा।', 'तुमचे नाव यादीत दिसेल.', 'Shown in Top Ram Bhakts.')
+            : trLocal('लिस्ट से नाम हटा दिया गया।', 'यादीतून नाव काढले.', 'Removed from Top Ram Bhakts.')
         }
       }
     }
@@ -331,8 +397,8 @@ window.japPlatform = (() => {
     if ($('#pfShareDash')) {
       $('#pfShareDash').onclick = () => {
         const msg = trLocal(
-          `मैंने अब तक ${fmt(sum)} राम नाम जप (${fmt(malas)} पूर्ण माला) पूरे किए हैं। आप भी जुड़ें: https://amit-dube.vercel.app/jap.html`,
-          `मी आतापर्यंत ${fmt(sum)} रामनाम जप (${fmt(malas)} पूर्ण माळा) केले आहेत. तुम्हीही सहभागी व्हा: https://amit-dube.vercel.app/jap.html`,
+          `मैंने अब तक ${fmt(sum)} राम नाम जप (${fmt(malas)} पूरी माला) किए हैं। आप भी जुड़ें: https://amit-dube.vercel.app/jap.html`,
+          `मी आतापर्यंत ${fmt(sum)} रामनाम जप (${fmt(malas)} पूर्ण माळा) केले आहेत. तुम्हीही या: https://amit-dube.vercel.app/jap.html`,
           `I have completed ${fmt(sum)} Ram Naam Jap (${fmt(malas)} Malas). Join us: https://amit-dube.vercel.app/jap.html`
         )
         const a = document.createElement('a')
@@ -349,30 +415,34 @@ window.japPlatform = (() => {
     const cur = getPersonalSankalp()
     const currentMalas = Math.floor(Number(sum || 0) / 108)
     const doneInPlan = cur ? Math.max(0, currentMalas - Math.floor((cur.startSum || 0) / 108)) : 0
-    const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
+    const largeOn = isLargeTextEnabled()
     modal(
-      diyaHead +
-      `<h2>${trLocal('एक करोड़ एवं मेरा संकल्प', 'एक कोटी व माझा संकल्प', 'Collective & Personal Sankalp')}</h2>` +
+      diyaHeaderSvg() +
+      `<h2>${trLocal('एक करोड़ और मेरा संकल्प', 'एक कोटी आणि माझा संकल्प', '1 Crore & My Sankalp')}</h2>` +
       `<div class="v17-sankalp-eq"><span>${trLocal('१ करोड़ राम नाम =', '१ कोटी रामनाम =', '1 Crore Ram Naam =')}</span><strong>92,592 ${trLocal('माला', 'माळा', 'Malas')} + 64 ${trLocal('जप', 'जप', 'Jap')}</strong></div>` +
       (sankalpDetailHtml || '') +
       `<hr style="border:0;border-top:1px solid rgba(255,214,132,.25);margin:10px 0">` +
-      `<p style="font-size:13px;color:#ffe29b;margin:0 0 6px">${trLocal('मेरा व्यक्तिगत संकल्प (माला)', 'माझा वैयक्तिक संकल्प (माळा)', 'Personal Sankalp (Malas)')}</p>` +
-      (cur ? `<p style="font-size:12.5px;margin:0 0 8px">${trLocal('वर्तमान लक्ष्य', 'सध्याचे उद्दिष्ट', 'Current target')}: <b>${fmt(doneInPlan)} / ${fmt(cur.targetMalas)}</b> ${trLocal('माला', 'माळा', 'Malas')}</p>` : '') +
+      `<p style="font-size:13.5px;color:#ffe29b;margin:0 0 6px">${trLocal('मेरा संकल्प (माला में)', 'माझा संकल्प (माळांमध्ये)', 'My Sankalp (Malas)')}</p>` +
+      (cur ? `<p style="font-size:13px;margin:0 0 8px">${trLocal('आज का लक्ष्य', 'आजचे लक्ष्य', 'Current target')}: <b>${fmt(doneInPlan)} / ${fmt(cur.targetMalas)}</b> ${trLocal('माला', 'माळा', 'Malas')}</p>` : '') +
       `<div class="pf-presets">${SANKALP_PRESETS.map(v => `<button type="button" data-sk="${v}" class="${cur?.targetMalas === v ? 'is-on' : ''}">${fmt(v)}</button>`).join('')}</div>` +
-      `<form id="pfSkForm" style="display:flex;gap:6px;margin-top:6px"><input id="pfSkCustom" type="number" min="1" max="100000" placeholder="${trLocal('अपना लक्ष्य लिखें', 'स्वतःचे उद्दिष्ट लिहा', 'Custom Malas')}"><button type="submit">${trLocal('सहेजें', 'जतन करा', 'Save')}</button></form>` +
+      `<form id="pfSkForm" style="display:flex;gap:6px;margin-top:6px"><input id="pfSkCustom" type="number" min="1" max="100000" placeholder="${trLocal('अपना लक्ष्य लिखें', 'स्वतःचे लक्ष्य लिहा', 'Custom Malas')}"><button type="submit">${trLocal('सेव करें', 'सेव्ह करा', 'Save')}</button></form>` +
       `<div id="pfSkMsg" class="auth-err-text"></div>` +
+      `<label class="pf-consent v19-a11y-row"><input type="checkbox" id="pfLargeText" ${largeOn ? 'checked' : ''}><span><b>${trLocal('बड़े अक्षर', 'मोठे अक्षर', 'Larger text')}</b> — ${trLocal('पढ़ने में आसान बड़ा टेक्स्ट और बड़े बटन', 'वाचायला सोपे मोठे अक्षर आणि बटणे', 'Easy-to-read larger text & buttons')}</span></label>` +
       (languagesHtml || '') +
       `<div class="btn-group">` +
-        (onOpenLeaderboard ? `<button type="button" id="pfSkLbBtn">${trLocal('शीर्ष भक्त (लीडरबोर्ड)', 'शीर्ष भक्त (लीडरबोर्ड)', 'Top Bhakts (Leaderboard)')}</button>` : '') +
-        `<a href="live.html">${trLocal('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Live LED Screen')}</a><a href="?screen">${trLocal('QR मोड', 'QR मोड', 'QR Mode')}</a></div>`
+        (onOpenLeaderboard ? `<button type="button" id="pfSkLbBtn">${trLocal('टॉप राम भक्त', 'टॉप राम भक्त', 'Top Ram Bhakts')}</button>` : '') +
+        `<a href="live.html">${trLocal('बड़ी स्क्रीन', 'मोठी स्क्रीन', 'Live LED Screen')}</a><a href="?screen">${trLocal('QR मोड', 'QR मोड', 'QR Mode')}</a></div>`
     )
+    if ($('#pfLargeText')) {
+      $('#pfLargeText').onchange = e => setLargeTextEnabled(e.target.checked)
+    }
     if ($('#pfSkLbBtn')) $('#pfSkLbBtn').onclick = () => onOpenLeaderboard?.()
     document.querySelectorAll('[data-sk]').forEach(b => {
       b.onclick = () => {
         const val = Number(b.getAttribute('data-sk') || 11)
         savePersonalSankalp(val, sum)
         document.querySelectorAll('[data-sk]').forEach(x => x.classList.toggle('is-on', x === b))
-        if ($('#pfSkMsg')) $('#pfSkMsg').textContent = trLocal(`${fmt(val)} माला का संकल्प सहेजा गया।`, `${fmt(val)} माळांचा संकल्प जतन झाला.`, `Sankalp saved: ${fmt(val)} Malas.`)
+        if ($('#pfSkMsg')) $('#pfSkMsg').textContent = trLocal(`${fmt(val)} माला का संकल्प सेव हुआ।`, `${fmt(val)} माळांचा संकल्प सेव्ह झाला.`, `Saved: ${fmt(val)} Malas.`)
       }
     })
     const form = $('#pfSkForm')
@@ -382,7 +452,7 @@ window.japPlatform = (() => {
         const v = Number($('#pfSkCustom')?.value || 0)
         if (!Number.isFinite(v) || v < 1) return
         savePersonalSankalp(v, sum)
-        if ($('#pfSkMsg')) $('#pfSkMsg').textContent = trLocal(`${fmt(Math.floor(v))} माला का संकल्प सहेजा गया।`, `${fmt(Math.floor(v))} माळांचा संकल्प जतन झाला.`, `Sankalp saved: ${fmt(Math.floor(v))} Malas.`)
+        if ($('#pfSkMsg')) $('#pfSkMsg').textContent = trLocal(`${fmt(Math.floor(v))} माला का संकल्प सेव हुआ।`, `${fmt(Math.floor(v))} माळांचा संकल्प सेव्ह झाला.`, `Saved: ${fmt(Math.floor(v))} Malas.`)
       }
     }
     bindLang?.()
@@ -392,15 +462,16 @@ window.japPlatform = (() => {
     let tab = 'today'
     const render = async () => {
       modal(
-        `<h2>${trLocal('शीर्ष राम भक्त', 'शीर्ष राम भक्त', 'Top Ram Bhakts')}</h2>` +
+        diyaHeaderSvg() +
+        `<h2>${trLocal('टॉप राम भक्त', 'टॉप राम भक्त', 'Top Ram Bhakts')}</h2>` +
         `<div class="pf-tabs">` +
           `<button type="button" data-lb-tab="today" class="${tab === 'today' ? 'is-on' : ''}">${trLocal('आज', 'आज', 'Today')}</button>` +
-          `<button type="button" data-lb-tab="all" class="${tab === 'all' ? 'is-on' : ''}">${trLocal('कुल', 'एकूण', 'All-Time')}</button>` +
-          `<button type="button" data-lb-tab="me" class="${tab === 'me' ? 'is-on' : ''}">${trLocal('मेरी स्थिति', 'माझी स्थिती', 'My Rank')}</button>` +
+          `<button type="button" data-lb-tab="all" class="${tab === 'all' ? 'is-on' : ''}">${trLocal('कुल', 'एकूण', 'Total')}</button>` +
+          `<button type="button" data-lb-tab="me" class="${tab === 'me' ? 'is-on' : ''}">${trLocal('मेरी रैंक', 'माझी रँक', 'My Rank')}</button>` +
         `</div>` +
-        `<div id="pfLbList"><p style="font-size:13px">${trLocal('लोड हो रहा है…', 'लोड होत आहे…', 'Loading…')}</p></div>` +
+        `<div id="pfLbList"><p style="font-size:13.5px">${trLocal('खुल रहा है…', 'उघडत आहे…', 'Loading…')}</p></div>` +
         `<div id="pfFeedBox" style="margin-top:10px"></div>` +
-        `<p style="font-size:11px;color:#e7c9aa;margin-top:8px">${trLocal('गोपनीयता: किसी का फ़ोन नंबर या ईमेल कभी प्रदर्शित नहीं होता। केवल सहमति वाले श्रद्धालु दिखते हैं।', 'गोपनीयता: कोणाचाही मोबाईल क्रमांक किंवा ईमेल कधीही दिसत नाही.', 'Privacy: Phone numbers and emails are never shown. Only consenting devotees appear.')}</p>`
+        `<p style="font-size:11.5px;color:#e7c9aa;margin-top:8px">${trLocal('किसी का मोबाइल नंबर कभी नहीं दिखता। सिर्फ अनुमति देने वाले भक्त दिखते हैं।', 'कोणाचाही मोबाईल नंबर कधीही दिसत नाही.', 'Phone numbers are never shown. Only devotees who opted in appear.')}</p>`
       )
       document.querySelectorAll('[data-lb-tab]').forEach(btn => {
         btn.onclick = () => {
@@ -412,115 +483,178 @@ window.japPlatform = (() => {
       const box = $('#pfLbList')
       if (!box) return
       if (!auth?.getPublicLeaderboard) {
-        box.textContent = trLocal('लीडरबोर्ड अभी उपलब्ध नहीं है।', 'लीडरबोर्ड सध्या उपलब्ध नाही.', 'Leaderboard unavailable.')
+        box.innerHTML = `<p style="font-size:13.5px;color:#f3d8b8">${trLocal('लिस्ट अभी कनेक्ट हो रही है।', 'यादी आत्ता जोडली जात आहे.', 'Leaderboard unavailable right now.')}</p><button type="button" id="pfLbRetry" class="primary">${trLocal('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Retry')}</button>`
+        if ($('#pfLbRetry')) $('#pfLbRetry').onclick = () => render()
         return
       }
-      const [rows, feed] = await Promise.all([
-        auth.getPublicLeaderboard(tab === 'today' ? 'today' : 'all', 25),
-        auth.getRecentActivity ? auth.getRecentActivity(5) : Promise.resolve([]),
-      ])
-      if (tab === 'me') {
-        const stats = my()
-        const rankId=memberId?await auth.rankKey().catch(()=>''):'';const idx=rankId?rows.findIndex(r=>r.id===rankId):-1
-        box.innerHTML =
-          `<div class="pf-kpi-grid">` +
-            `<div class="pf-kpi"><b>${idx >= 0 ? '#' + (idx + 1) : '—'}</b><span>${trLocal('मेरा स्थान', 'माझा क्रमांक', 'My Rank')}</span></div>` +
-            `<div class="pf-kpi"><b>${fmt(stats.sum || 0)}</b><span>${trLocal('मेरा कुल जप', 'माझा एकूण जप', 'My Total Jap')}</span></div>` +
-          `</div>` +
-          `<p style="font-size:12px;color:#f3d8b8">${person ? (getLeaderboardConsent() ? trLocal('आपकी सहमति चालू है।', 'तुमची संमती सुरू आहे.', 'Leaderboard consent is ON.') : trLocal('आपकी सहमति बंद है। मेरी साधना से चालू करें।', 'संमती बंद आहे.', 'Consent is OFF. Enable it in My Journey.')) : trLocal('रैंक देखने के लिए पहले जुड़ें।', 'क्रमांक पाहण्यासाठी प्रथम सहभागी व्हा.', 'Join first to see your rank.')}</p>`
-      } else if (!rows.length) {
-        box.innerHTML =
-          `<div class="v17-lb-empty">` +
-          `<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M18 76h84M26 76V52l12-12V28l6-12 6 12v12l10-10L70 40V28l6-12 6 12v12l12 12v24" fill="none" stroke="#ffe5a5" stroke-width="2" stroke-linejoin="round"/><path d="M60 44c5 6 6 14 0 21-6-7-5-15 0-21zm0 21c-8-2-12-8-12-14 5 1 10 6 12 14zm0 0c8-2 12-8 12-14-5 1-10 6-12 14z" fill="#f3a52c" stroke="#ffe5a5" stroke-width="1"/></svg>` +
-          `<p>${trLocal('अभी कोई सहमति वाली प्रविष्टि नहीं है। पहले भक्त बनें!', 'अजून कोणतीही नोंद नाही.', 'No consenting entries yet. Be the first!')}</p>` +
-          `</div>`
-      } else {
-        box.innerHTML = rows.slice(0, 10).map((r, i) => {
-          const val = tab === 'today' ? r.todayJap : r.totalJap
-          const rankClass = i < 3 ? ` rank-${i + 1}` : ''
-          return `<div class="pf-lb-row${rankClass}"><span class="pf-lb-rank">${i + 1}</span><span class="pf-lb-name">${esc(r.displayName)}</span><span class="pf-lb-val">${fmt(val)}</span></div>`
-        }).join('')
-      }
+      try {
+        const [rows, feed] = await Promise.all([
+          auth.getPublicLeaderboard(tab === 'today' ? 'today' : 'all', 25),
+          auth.getRecentActivity ? auth.getRecentActivity(5) : Promise.resolve([]),
+        ])
+        if (tab === 'me') {
+          const stats = my()
+          const rankId = memberId ? await auth.rankKey().catch(() => '') : ''
+          const idx = rankId ? rows.findIndex(r => r.id === rankId) : -1
+          box.innerHTML =
+            `<div class="pf-kpi-grid">` +
+              `<div class="pf-kpi"><b>${idx >= 0 ? '#' + (idx + 1) : '—'}</b><span>${trLocal('मेरी रैंक', 'माझी रँक', 'My Rank')}</span></div>` +
+              `<div class="pf-kpi"><b>${fmt(stats.sum || 0)}</b><span>${trLocal('मेरा कुल जप', 'माझा एकूण जप', 'My Total Jap')}</span></div>` +
+            `</div>` +
+            `<p style="font-size:12.5px;color:#f3d8b8">${person ? (getLeaderboardConsent() ? trLocal('आपका नाम लिस्ट में चालू है।', 'तुमचे नाव यादीत सुरू आहे.', 'Visible in Top Ram Bhakts.') : trLocal('मेरा जप से जाकर नाम दिखाना चालू करें।', 'माझा जप मधून नाव दाखवणे सुरू करा.', 'Enable visibility in My Jap.')) : trLocal('रैंक देखने के लिए पहले जुड़ें।', 'रँक पाहण्यासाठी आधी जोडा.', 'Join first to see your rank.')}</p>`
+        } else if (!rows.length) {
+          box.innerHTML =
+            `<div class="v17-lb-empty">` +
+            `<svg viewBox="0 0 120 96" aria-hidden="true"><path d="M18 76h84M26 76V52l12-12V28l6-12 6 12v12l10-10L70 40V28l6-12 6 12v12l12 12v24" fill="none" stroke="#ffe5a5" stroke-width="2" stroke-linejoin="round"/><path d="M60 44c5 6 6 14 0 21-6-7-5-15 0-21zm0 21c-8-2-12-8-12-14 5 1 10 6 12 14zm0 0c8-2 12-8 12-14-5 1-10 6-12 14z" fill="#f3a52c" stroke="#ffe5a5" stroke-width="1"/></svg>` +
+            `<p>${trLocal('अभी कोई नाम नहीं जुड़ा है। पहले भक्त बनें!', 'अजून कोणी जोडलेले नाही.', 'No entries yet. Be the first!')}</p>` +
+            `</div>`
+        } else {
+          box.innerHTML = rows.slice(0, 10).map((r, i) => {
+            const val = tab === 'today' ? r.todayJap : r.totalJap
+            const rankClass = i < 3 ? ` rank-${i + 1}` : ''
+            return `<div class="pf-lb-row${rankClass}"><span class="pf-lb-rank">${i + 1}</span><span class="pf-lb-name">${esc(r.displayName)}</span><span class="pf-lb-val">${fmt(val)}</span></div>`
+          }).join('')
+        }
 
-      const feedBox = $('#pfFeedBox')
-      if (feedBox && feed.length) {
-        feedBox.innerHTML = `<p style="font-size:11.5px;color:#ffdca3;margin:4px 0">${trLocal('ताज़ा संकल्प उपलब्धियाँ', 'ताज्या कामगिरी', 'Recent Real Milestones')}</p>` +
-          feed.map(f => `<div style="font-size:12px;color:#f5dfc5;padding:3px 0">${esc(f.displayName)} · ${fmt(f.milestoneMalas)} ${trLocal('माला पूर्ण', 'माळा पूर्ण', 'Malas completed')}</div>`).join('')
+        const feedBox = $('#pfFeedBox')
+        if (feedBox && feed.length) {
+          feedBox.innerHTML = `<p style="font-size:12px;color:#ffdca3;margin:4px 0">${trLocal('ताज़ा पूरी माला', 'ताज्या पूर्ण माळा', 'Recent Milestones')}</p>` +
+            feed.map(f => `<div style="font-size:12.5px;color:#f5dfc5;padding:3px 0">${esc(f.displayName)} · ${fmt(f.milestoneMalas)} ${trLocal('पूरी माला', 'पूर्ण माळा', 'Malas done')}</div>`).join('')
+        }
+      } catch {
+        box.innerHTML = `<p style="font-size:13.5px;color:#f3d8b8">${trLocal('लिस्ट खुल नहीं पाई।', 'यादी उघडली नाही.', 'Could not load leaderboard.')}</p><button type="button" id="pfLbRetry" class="primary">${trLocal('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Retry')}</button>`
+        if ($('#pfLbRetry')) $('#pfLbRetry').onclick = () => render()
       }
     }
     await render()
   }
 
-  function checkOtpRateLimit(record=false) {
-    try {
-      const now = Date.now()
-      const log = JSON.parse(localStorage.getItem(OTP_LOG_KEY) || '[]').filter(t => now - t < 86400000)
-      if (log.filter(t=>now-t<900000).length>=3 || log.length>=5)return false
-      if(!record)return !log.some(t=>now-t<60000)
-      log.push(now)
-      localStorage.setItem(OTP_LOG_KEY, JSON.stringify(log))
-      return true
-    } catch {
-      return true
+  // Personalised Animated Welcome Screen (shown once per explicit OTP login, never on refresh/restore)
+  function showWelcomeScreen({ modal, $, member, clockOffset = 0, soundEnabled = false, onContinue }) {
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const name = esc(String(member?.name || trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt')).slice(0, 48))
+    const totalJap = Number(member?.totalJap || 0)
+    const malas = Math.floor(totalJap / 108)
+    const isReturning = !member?.isNewMember && totalJap > 0
+    const todayD = istDay(0, clockOffset)
+    const isEventWindow = todayD >= '2027-01-22' && todayD <= '2027-01-30'
+
+    const greeting = trLocal(`जय श्री राम, ${name} जी!`, `जय श्री राम, ${name} जी!`, `Jai Shri Ram, ${name}!`)
+    const subline = isReturning
+      ? trLocal('आपका फिर से स्वागत है। चलिए वहीं से जप आगे बढ़ाएं।', 'तुमचे पुन्हा स्वागत आहे. चला तिथूनच जप पुढे नेऊया.', 'Welcome back. Let us continue your Jap.')
+      : isEventWindow
+        ? trLocal('एक करोड़ राम नाम जप में जुड़ने के लिए धन्यवाद।', 'एक कोटी रामनाम जपात सहभागी झाल्याबद्दल धन्यवाद.', 'Thank you for joining the 1 Crore Ram Naam Jap.')
+        : trLocal('अभी अभ्यास चल रहा है। 22 जनवरी से मुख्य जप शुरू होगा।', 'सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.', 'Practice is open now. Official counting starts on 22 Jan.')
+
+    const progressHtml = isReturning
+      ? `<div class="v19-wel-stats"><div><b>${fmt(totalJap)}</b><span>${trLocal('आपके अब तक के जप', 'तुमचे आतापर्यंतचे जप', 'Your Jap so far')}</span></div><div><b>${fmt(malas)}</b><span>${trLocal('पूरी माला', 'पूर्ण माळा', 'Malas done')}</span></div></div>`
+      : `<div class="v19-wel-pill">${trLocal('108 जप = 1 पूरी माला', '108 जप = 1 पूर्ण माळ', '108 Jap = 1 Mala')}</div>`
+
+    const petalsHtml = reduced ? '' : Array.from({ length: 14 }, (_, i) =>
+      `<i class="v19-wel-petal" style="left:${(i * 29 + 6) % 94}%;animation-delay:${(i * 0.14).toFixed(2)}s" aria-hidden="true"></i>`
+    ).join('')
+
+    if (soundEnabled) {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)()
+        const o = ac.createOscillator()
+        const g = ac.createGain()
+        o.type = 'sine'
+        o.frequency.value = 528
+        g.gain.value = 0.04
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 1.1)
+        o.connect(g).connect(ac.destination)
+        o.start()
+        o.stop(ac.currentTime + 1.15)
+      } catch {}
     }
+
+    modal(
+      `<div class="v19-welcome${reduced ? ' is-still' : ''}" role="region" aria-label="${greeting}">` +
+        `<div class="v19-wel-glow" aria-hidden="true"></div>` +
+        `<div class="v19-wel-mandala" aria-hidden="true"></div>` +
+        petalsHtml +
+        `<div class="v19-wel-diya" aria-hidden="true">` +
+          `<svg viewBox="0 0 120 68"><path d="M20 44Q60 64 100 44Q80 34 60 36Q40 34 20 44Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="2"/><path d="M60 34Q48 19 60 4Q72 19 60 34Z" fill="#fff6be"/></svg>` +
+        `</div>` +
+        `<h2 class="v19-wel-title">${greeting}</h2>` +
+        `<p class="v19-wel-sub">${subline}</p>` +
+        progressHtml +
+        `<div class="v19-wel-host" aria-hidden="true"><img src="portrait.webp" alt=""><span>${trLocal('आयोजक: अमित ओमप्रकाश दुबे जी', 'आयोजक: अमित ओमप्रकाश दुबे जी', 'Organiser: Amit Omprakash Dube Ji')}</span></div>` +
+        `<div class="v19-wel-actions">` +
+          `<button type="button" id="v19WelGo" class="v19-wel-cta">${isReturning ? trLocal('जप जारी रखें', 'जप सुरू ठेवा', 'Continue Jap') : trLocal('जप शुरू करें', 'जप सुरू करा', 'Start Jap')}</button>` +
+          `<button type="button" id="v19WelSkip" class="v19-wel-skip">${trLocal('आगे बढ़ें', 'पुढे जा', 'Skip')}</button>` +
+        `</div>` +
+      `</div>`
+    )
+
+    const done = () => onContinue?.()
+    if ($('#v19WelGo')) $('#v19WelGo').onclick = done
+    if ($('#v19WelSkip')) $('#v19WelSkip').onclick = done
   }
 
-  function openOtpModal({ modal, $, auth, reconnect, local, onJoined }) {
+  function openOtpModal({ modal, $, auth, reconnect, local, onJoined, onAnon, clockOffset = 0, soundEnabled = false }) {
     const savedName = localStorage.getItem('jaiMemberName') || ''
     const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
     let confirmation = null
     let pendingName = savedName
     let pendingPhone10 = normalizePhone10Local(savedPhone)
+    let pendingConsent = false
     let cooldownTimer = null
+    let verifyBusy = false
+    let resendBusy = false
+
+    const stopTimer = () => {
+      if (cooldownTimer) {
+        clearInterval(cooldownTimer)
+        cooldownTimer = null
+      }
+    }
 
     const showStep1 = (prefillErr = '') => {
-      clearInterval(cooldownTimer)
-      const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
+      stopTimer()
       modal(
-        diyaHead +
-        `<h2>${trLocal('श्री राम नाम जप से जुड़ें', 'श्री रामनाम जपात सहभागी व्हा', 'Join Shri Ram Naam Jap')}</h2>` +
-        `<form id="pfOtpForm">` +
-          `<label>${trLocal('पूरा नाम', 'पूर्ण नाव', 'Full name')}<input id="pfName" required maxlength="70" autocomplete="name" value="${esc(pendingName)}" placeholder="${trLocal('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Rajesh Sharma')}"></label>` +
-          `<label>${trLocal('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Indian mobile (+91)')}<input id="pfPhone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" value="${esc(pendingPhone10)}" placeholder="9876543210"></label>` +
-          `<label class="pf-consent"><input type="checkbox" id="pfConsent"><span>${trLocal('मैं एक करोड़ राम नाम जप संकल्प और गोपनीयता नियम स्वीकार करता/करती हूँ।', 'मी संकल्प व गोपनीयता नियम स्वीकार करतो/करते.', 'I agree to the Sankalp & privacy terms.')}</span></label>` +
-          `<div id="pfOtpErr" class="auth-err-text">${esc(prefillErr)}</div>` +
-          `<button type="submit" id="pfSendOtp" class="primary">${trLocal('OTP भेजें (SMS सत्यापन)', 'OTP पाठवा (SMS पडताळणी)', 'Send OTP (SMS Verify)')}</button>` +
-          `<p style="font-size:11.5px;color:#e8cba4;margin:4px 0 6px">${trLocal('तुरंत जुड़ें (बिना OTP) अलग सत्र बनाता है — फ़ोन इतिहास पुनः प्राप्त करने के लिए OTP आवश्यक है।', 'त्वरित प्रवेश वेगळे सत्र तयार करतो — इतिहासासाठी OTP आवश्यक आहे.', 'Quick Join creates an isolated session — Phone OTP is required to restore verified phone history.')}</p>` +
-          `<button type="button" id="pfQuickJoin">${trLocal('तुरंत जुड़ें (बिना OTP)', 'लगेच सहभागी व्हा (OTP शिवाय)', 'Quick Join (No OTP)')}</button>` +
-          `<button type="button" id="pfAnonJoin">${trLocal('बिना नाम व नंबर के जप करें', 'नाव व नंबरशिवाय जप करा', 'Continue Anonymously')}</button>` +
+        diyaHeaderSvg() +
+        `<h2>${trLocal('मोबाइल नंबर से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number')}</h2>` +
+        `<p class="v17-dlg-sub">${trLocal('अपना नाम और मोबाइल नंबर डालें। SMS पर 6 अंकों का OTP आएगा।', 'तुमचे नाव आणि मोबाईल नंबर टाका. SMS वर 6 अंकी OTP येईल.', 'Enter your name and mobile number. We will send a 6-digit SMS OTP.')}</p>` +
+        `<form id="pfOtpForm" novalidate>` +
+          `<label>${trLocal('आपका नाम', 'तुमचे नाव', 'Your name')}<input id="pfName" required maxlength="70" autocomplete="name" value="${esc(pendingName)}" placeholder="${trLocal('अपना पूरा नाम लिखें', 'तुमचे पूर्ण नाव लिहा', 'Enter your full name')}"></label>` +
+          `<label>${trLocal('मोबाइल नंबर', 'मोबाईल नंबर', 'Mobile number')}` +
+            `<div class="v19-phone-wrap"><span class="v19-cc" aria-hidden="true">+91</span><input id="pfPhone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" value="${esc(pendingPhone10)}" placeholder="${trLocal('10 अंकों का नंबर', '10 अंकी नंबर', '10-digit number')}"></div>` +
+          `</label>` +
+          `<label class="pf-consent"><input type="checkbox" id="pfConsent" ${pendingConsent ? 'checked' : ''}><span>${trLocal('मैं गोपनीयता नियम से सहमत हूँ। मेरा मोबाइल नंबर कभी किसी को नहीं दिखेगा।', 'मी गोपनीयता नियमांशी सहमत आहे. माझा नंबर कोणालाही दिसणार नाही.', 'I agree to the privacy terms. My mobile number will never be shown publicly.')} <button type="button" id="pfPrivacyBtn" class="v19-inline-link">${trLocal('पढ़ें', 'वाचा', 'Read')}</button></span></label>` +
+          `<div id="pfPrivacyBox" class="v19-privacy-box" hidden>${trLocal('आपका मोबाइल नंबर सिर्फ आपके जप को सुरक्षित रखने और दूसरे फोन पर वापस पाने के लिए उपयोग होता है। यह किसी विज्ञापन या पब्लिक लिस्ट में कभी नहीं दिखाया जाता।', 'तुमचा नंबर फक्त तुमचा जप जतन करण्यासाठी वापरला जातो. तो सार्वजनिक यादीत कधीही दिसत नाही.', 'Your mobile number is only used to verify and restore your Jap across devices. It is never displayed publicly or sold.')}</div>` +
+          `<p class="v19-fb-note">${trLocal('OTP भेजने के लिए सुरक्षित मोबाइल वेरिफिकेशन इस्तेमाल होगा।', 'OTP पाठवण्यासाठी सुरक्षित मोबाईल वेरिफिकेशन वापरले जाईल.', 'Secure phone verification is used to send your OTP.')}</p>` +
+          `<div id="pfOtpErr" class="auth-err-text" role="alert">${esc(prefillErr)}</div>` +
+          `<button type="submit" id="pfSendOtp" class="primary v19-btn-full">${trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')}</button>` +
+          `<button type="button" id="pfAnonJoin" class="v19-link-btn">${trLocal('बिना नंबर के जप करें', 'नंबरशिवाय जप करा', 'Chant without number')}</button>` +
         `</form>`
       )
 
       const errEl = $('#pfOtpErr')
-      const quickJoin = async () => {
-        const name = String($('#pfName')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
-        const phone10 = normalizePhone10Local($('#pfPhone')?.value || '')
-        if (!$('#pfConsent')?.checked || !/\p{L}/u.test(name) || !phone10) {
-          if (errEl) errEl.textContent = trLocal('कृपया सही नाम और 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'कृपया योग्य नाव आणि 10-अंकी नंबर भरा.', 'Enter a valid name and 10-digit Indian phone number.')
-          return
-        }
-        if (local) {
-          onJoined({ memberId: phone10, name, phone: '+91' + phone10, guest: false, acks: {}, days: {} })
-          return
-        }
-        try {
-          if (!auth) auth=await reconnect()
-          if (!auth?.upsertMember) throw new Error('no-db')
-          const mem = await auth.upsertMember({ name, phone: "" })
-          localStorage.setItem('jaiMemberName', name)
-
-          onJoined(mem)
-        } catch {
-          if (errEl) errEl.textContent = trLocal('डेटाबेस से जुड़ने में समस्या आई। कृपया पुनः प्रयास करें।', 'डेटाबेसशी जोडणी होऊ शकली नाही.', 'Database connection unavailable. Please retry.')
+      const privBtn = $('#pfPrivacyBtn')
+      const privBox = $('#pfPrivacyBox')
+      if (privBtn && privBox) {
+        privBtn.onclick = e => {
+          e.preventDefault()
+          e.stopPropagation()
+          privBox.hidden = !privBox.hidden
         }
       }
 
-      if ($('#pfQuickJoin')) $('#pfQuickJoin').onclick = quickJoin
+      const phoneEl = $('#pfPhone')
+      if (phoneEl) {
+        phoneEl.addEventListener('input', () => {
+          const digits = phoneEl.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(0, 10)
+          if (phoneEl.value !== digits) phoneEl.value = digits
+        })
+      }
 
       if ($('#pfAnonJoin')) {
         $('#pfAnonJoin').onclick = async () => {
+          if (typeof onAnon === 'function') return onAnon()
           try {
-            if (!auth) auth=await reconnect()
+            if (!auth) auth = await reconnect()
             if (!local && !auth) throw Error('offline')
             const gid = 'guest_' + (crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2, 10))
             if (local || !auth?.upsertMember) {
@@ -530,7 +664,7 @@ window.japPlatform = (() => {
             const mem = await auth.upsertMember({ name: trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt'), phone: '', guestId: gid })
             onJoined(mem)
           } catch {
-            if (errEl) errEl.textContent = trLocal('अनाम सत्र शुरू करने में समस्या आई।', 'सत्र सुरू करण्यात अडचण.', 'Could not start anonymous session.')
+            if (errEl) errEl.textContent = trLocal('अभी शुरू नहीं हो पाया। फिर कोशिश करें।', 'आत्ता सुरू झाले नाही. पुन्हा प्रयत्न करा.', 'Could not start right now. Please retry.')
           }
         }
       }
@@ -541,90 +675,227 @@ window.japPlatform = (() => {
           e.preventDefault()
           pendingName = String($('#pfName')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
           pendingPhone10 = normalizePhone10Local($('#pfPhone')?.value || '')
-          if (!$('#pfConsent')?.checked) {
-            if (errEl) errEl.textContent = trLocal('कृपया नियम सहमति बॉक्स चुनें।', 'कृपया संमती निवडा.', 'Please accept the consent checkbox.')
+          pendingConsent = !!$('#pfConsent')?.checked
+
+          if (!/\p{L}/u.test(pendingName)) {
+            if (errEl) errEl.textContent = trLocal('कृपया अपना सही नाम लिखें।', 'कृपया तुमचे योग्य नाव लिहा.', 'Please enter your name.')
+            $('#pfName')?.focus()
             return
           }
-          if (!/\p{L}/u.test(pendingName) || !pendingPhone10) {
-            if (errEl) errEl.textContent = trLocal('कृपया सही नाम और 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'कृपया योग्य नाव आणि 10-अंकी नंबर भरा.', 'Enter a valid name and 10-digit Indian phone number.')
+          if (!pendingPhone10) {
+            if (errEl) errEl.textContent = trLocal('सही 10 अंकों का मोबाइल नंबर डालें।', 'योग्य 10 अंकी मोबाईल नंबर टाका.', 'Please enter a valid 10-digit mobile number.')
+            $('#pfPhone')?.focus()
             return
           }
-          if(form.dataset.busy)return
-          if(!auth){form.dataset.busy='1';try{auth=await reconnect()}finally{delete form.dataset.busy}}
-          if($('#pfSendOtp')?.disabled)return
-          if(!auth?.sendPhoneOtp){errEl.textContent=trLocal('कनेक्शन उपलब्ध नहीं है। फिर प्रयास करें।','जोडणी उपलब्ध नाही. पुन्हा प्रयत्न करा.','Connection unavailable. Please retry.');return}
-          if (!checkOtpRateLimit()) {
-            if(errEl)errEl.textContent=trLocal('कृपया प्रतीक्षा करें। एक मिनट में १, १५ मिनट में ३ और २४ घंटे में ५ SMS की सीमा है।','कृपया थांबा. १ मिनिटात १, १५ मिनिटांत ३ आणि २४ तासांत ५ SMS ची मर्यादा आहे.','Please wait. Limit of 1 SMS per minute, 3 per 15 minutes and 5 per day on this browser.')
+          if (!pendingConsent) {
+            if (errEl) errEl.textContent = trLocal('आगे बढ़ने के लिए सहमति बॉक्स पर टिक करें।', 'पुढे जाण्यासाठी संमती बॉक्सवर टिक करा.', 'Please tick the privacy agreement box.')
             return
           }
+
+          const rem = getOtpResendRemainingSec()
+          if (rem > 0) {
+            if (errEl) errEl.textContent = trLocal(`${rem} सेकंड बाद नया OTP मंगा सकते हैं।`, `${rem} सेकंदांनंतर नवीन OTP मागवता येईल.`, `Please wait ${rem}s before requesting another OTP.`)
+            return
+          }
+
+          if (form.dataset.busy) return
+          form.dataset.busy = '1'
           const sendBtn = $('#pfSendOtp')
-          if (sendBtn) sendBtn.disabled = true
-          if (errEl) errEl.textContent = trLocal('सुरक्षित SMS OTP भेजा जा रहा है…', 'SMS OTP पाठवत आहे…', 'Sending SMS OTP…')
+          if (sendBtn) {
+            sendBtn.disabled = true
+            sendBtn.textContent = trLocal('OTP भेज रहे हैं…', 'OTP पाठवत आहोत…', 'Sending OTP…')
+          }
+          if (errEl) errEl.textContent = ''
           try {
-            if (!auth) auth=await reconnect()
+            if (!auth) auth = await reconnect()
             const container = document.getElementById('recaptcha-container')
             if (!auth?.sendPhoneOtp || !container) throw Object.assign(new Error('no-otp'), { code: 'auth/operation-not-allowed' })
             confirmation = await auth.sendPhoneOtp(pendingPhone10, container)
-            checkOtpRateLimit(true)
+            startOtpResendCooldown()
             showStep2()
           } catch (err) {
-            if (sendBtn) sendBtn.disabled = false
+            if (sendBtn) {
+              sendBtn.disabled = false
+              sendBtn.textContent = trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')
+            }
             const l = typeof lang !== 'undefined' ? lang : 'hi'
-            const msg = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('SMS OTP अभी चालू नहीं है। कृपया "तुरंत जुड़ें (बिना OTP)" चुनें।', 'SMS OTP अद्याप सुरू नाही. लगेच सहभागी व्हा.', 'SMS OTP unavailable right now. Please use Quick Join.')
+            const msg = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('OTP नहीं जा पाया। फिर कोशिश करें।', 'OTP गेला नाही. पुन्हा प्रयत्न करा.', 'Could not send OTP. Please retry.')
             if (errEl) errEl.textContent = msg
+          } finally {
+            delete form.dataset.busy
           }
         }
       }
     }
 
     const showStep2 = () => {
-      let secs = 60
+      stopTimer()
+      verifyBusy = false
+      const remNow = getOtpResendRemainingSec()
+      const initSecs = remNow > 0 ? remNow : 60
+
       modal(
-        `<h2>${trLocal('6 अंकों का OTP डालें', '6-अंकी OTP भरा', 'Enter 6-Digit OTP')}</h2>` +
-        `<p style="font-size:13px;color:#ffdca3">${maskPhone(pendingPhone10)}</p>` +
-        `<form id="pfVerifyForm">` +
-          `<input id="pfCode" class="pf-otp-input" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required placeholder="------">` +
-          `<div id="pfVerErr" class="auth-err-text"></div>` +
-          `<button type="submit" id="pfVerBtn">${trLocal('सत्यापित करें और शुरू करें', 'पडताळा व सुरू करा', 'Verify & Start')}</button>` +
-          `<button type="button" id="pfResend" disabled>${trLocal(`पुनः भेजें (${secs}s)`, `पुन्हा पाठवा (${secs}s)`, `Resend (${secs}s)`)}</button>` +
-          `<button type="button" id="pfBack">${trLocal('नंबर बदलें', 'नंबर बदला', 'Change number')}</button>` +
+        diyaHeaderSvg() +
+        `<h2>${trLocal('OTP डालें', 'OTP टाका', 'Enter OTP')}</h2>` +
+        `<p class="v17-dlg-sub">${trLocal('6 अंकों का कोड इस नंबर पर भेजा गया:', '6 अंकी कोड या नंबरवर पाठवला:', 'We sent a 6-digit code to:')}<br><strong class="v19-otp-phone">+91 ${esc(pendingPhone10.slice(0, 5))} ${esc(pendingPhone10.slice(5))}</strong></p>` +
+        `<form id="pfVerifyForm" novalidate>` +
+          `<div class="v19-otp-boxes" id="pfOtpBoxes">` +
+            `<input id="pfCode" class="v19-otp-real" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="${trLocal('6 अंकों का OTP', '6 अंकी OTP', '6-digit OTP')}">` +
+            `<div class="v19-otp-visual" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>` +
+          `</div>` +
+          `<div id="pfVerErr" class="auth-err-text" role="alert"></div>` +
+          `<button type="submit" id="pfVerBtn" class="primary v19-btn-full">${trLocal('वेरिफाई करें', 'वेरिफाय करा', 'Verify OTP')}</button>` +
+          `<div class="v19-otp-links">` +
+            `<button type="button" id="pfResend" ${initSecs > 0 ? 'disabled' : ''}>${initSecs > 0 ? trLocal(`फिर भेजें (${initSecs}s)`, `पुन्हा पाठवा (${initSecs}s)`, `Resend (${initSecs}s)`) : trLocal('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')}</button>` +
+            `<span aria-hidden="true">·</span>` +
+            `<button type="button" id="pfBack">${trLocal('नंबर बदलें', 'नंबर बदला', 'Change number')}</button>` +
+          `</div>` +
         `</form>`
       )
-      cooldownTimer = setInterval(() => {
-        secs -= 1
-        const r = $('#pfResend')
-        if (!r) return clearInterval(cooldownTimer)
-        if (secs <= 0) {
-          clearInterval(cooldownTimer)
-          r.disabled = false
-          r.textContent = trLocal('OTP पुनः भेजें', 'OTP पुन्हा पाठवा', 'Resend OTP')
-        } else {
-          r.textContent = trLocal(`पुनः भेजें (${secs}s)`, `पुन्हा पाठवा (${secs}s)`, `Resend (${secs}s)`)
-        }
-      }, 1000)
 
-      if ($('#pfBack')) $('#pfBack').onclick = () => showStep1()
-      if ($('#pfResend')) $('#pfResend').onclick = () => showStep1()
+      const codeInput = $('#pfCode')
+      const boxesWrap = $('#pfOtpBoxes')
+      const slots = Array.from(document.querySelectorAll('.v19-otp-visual span'))
+      const verErr = $('#pfVerErr')
+      const verBtn = $('#pfVerBtn')
+      const resendBtn = $('#pfResend')
+
+      const paintBoxes = () => {
+        const val = String(codeInput?.value || '').replace(/\D/g, '').slice(0, 6)
+        if (codeInput && codeInput.value !== val) codeInput.value = val
+        slots.forEach((slot, i) => {
+          slot.textContent = val[i] || ''
+          slot.classList.toggle('is-filled', !!val[i])
+          slot.classList.toggle('is-active', document.activeElement === codeInput && i === Math.min(val.length, 5))
+        })
+      }
+
+      const startTimer = () => {
+        stopTimer()
+        const tick = () => {
+          const left = getOtpResendRemainingSec()
+          const r = $('#pfResend')
+          if (!r) return stopTimer()
+          if (left <= 0) {
+            stopTimer()
+            r.disabled = false
+            r.textContent = trLocal('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')
+          } else {
+            r.disabled = true
+            r.textContent = trLocal(`फिर भेजें (${left}s)`, `पुन्हा पाठवा (${left}s)`, `Resend (${left}s)`)
+          }
+        }
+        tick()
+        cooldownTimer = setInterval(tick, 1000)
+      }
+      startTimer()
+
+      const submitCode = async () => {
+        if (verifyBusy) return
+        const code = String(codeInput?.value || '').replace(/\D/g, '').slice(0, 6)
+        if (!confirmation?.verified && code.length !== 6) {
+          if (verErr) verErr.textContent = trLocal('6 अंकों का पूरा OTP डालें।', 'पूर्ण 6 अंकी OTP टाका.', 'Please enter all 6 digits.')
+          return
+        }
+        verifyBusy = true
+        if (verBtn) {
+          verBtn.disabled = true
+          verBtn.textContent = trLocal('जांच रहे हैं…', 'तपासत आहोत…', 'Verifying…')
+        }
+        if (verErr) verErr.textContent = ''
+        try {
+          if (!confirmation.verified) {
+            await auth.confirmPhoneOtp(confirmation, code)
+            confirmation.verified = true
+          }
+          const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
+          if (!mem) throw new Error('profile-missing')
+          localStorage.setItem('jaiMemberName', mem.name || pendingName)
+          localStorage.setItem('jaiMemberPhone', pendingPhone10)
+          stopTimer()
+          showWelcomeScreen({
+            modal,
+            $,
+            member: mem,
+            clockOffset,
+            soundEnabled,
+            onContinue: () => onJoined(mem),
+          })
+        } catch (err) {
+          verifyBusy = false
+          if (verBtn) {
+            verBtn.disabled = false
+            verBtn.textContent = confirmation?.verified
+              ? trLocal('फिर से सेव करें', 'पुन्हा सेव्ह करा', 'Retry save')
+              : trLocal('वेरिफाई करें', 'वेरिफाय करा', 'Verify OTP')
+          }
+          if (boxesWrap && !confirmation?.verified) {
+            boxesWrap.classList.remove('is-shake')
+            void boxesWrap.offsetWidth
+            boxesWrap.classList.add('is-shake')
+          }
+          const l = typeof lang !== 'undefined' ? lang : 'hi'
+          if (confirmation?.verified) {
+            if (verErr) verErr.textContent = trLocal('OTP सही है, पर खाता सेव नहीं हुआ। फिर से सेव करें दबाएं।', 'OTP बरोबर आहे, पण खाते सेव्ह झाले नाही. पुन्हा प्रयत्न करा.', 'OTP verified, but profile save failed. Tap Retry save.')
+          } else {
+            if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('गलत OTP है। फिर कोशिश करें।', 'चुकीचा OTP आहे. पुन्हा प्रयत्न करा.', 'Wrong OTP. Please try again.')
+          }
+        }
+      }
+
+      if (codeInput) {
+        codeInput.addEventListener('input', () => {
+          paintBoxes()
+          if (codeInput.value.length === 6 && !confirmation?.verified) submitCode()
+        })
+        codeInput.addEventListener('focus', paintBoxes)
+        codeInput.addEventListener('blur', paintBoxes)
+        codeInput.addEventListener('paste', () => setTimeout(() => {
+          paintBoxes()
+          if (codeInput.value.length === 6 && !confirmation?.verified) submitCode()
+        }, 0))
+        setTimeout(() => { codeInput.focus(); paintBoxes() }, 80)
+      }
+
+      if ($('#pfBack')) {
+        $('#pfBack').onclick = () => {
+          stopTimer()
+          showStep1()
+        }
+      }
+
+      if (resendBtn) {
+        resendBtn.onclick = async () => {
+          if (resendBusy || getOtpResendRemainingSec() > 0) return
+          resendBusy = true
+          resendBtn.disabled = true
+          resendBtn.textContent = trLocal('भेज रहे हैं…', 'पाठवत आहोत…', 'Sending…')
+          if (verErr) verErr.textContent = ''
+          try {
+            if (!auth) auth = await reconnect()
+            const container = document.getElementById('recaptcha-container')
+            if (!auth?.sendPhoneOtp || !container) throw Object.assign(new Error('no-otp'), { code: 'auth/operation-not-allowed' })
+            confirmation = await auth.sendPhoneOtp(pendingPhone10, container)
+            startOtpResendCooldown()
+            if (codeInput) { codeInput.value = ''; paintBoxes(); codeInput.focus() }
+            if (verErr) verErr.textContent = trLocal('नया OTP भेज दिया गया है।', 'नवीन OTP पाठवला आहे.', 'New OTP sent.')
+            startTimer()
+          } catch (err) {
+            const l = typeof lang !== 'undefined' ? lang : 'hi'
+            if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('OTP फिर से नहीं जा पाया।', 'OTP पुन्हा गेला नाही.', 'Could not resend OTP.')
+            resendBtn.disabled = false
+            resendBtn.textContent = trLocal('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')
+          } finally {
+            resendBusy = false
+          }
+        }
+      }
+
       const vf = $('#pfVerifyForm')
       if (vf) {
-        vf.onsubmit = async e => {
+        vf.onsubmit = e => {
           e.preventDefault()
-          const code = String($('#pfCode')?.value || '').replace(/\D/g, '')
-          const verErr = $('#pfVerErr')
-          if ($('#pfVerBtn')) $('#pfVerBtn').disabled = true
-          try {
-            if(!confirmation.verified){await auth.confirmPhoneOtp(confirmation, code);confirmation.verified=true}
-            const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
-            localStorage.setItem('jaiMemberName', pendingName)
-
-            clearInterval(cooldownTimer)
-            onJoined(mem)
-          } catch (err) {
-            if ($('#pfVerBtn')) $('#pfVerBtn').disabled = false
-            const l = typeof lang !== 'undefined' ? lang : 'hi'
-            if(confirmation?.verified){if(verErr)verErr.textContent=trLocal('OTP सही है। खाता सहेजा नहीं गया। फिर प्रयास करें।','OTP बरोबर आहे. खाते जतन झाले नाही. पुन्हा प्रयत्न करा.','OTP verified. Profile save failed. Retry to finish.');return}
-            if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('गलत OTP। कृपया पुनः प्रयास करें।', 'चुकीचा OTP.', 'Invalid OTP code.')
-          }
+          submitCode()
         }
       }
     }
@@ -637,19 +908,23 @@ window.japPlatform = (() => {
     if (localStorage.getItem('jaiOneCroreCelebrated') === '1') return
     localStorage.setItem('jaiOneCroreCelebrated', '1')
     modalFn?.(
-      `<div class="pf-cel-banner">॥ संकल्प पूर्ण हुआ ॥</div>` +
-      `<h2>${trLocal('एक करोड़ राम नाम जप पूर्ण!', 'एक कोटी रामनाम जप पूर्ण!', 'One Crore Ram Naam Jap Complete!')}</h2>` +
-      `<p>${fmt(total)} ${trLocal('सामूहिक जप पूर्ण हुए। जय श्री राम!', 'सामूहिक जप पूर्ण झाले. जय श्री राम!', 'collective Jap completed. Jai Shri Ram!')}</p>`
+      `<div class="pf-cel-banner">॥ संकल्प पूरा हुआ ॥</div>` +
+      `<h2>${trLocal('एक करोड़ राम नाम जप पूरा!', 'एक कोटी रामनाम जप पूर्ण!', 'One Crore Ram Naam Jap Complete!')}</h2>` +
+      `<p>${fmt(total)} ${trLocal('सभी के जप पूरे हुए। जय श्री राम!', 'सर्वांचे जप पूर्ण झाले. जय श्री राम!', 'collective Jap completed. Jai Shri Ram!')}</p>`
     )
   }
 
   return {
     idbPutDay,
+    isLargeTextEnabled,
+    setLargeTextEnabled,
+    getOtpResendRemainingSec,
     getLeaderboardConsent,
     openDashboard,
     openSankalp,
     openLeaderboard,
     openOtpModal,
+    showWelcomeScreen,
     maybeCelebrateOneCrore,
     printCertificateSummary,
   }

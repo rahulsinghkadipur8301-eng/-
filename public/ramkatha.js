@@ -10,7 +10,7 @@ const $id = id => document.getElementById(id)
 const txt = (id, v) => { const el = $id(id); if (el) el.textContent = v }
 
 txt('rkKicker', tr('जय ॐ सेवा संस्था', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha'))
-txt('rkTitle', tr('संगीतमय श्री रामकथा', 'संगीतमय श्रीरामकथा', 'Musical Shri Ramkatha'))
+txt('rkTitle', tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha'))
 txt('rkSub', tr(
   'पूज्य श्री राजन जी महाराज के श्रीमुख से',
   'पूज्य श्री राजन जी महाराज यांच्या मुखातून',
@@ -28,14 +28,14 @@ txt('rkDirectInviteTxt', tr('व्यक्तिगत आमंत्रण �
 txt('rkPosterHead', tr('सादर आमंत्रण', 'सस्नेह निमंत्रण', 'Cordial Invitation'))
 txt('rkPosterOpenBtn', tr('पूरा पोस्टर देखें', 'पूर्ण पोस्टर पहा', 'View Full Poster'))
 txt('rkPosterDlBtn', tr('डाउनलोड करें', 'डाउनलोड करा', 'Download'))
-txt('rkPosterShareBtn', tr('साझा करें', 'शेअर करा', 'Share'))
+txt('rkPosterShareBtn', tr('शेयर करें', 'शेअर करा', 'Share'))
 txt('rkCalBtn', tr('कैलेंडर (.ics)', 'कॅलेंडर (.ics)', 'Calendar (.ics)'))
 txt('rkNowH', tr('कार्यक्रम विवरण', 'कार्यक्रम तपशील', 'Programme Details'))
 txt('rkNextLabel', tr('अगला मुख्य अवसर', 'पुढील मुख्य सोहळा', 'Next Major Event'))
 txt('rkNextTitle', tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Grand Kalash Yatra'))
 txt('rkTl1T', tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Kalash Yatra'))
 txt('rkTl1D', tr('शाम 4:00 बजे (IST) से प्रारंभ · नालासोपारा पूर्व', 'सायं. 4:00 पासून · नालासोपारा पूर्व', 'Starts 4:00 PM IST · Nalasopara East'))
-txt('rkTl2T', tr('संगीतमय श्री रामकथा', 'संगीतमय श्रीरामकथा', 'Musical Shri Ramkatha'))
+txt('rkTl2T', tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha'))
 txt('rkTl2D', tr('नौ दिवसीय आयोजन · पूज्य राजन जी महाराज', 'नऊ दिवसीय आयोजन · पूज्य राजन जी महाराज', '9-day Katha · Pujya Rajan Ji Maharaj'))
 txt('rkTl3T', tr('महाप्रसाद एवं भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya'))
 txt('rkTl3D', tr('समापन दिवस · सभी भक्त सादर आमंत्रित', 'समारोप दिवस · सर्व भक्त आमंत्रित', 'Closing day · All devotees invited'))
@@ -44,13 +44,13 @@ txt('rkAnnH', tr('ताज़ा सूचनाएँ', 'ताज्या �
 txt('rkSchedH', tr('दैनिक कार्यक्रम तालिका', 'दैनिक कार्यक्रम वेळापत्रक', 'Interactive daily schedule'))
 txt('rkVenueH', tr('स्थान, मार्ग, पार्किंग और सुविधाएँ', 'स्थळ, मार्ग, पार्किंग व सुविधा', 'Venue, directions, parking & accessibility'))
 txt('rkMediaH', tr('सीधा प्रसारण एवं रिकॉर्डिंग', 'थेट प्रक्षेपण व रेकॉर्डिंग', 'Livestream & recordings'))
-txt('rkKalashH', tr('कलश यात्रा पंजीकरण', 'कलश यात्रा नोंदणी', 'Kalash Yatra registration'))
+txt('rkKalashH', tr('कलश यात्रा रजिस्ट्रेशन', 'कलश यात्रा नोंदणी', 'Kalash Yatra registration'))
 txt('rkKalashP', tr(
-  '21 जनवरी 2027, शाम 4:00 बजे (IST) से प्रारंभ। सहभागिता हेतु नीचे अपना विवरण दर्ज करें।',
+  '21 जनवरी 2027, शाम 4:00 बजे (IST) से शुरू। जुड़ने के लिए नीचे अपना नाम-नंबर भरें।',
   '21 जानेवारी 2027, सायंकाळी 4:00 वाजल्यापासून. सहभागासाठी खाली तपशील भरा.',
   'Starts 21 January 2027 at 4:00 PM IST. Register your participation below.'
 ))
-txt('rkVolH', tr('स्वयंसेवक (सेवा) पंजीकरण', 'स्वयंसेवक नोंदणी', 'Volunteer registration'))
+txt('rkVolH', tr('सेवा में जुड़ें (वॉलंटियर)', 'स्वयंसेवक नोंदणी', 'Volunteer registration'))
 txt('rkVolP', tr(
   'कलश यात्रा, जल, मार्गदर्शन, वरिष्ठ सहायता या महाप्रसाद सेवा में सहयोग करें।',
   'कलश यात्रा, पाणी, मार्गदर्शन, ज्येष्ठ सहाय्य किंवा महाप्रसाद सेवेत सहभागी व्हा.',
@@ -69,20 +69,20 @@ txt('kfPhoneL', tr('मोबाइल नंबर (+91)', 'मोबाईल 
 txt('kfMembersL', tr('परिवार के सदस्य', 'कुटुंबातील सदस्य', 'Family members'))
 txt('kfAreaL', tr('क्षेत्र / पता (वैकल्पिक)', 'परिसर / पत्ता (ऐच्छिक)', 'Locality / area (optional)'))
 txt('kfConsentL', tr('मेरा नाम और नंबर केवल आयोजकों द्वारा संपर्क के लिए सुरक्षित रखा जाए।', 'माझे नाव आणि क्रमांक फक्त आयोजकांशी संपर्कासाठी वापरले जावेत.', 'Use my name and phone solely for organiser coordination.'))
-txt('kfSubmit', tr('पंजीकरण भेजें', 'नोंदणी पाठवा', 'Submit registration'))
+txt('kfSubmit', tr('जुड़ें / भेजें', 'नोंदणी पाठवा', 'Submit registration'))
 
 txt('vfNameL', tr('पूरा नाम', 'पूर्ण नाव', 'Full name'))
 txt('vfPhoneL', tr('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Mobile number (+91)'))
-txt('vfRoleL', tr('सेवा का क्षेत्र', 'सेवेचे क्षेत्र', 'Preferred seva area'))
-txt('vfNotesL', tr('उपलब्धता / टिप्पणी (वैकल्पिक)', 'उपलब्धता / टीप (ऐच्छिक)', 'Availability / notes (optional)'))
-txt('vfConsentL', tr('मैं सेवा समन्वय के लिए अपना विवरण साझा करने की सहमति देता/देती हूँ।', 'मी सेवा समन्वयासाठी तपशील देण्यास सहमत आहे.', 'I consent to sharing my details for volunteer coordination.'))
-txt('vfSubmit', tr('सेवा पंजीकरण भेजें', 'सेवा नोंदणी पाठवा', 'Register as volunteer'))
-txt('invNameL', tr('अपना शुभ नाम लिखें', 'तुमचे शुभ नाव लिहा', 'Enter your auspicious name'))
+txt('vfRoleL', tr('सेवा का काम', 'सेवेचे क्षेत्र', 'Preferred seva area'))
+txt('vfNotesL', tr('कब आ सकते हैं / नोट (जरूरी नहीं)', 'उपलब्धता / टीप (ऐच्छिक)', 'Availability / notes (optional)'))
+txt('vfConsentL', tr('सेवा के लिए संपर्क करने हेतु मेरा नाम-नंबर सुरक्षित रखा जाए।', 'मी सेवा समन्वयासाठी तपशील देण्यास सहमत आहे.', 'I consent to sharing my details for volunteer coordination.'))
+txt('vfSubmit', tr('सेवा के लिए भेजें', 'सेवा नोंदणी पाठवा', 'Register as volunteer'))
+txt('invNameL', tr('अपना नाम लिखें', 'तुमचे शुभ नाव लिहा', 'Enter your auspicious name'))
 $id('invName').placeholder = tr('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma')
 txt('invGenBtn', tr('आमंत्रण पत्र बनाएँ', 'आमंत्रण पत्र तयार करा', 'Create invitation'))
 txt('invDlBtn', tr('आमंत्रण डाउनलोड करें', 'आमंत्रण डाउनलोड करा', 'Download invitation'))
-txt('invWaBtn', tr('WhatsApp पर साझा करें', 'WhatsApp वर शेअर करा', 'Share on WhatsApp'))
-txt('invCopyBtn', tr('आमंत्रण लिंक कॉपी करें', 'आमंत्रण लिंक कॉपी करा', 'Copy invitation link'))
+txt('invWaBtn', tr('WhatsApp पर शेयर करें', 'WhatsApp वर शेअर करा', 'Share on WhatsApp'))
+txt('invCopyBtn', tr('लिंक कॉपी करें', 'आमंत्रण लिंक कॉपी करा', 'Copy invitation link'))
 txt('invResetBtn', tr('पुनः बनाएँ', 'पुन्हा तयार करा', 'Reset'))
 txt('invJapLink', tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap'))
 
@@ -156,7 +156,7 @@ function updateCountdown() {
     txt('rkNextText', tr('अगला मुख्य अवसर: 21 जनवरी 2027, शाम 4:00 बजे (IST) — भव्य कलश यात्रा।', 'पुढील मुख्य सोहळा: 21 जानेवारी 2027, सायं. 4:00 वाजता — भव्य कलश यात्रा.', 'Next major event: 21 January 2027, 4:00 PM IST — Kalash Yatra.'))
   } else if (today === '2027-01-21') {
     txt('rkNowText', tr('आज: भव्य कलश यात्रा (शाम 4:00 बजे IST से), नालासोपारा पूर्व।', 'आज: भव्य कलश यात्रा (सायं. 4:00 पासून), नालासोपारा पूर्व.', 'Today: Kalash Yatra (from 4:00 PM IST), Nalasopara East.'))
-    txt('rkNextText', tr('अगला: 22 जनवरी 2027 — संगीतमय श्री रामकथा प्रारंभ।', 'पुढील: 22 जानेवारी 2027 — संगीतमय श्रीरामकथा प्रारंभ.', 'Next: 22 January 2027 — Nine-day Shri Ramkatha begins.'))
+    txt('rkNextText', tr('अगला: 22 जनवरी 2027 — श्री रामकथा शुरू।', 'पुढील: 22 जानेवारी 2027 — श्रीरामकथा प्रारंभ.', 'Next: 22 January 2027 — Nine-day Shri Ramkatha begins.'))
   } else if (today >= '2027-01-22' && today <= '2027-01-30') {
     const dayNum = Number(today.slice(8, 10)) - 21
     txt('rkNowText', tr(`आज: श्री रामकथा · दिवस ${dayNum} / 9।`, `आज: श्रीरामकथा · दिवस ${dayNum} / 9.`, `Today: Shri Ramkatha · Day ${dayNum} of 9.`))
@@ -166,7 +166,7 @@ function updateCountdown() {
     txt('rkNextText', tr('सभी भक्तों का हार्दिक स्वागत है।', 'सर्व भक्तांचे हार्दिक स्वागत आहे.', 'All devotees are warmly invited.'))
   } else {
     txt('rkNowText', tr('श्री रामकथा 2027 का कार्यक्रम संपन्न हो चुका है।', 'श्रीरामकथा 2027 चा सोहळा संपन्न झाला आहे.', 'Shri Ramkatha 2027 has concluded.'))
-    txt('rkNextText', tr('उपलब्ध रिकॉर्डिंग एवं छायाचित्र दीर्घा देखें।', 'उपलब्ध रेकॉर्डिंग व छायाचित्र दालन पहा.', 'Explore available recordings and the photo gallery.'))
+    txt('rkNextText', tr('उपलब्ध रिकॉर्डिंग और फोटो गैलरी देखें।', 'उपलब्ध रेकॉर्डिंग व फोटो गॅलरी पहा.', 'Explore available recordings and the photo gallery.'))
   }
 }
 updateCountdown()
@@ -180,7 +180,7 @@ txt('rkMsgMeta', tr('जय ॐ सेवा संस्था · ', 'जय �
 // Interactive Daily Schedule
 const schedule = [
   { id: '21', label: tr('21 जन', '21 जाने', '21 Jan'), title: tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Kalash Yatra'), desc: tr('शाम 4:00 बजे IST से प्रारंभ। नालासोपारा पूर्व।', 'सायंकाळी 4:00 वाजल्यापासून. नालासोपारा पूर्व.', 'Starts from 4:00 PM IST in Nalasopara East.') },
-  { id: '22-24', label: tr('22–24 जन', '22–24 जाने', '22–24 Jan'), title: tr('श्री रामकथा · दिवस 1 से 3', 'श्रीरामकथा · दिवस 1 ते 3', 'Shri Ramkatha · Days 1–3'), desc: tr('पूज्य श्री राजन जी महाराज के श्रीमुख से संगीतमय श्री रामकथा। दैनिक समय पुष्टि के बाद साझा होगा।', 'पूज्य श्री राजन जी महाराज यांच्या मुखातून संगीतमय श्रीरामकथा.', 'Nine-day musical Shri Ramkatha by Pujya Shri Rajan Ji Maharaj. Daily timings to be announced.') },
+  { id: '22-24', label: tr('22–24 जन', '22–24 जाने', '22–24 Jan'), title: tr('श्री रामकथा · दिवस 1 से 3', 'श्रीरामकथा · दिवस 1 ते 3', 'Shri Ramkatha · Days 1–3'), desc: tr('पूज्य श्री राजन जी महाराज के श्रीमुख से श्री रामकथा। समय तय होने पर यहाँ बताया जाएगा।', 'पूज्य श्री राजन जी महाराज यांच्या मुखातून श्रीरामकथा.', 'Nine-day Shri Ramkatha by Pujya Shri Rajan Ji Maharaj. Daily timings to be announced.') },
   { id: '25-27', label: tr('25–27 जन', '25–27 जाने', '25–27 Jan'), title: tr('श्री रामकथा · दिवस 4 से 6', 'श्रीरामकथा · दिवस 4 ते 6', 'Shri Ramkatha · Days 4–6'), desc: tr('कथा प्रसंग एवं संकीर्तन। वरिष्ठ नागरिकों व परिवारों के लिए सुलभ बैठने की व्यवस्था के प्रयास।', 'कथा प्रसंग आणि संकीर्तन.', 'Sacred Katha narration and devotional bhajans.') },
   { id: '28-30', label: tr('28–30 जन', '28–30 जाने', '28–30 Jan'), title: tr('श्री रामकथा · दिवस 7 से 9', 'श्रीरामकथा · दिवस 7 ते 9', 'Shri Ramkatha · Days 7–9'), desc: tr('कथा विश्राम की ओर। दैनिक समय और विशेष प्रसंग आयोजक सूचनाओं में अद्यतन होंगे।', 'कथा समारोपाकडे वाटचाल.', 'Concluding days of the nine-day musical Katha.') },
   { id: '31', label: tr('31 जन', '31 जाने', '31 Jan'), title: tr('महाप्रसाद एवं भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya'), desc: tr('समापन दिवस: महाप्रसाद एवं भजन संध्या। समय की पुष्टि शीघ्र की जाएगी।', 'समारोप दिवस: महाप्रसाद व भजन संध्या.', 'Closing day: Mahaprasad & Bhajan Sandhya. Timing to be confirmed by organisers.') },
@@ -328,13 +328,13 @@ async function submitReg(endpoint, payload, statusEl, btn) {
     const isJson = (r.headers.get('content-type') || '').includes('application/json')
     if (r.ok && isJson) {
       statusEl.className = 's-status ok'
-      statusEl.textContent = tr('पंजीकरण प्राप्त हुआ। जय श्री राम!', 'नोंदणी प्राप्त झाली. जय श्री राम!', 'Registration received. Jai Shri Ram!')
+      statusEl.textContent = tr('रजिस्ट्रेशन हो गया। जय श्री राम!', 'नोंदणी प्राप्त झाली. जय श्री राम!', 'Registration received. Jai Shri Ram!')
       return true
     }
     if (r.status === 409) {
-      statusEl.textContent = tr('यह मोबाइल नंबर पहले से पंजीकृत है।', 'हा मोबाईल क्रमांक आधीच नोंदणीकृत आहे.', 'This mobile number is already registered.')
+      statusEl.textContent = tr('यह मोबाइल नंबर पहले से जुड़ा है।', 'हा मोबाईल क्रमांक आधीच नोंदणीकृत आहे.', 'This mobile number is already registered.')
     } else if (r.status === 503 || (r.ok && !isJson)) {
-      statusEl.textContent = tr('ऑनलाइन पंजीकरण सेवा अभी प्रारंभ नहीं हुई है। कृपया +91 77699 98917 पर संपर्क करें।', 'ऑनलाइन नोंदणी सध्या उपलब्ध नाही. कृपया +91 77699 98917 वर संपर्क साधा.', 'Online registration is not yet connected. Please call +91 77699 98917.')
+      statusEl.textContent = tr('ऑनलाइन रजिस्ट्रेशन अभी शुरू नहीं हुआ है। कृपया +91 77699 98917 पर कॉल करें।', 'ऑनलाइन नोंदणी सध्या उपलब्ध नाही. कृपया +91 77699 98917 वर संपर्क साधा.', 'Online registration is not yet connected. Please call +91 77699 98917.')
     } else if (r.status === 429) {
       statusEl.textContent = tr('कृपया थोड़ी देर बाद दोबारा कोशिश करें।', 'कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.', 'Too many attempts. Please try again shortly.')
     } else {
@@ -434,7 +434,7 @@ async function makeCard(showMessage = false) {
   } catch {
     if (invStatus) {
       invStatus.className = 's-status'
-      invStatus.textContent = tr('पत्रक बनाने में समस्या आई। कृपया पुनः प्रयास करें।', 'पत्रक तयार करताना त्रुटी आली.', 'Could not render invitation card.')
+      invStatus.textContent = tr('कार्ड बनाने में दिक्कत आई। कृपया फिर कोशिश करें।', 'पत्रक तयार करताना त्रुटी आली.', 'Could not render invitation card.')
     }
   }
 }
@@ -577,7 +577,7 @@ faqs.forEach(({ q, a }) => {
     const { event, practice } = data || {}
     if (!Number.isSafeInteger(event) && !Number.isSafeInteger(practice)) return false
     const total = (Number.isSafeInteger(event) ? event : 0)
-    sub.textContent = tr('सामूहिक जप', 'सामूहिक जप', 'Collective Jap') + ': ' + total.toLocaleString('en-IN') + ' / 1,00,00,000'
+    sub.textContent = tr('सभी का जप', 'सर्वांचा जप', 'Total Jap') + ': ' + total.toLocaleString('en-IN') + ' / 1,00,00,000'
     meter.hidden = false
     meter.value = Math.min(1e7, total)
     meter.setAttribute('aria-label', sankalpTitle)

@@ -20,11 +20,11 @@ const photoCatalog = [
   { src: 'scene-5.webp', cat: 'seva', pos: 'center 18%' },
 ]
 
-const gTitle = tr('छायाचित्र दीर्घा', 'छायाचित्र दालन', 'Photo Gallery')
+const gTitle = tr('फोटो गैलरी', 'फोटो गॅलरी', 'Photo Gallery')
 const gKicker = tr('जय ॐ सेवा संस्था', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha')
 const gSub = tr(
-  'नालासोपारा में जनसेवा और आस्था से जुड़े मूल चित्र। पूरा देखने, स्वाइप करने या ज़ूम करने के लिए स्पर्श करें।',
-  'नालासोपाऱ्यातील जनसेवा व श्रद्धेशी निगडित मूळ छायाचित्रे. पूर्ण पाहण्यासाठी, स्वाइप किंवा झूम करण्यासाठी स्पर्श करा.',
+  'नालासोपारा में जनसेवा और आस्था के असली फोटो। पूरा देखने या ज़ूम करने के लिए टैप करें।',
+  'नालासोपाऱ्यातील जनसेवा व श्रद्धेशी निगडित मूळ फोटो. पूर्ण पाहण्यासाठी, स्वाइप किंवा झूम करण्यासाठी स्पर्श करा.',
   'Original photographs of community service and devotion in Nalasopara. Tap any photo for fullscreen view, swipe, and zoom.'
 )
 applyDocumentMeta(gTitle + ' | ' + title)
@@ -32,8 +32,8 @@ document.getElementById('gTitle').textContent = gTitle
 document.getElementById('gKicker').textContent = gKicker
 document.getElementById('gSub').textContent = gSub
 document.getElementById('gClose').setAttribute('aria-label', tr('बंद करें', 'बंद करा', 'Close'))
-document.getElementById('gPrev').setAttribute('aria-label', tr('पिछला चित्र', 'मागील छायाचित्र', 'Previous photo'))
-document.getElementById('gNext').setAttribute('aria-label', tr('अगला चित्र', 'पुढील छायाचित्र', 'Next photo'))
+document.getElementById('gPrev').setAttribute('aria-label', tr('पिछला फोटो', 'मागील फोटो', 'Previous photo'))
+document.getElementById('gNext').setAttribute('aria-label', tr('अगला फोटो', 'पुढील फोटो', 'Next photo'))
 document.getElementById('gZoomIn').setAttribute('aria-label', tr('ज़ूम बढ़ाएँ', 'झूम वाढवा', 'Zoom in'))
 document.getElementById('gZoomOut').setAttribute('aria-label', tr('ज़ूम घटाएँ', 'झूम कमी करा', 'Zoom out'))
 document.getElementById('gHint').textContent = tr('स्वाइप करें या तीर बटन दबाएँ', 'स्वाइप करा किंवा बाण बटण वापरा', 'Swipe or use arrows')
@@ -102,11 +102,16 @@ function renderGrid() {
     const btn = document.createElement('button')
     btn.type = 'button'
     btn.className = 'v17-gal-tile' + (idx === 0 ? ' is-featured' : '')
-    btn.setAttribute('aria-label', tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (idx + 1))
+    btn.setAttribute('aria-label', tr('फोटो', 'फोटो', 'Photo') + ' ' + (idx + 1))
     const img = document.createElement('img')
     img.src = item.src
-    img.alt = tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (idx + 1)
-    img.loading = idx < 6 ? 'eager' : 'lazy'
+    img.alt = tr('फोटो', 'फोटो', 'Photo') + ' ' + (idx + 1)
+    img.loading = idx < 4 ? 'eager' : 'lazy'
+    img.decoding = 'async'
+    if (item.w && item.h) {
+      img.width = item.w
+      img.height = item.h
+    }
     img.style.objectPosition = item.pos || 'center 20%'
     btn.append(img)
     btn.insertAdjacentHTML('beforeend', expandIconSvg)
@@ -140,7 +145,7 @@ function showIndex(idx) {
   currentIdx = (idx + visibleList.length) % visibleList.length
   const item = visibleList[currentIdx]
   bigImg.src = item.src
-  bigImg.alt = tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (currentIdx + 1)
+  bigImg.alt = tr('फोटो', 'फोटो', 'Photo') + ' ' + (currentIdx + 1)
   countEl.textContent = `${currentIdx + 1} / ${visibleList.length}`
   resetZoom()
 }

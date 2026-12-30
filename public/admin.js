@@ -231,7 +231,7 @@
     body.replaceChildren()
     if (!currentCerts.length) {
       const tr = el('tr')
-      tr.append(el('td', { colSpan: 7, style: { textAlign: 'center', padding: '16px' } }, 'अभी कोई डिजिटल प्रमाण पत्र जारी नहीं हुआ है।'))
+      tr.append(el('td', { colSpan: 7, style: { textAlign: 'center', padding: '16px' } }, 'अभी कोई डिजिटल सर्टिफिकेट जारी नहीं हुआ है।'))
       body.append(tr)
       return
     }
@@ -254,7 +254,7 @@
           try {
             await fbAuth.revokeCertificate(c.certId || c.id)
             await fbAuth.appendAuditLog('certificate_revoke', `Revoked ${c.certId || c.id}`)
-            showToast('प्रमाण पत्र निरस्त किया गया।')
+            showToast('सर्टिफिकेट रद्द किया गया।')
             await loadFirestoreOverview()
           } catch {
             showToast('निरस्त करने में त्रुटि।', true)
@@ -305,7 +305,7 @@
     if ($('stVol')) $('stVol').textContent = fmt(currentRegs.filter(x => x.kind === 'volunteer').length)
     if (!currentRegs.length) {
       const tr = el('tr')
-      tr.append(el('td', { colSpan: 5, style: { textAlign: 'center', padding: '16px' } }, 'अभी कोई पंजीकरण दर्ज नहीं है।'))
+      tr.append(el('td', { colSpan: 5, style: { textAlign: 'center', padding: '16px' } }, 'अभी कोई रजिस्ट्रेशन नहीं है।'))
       body.append(tr)
       return
     }
@@ -323,7 +323,7 @@
       sel.onchange = async () => {
         await fbAuth.updateRegistrationStatus(reg.id, sel.value)
         await fbAuth.appendAuditLog('registration_status', `${reg.id} → ${sel.value}`)
-        showToast('पंजीकरण स्थिति अपडेट हुई।')
+        showToast('रजिस्ट्रेशन स्टेटस अपडेट हुआ।')
       }
       tdS.append(sel); tr.append(tdS); body.append(tr)
     })
@@ -449,7 +449,7 @@
     const authMod = await import('./auth.js')
     fbAuth = authMod.login(cfg, onAuth, typeof lang !== 'undefined' ? lang : 'hi')
   } catch {
-    if ($('admConfigNote')) $('admConfigNote').textContent = 'सत्यापन सेवा अभी उपलब्ध नहीं है।'
+    if ($('admConfigNote')) $('admConfigNote').textContent = 'वेरिफिकेशन सेवा अभी उपलब्ध नहीं है।'
   }
 
   $('admGoogleBtn')?.addEventListener('click', async () => {

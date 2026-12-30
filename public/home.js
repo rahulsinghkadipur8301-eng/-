@@ -41,7 +41,7 @@ installBtn.title = installLabel
 
 const jap = tr('राम नाम जप', 'रामनाम जप', 'Ram Jap')
 const katha = tr('रामकथा', 'रामकथा', 'Ramkatha')
-const about = tr('परिचय', 'परिचय', 'About')
+const about = tr('मेरे बारे में', 'माझ्याबद्दल', 'About')
 const more = tr('संपर्क', 'संपर्क', 'Contact')
 const malaIconSvg =
   '<svg class="mala-nav-icon" aria-hidden="true" viewBox="0 0 32 32">' +
@@ -84,8 +84,8 @@ const posterTextSummary =
       '</strong>' +
       tr(
         '',
-        'पूज्य श्री राजन जी महाराज · आयोजक: अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था. 21 जानेवारी (सायं. 4 पासून) कलश यात्रा · 22–30 जानेवारी संगीतमय श्रीरामकथा · 31 जानेवारी महाप्रसाद व भजन संध्या. संपर्क: +91 77699 98917, +91 80879 26626.',
-        'By Pujya Shri Rajan Ji Maharaj · Organised by Amit Omprakash Dube, Jai Om Seva Sanstha. 21 Jan (from 4 PM IST) Kalash Yatra · 22–30 Jan nine-day musical Shri Ramkatha · 31 Jan Mahaprasad & Bhajan Sandhya. Enquiries: +91 77699 98917, +91 80879 26626.'
+        'पूज्य श्री राजन जी महाराज · आयोजक: अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था. 21 जानेवारी (सायं. 4 पासून) कलश यात्रा · 22–30 जानेवारी श्रीरामकथा · 31 जानेवारी महाप्रसाद व भजन संध्या. संपर्क: +91 77699 98917, +91 80879 26626.',
+        'By Pujya Shri Rajan Ji Maharaj · Organised by Amit Omprakash Dube, Jai Om Seva Sanstha. 21 Jan (from 4 PM IST) Kalash Yatra · 22–30 Jan nine-day Shri Ramkatha · 31 Jan Mahaprasad & Bhajan Sandhya. Enquiries: +91 77699 98917, +91 80879 26626.'
       ) +
       '</div>'
 
@@ -144,7 +144,7 @@ function openPosterInvitation() {
     tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap') +
     '</a>' +
     '<button type="button" class="n-btn" id="shareInviteBtn">' +
-    tr('आमंत्रण साझा करें', 'आमंत्रण शेअर करा', 'Share invite') +
+    tr('आमंत्रण शेयर करें', 'आमंत्रण शेअर करा', 'Share invite') +
     '</button>' +
     '</div>' +
     '<div class="nimantran-tools">' +
@@ -154,7 +154,7 @@ function openPosterInvitation() {
       : tr('गति रोकें', 'गती थांबवा', 'Pause motion')) +
     '</button>' +
     '<button type="button" class="n-mini" id="see">' +
-    tr('कार्यक्रम विवरण', 'कार्यक्रम तपशील', 'Schedule') +
+    tr('कार्यक्रम की जानकारी', 'कार्यक्रम तपशील', 'Schedule') +
     '</button>' +
     '</div>' +
     '<p class="n-share-msg" id="openShareMsg" role="status" aria-live="polite"></p>' +
@@ -232,7 +232,7 @@ function openPosterInvitation() {
         } catch {}
       }
       if (msg) {
-        msg.innerHTML = '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" style="color:#ffd88c;text-decoration:underline">WhatsApp पर साझा करें</a>'
+        msg.innerHTML = '<a href="' + waHref + '" target="_blank" rel="noopener noreferrer" style="color:#ffd88c;text-decoration:underline">WhatsApp पर शेयर करें</a>'
       }
     }
   }
@@ -306,13 +306,13 @@ function openWebsiteShareModal() {
   const qrHtml = makeSiteQr(siteUrl)
   show(
     '<div class="share-modal-box">' +
-      '<h2>' + tr('वेबसाइट साझा करें', 'वेबसाइट शेअर करा', 'Share Website') + '</h2>' +
+      '<h2>' + tr('वेबसाइट शेयर करें', 'वेबसाइट शेअर करा', 'Share Website') + '</h2>' +
       (qrHtml ? '<div class="qr-card">' + qrHtml + '</div>' : '') +
       '<div class="share-url-pill" id="siteShareUrlText"></div>' +
       '<div class="btn-row">' +
         '<button type="button" class="act" id="copySiteLinkBtn">' + tr('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
         '<a class="act act-secondary" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=' + encodeURIComponent(shareText + ' ' + siteUrl) + '">WhatsApp</a>' +
-        '<button type="button" class="act act-secondary" id="nativeShareSiteBtn">' + tr('कहीं भी साझा करें', 'इतरत्र शेअर करा', 'Share anywhere') + '</button>' +
+        '<button type="button" class="act act-secondary" id="nativeShareSiteBtn">' + tr('कहीं भी शेयर करें', 'इतरत्र शेअर करा', 'Share anywhere') + '</button>' +
       '</div>' +
       '<p id="siteShareFeedback" role="status" style="margin:2px 0;font-size:13.5px;color:#6e160a"></p>' +
     '</div>'
@@ -371,7 +371,7 @@ function eventInfo() {
     '</p>' +
     '<ul class="fact-list">' +
     '<li><strong>' + tr('21 जनवरी 2027', '21 जानेवारी 2027', '21 January 2027') + ':</strong> ' + tr('कलश यात्रा (शाम 4:00 बजे IST से)', 'कलश यात्रा (सायंकाळी 4:00 पासून)', 'Kalash Yatra (from 4:00 PM IST)') + '</li>' +
-    '<li><strong>' + tr('22–30 जनवरी 2027', '22–30 जानेवारी 2027', '22–30 January 2027') + ':</strong> ' + tr('नौ दिवसीय संगीतमय श्री रामकथा', 'नऊ दिवसीय संगीतमय श्रीरामकथा', 'Nine-day musical Shri Ramkatha') + '</li>' +
+    '<li><strong>' + tr('22–30 जनवरी 2027', '22–30 जानेवारी 2027', '22–30 January 2027') + ':</strong> ' + tr('नौ दिवसीय श्री रामकथा', 'नऊ दिवसीय श्रीरामकथा', 'Nine-day Shri Ramkatha') + '</li>' +
     '<li><strong>' + tr('31 जनवरी 2027', '31 जानेवारी 2027', '31 January 2027') + ':</strong> ' + tr('महाप्रसाद एवं भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya') + '</li>' +
     '</ul>' +
     '<p class="notice-muted">' +
@@ -385,7 +385,7 @@ function eventInfo() {
     cta +
     '<button type="button" class="act act-secondary" id="reopenPoster">' + tr('आमंत्रण पत्रक देखें', 'आमंत्रण पत्रक पहा', 'View poster') + '</button>' +
     '<button type="button" class="act act-secondary" id="saveCal">' + tr('कैलेंडर में जोड़ें (.ics)', 'कॅलेंडरमध्ये जोडा (.ics)', 'Save to Calendar (.ics)') + '</button>' +
-    '<button type="button" class="act act-secondary" id="shareProg">' + tr('साझा करें', 'शेअर करा', 'Share') + '</button>' +
+    '<button type="button" class="act act-secondary" id="shareProg">' + tr('शेयर करें', 'शेअर करा', 'Share') + '</button>' +
     '</div>' +
     '<p id="shareFeedback" role="status" style="margin:4px 0;font-size:14px;text-align:center;color:#6e160a"></p>' +
     contactPhones +
@@ -408,20 +408,20 @@ function openAbout() {
     ) +
     '</p>' +
     '<div class="btn-row">' + cta + '</div>' +
-    '<h3>' + tr('छायाचित्र', 'छायाचित्रे', 'Gallery') + '</h3>' +
+    '<h3>' + tr('फोटो गैलरी', 'फोटो गॅलरी', 'Photo Gallery') + '</h3>' +
     '<div class="gallery">' +
     pictures
       .map(
         (s, i) =>
           '<button type="button" data-img="' + s + '" data-idx="' + (i + 1) + '" aria-label="' +
-          tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (i + 1) +
-          '"><img loading="lazy" alt="' + tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + (i + 1) + '" src="' + s + '"></button>'
+          tr('फोटो', 'फोटो', 'Photo') + ' ' + (i + 1) +
+          '"><img loading="lazy" alt="' + tr('फोटो', 'फोटो', 'Photo') + ' ' + (i + 1) + '" src="' + s + '"></button>'
       )
       .join('') +
     '</div>'
   )
   q('#info')?.querySelectorAll('.gallery button').forEach(btn => {
-    btn.onclick = () => openZoom(btn.dataset.img, tr('छायाचित्र', 'छायाचित्र', 'Photo') + ' ' + btn.dataset.idx, openAbout)
+    btn.onclick = () => openZoom(btn.dataset.img, tr('फोटो', 'फोटो', 'Photo') + ' ' + btn.dataset.idx, openAbout)
   })
 }
 
@@ -507,7 +507,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
           'जनसेवा हीच <em>ईश्वरसेवा</em>',
           'श्रद्धेची <em>साथ</em> · सेवेचा <em>संकल्प</em>',
           'हर मनक्यात <em>श्री राम</em> · हर कार्यात सेवा',
-          'संगीतमय श्रीरामकथा <em>२०२७</em> · नालासोपारा',
+          'श्रीरामकथा <em>२०२७</em> · नालासोपारा',
           'सबका साथ · <em>सबका सन्मान</em> · जनसेवा',
         ]
       : lang === 'en'
@@ -515,14 +515,14 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
             'Serving people, <em>serving God</em>',
             'Rooted in <em>faith</em> · United in <em>service</em>',
             'Every bead <em>Shri Ram</em> · Every act of seva',
-            'Musical Shri Ramkatha <em>2027</em> · Nalasopara',
+            'Shri Ramkatha <em>2027</em> · Nalasopara',
             'Together in <em>devotion</em> & community care',
           ]
         : [
             'जनसेवा ही <em>प्रभु सेवा</em>',
             'आस्था का <em>साथ</em> · सेवा का <em>संकल्प</em>',
             'हर मनके में <em>श्री राम</em> · हर कार्य में सेवा',
-            'संगीतमय श्री रामकथा <em>२०२७</em> · नालासोपारा',
+            'श्री रामकथा <em>२०२७</em> · नालासोपारा',
             'सबका साथ · <em>सबका सम्मान</em> · जनसेवा',
           ]
   let sloganIndex = 0
@@ -544,8 +544,10 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     applySlogan(rotatingSlogans[sloganIndex])
   }, 3000)
   window.addEventListener('pagehide', () => clearInterval(sloganTimer), { once: true })
-  mInviteLabel.textContent = tr('रामकथा कार्यक्रम', 'रामकथा कार्यक्रम', 'Ramkatha schedule')
-  mSend.setAttribute('aria-label', tr('साझा करें', 'शेअर करा', 'Share'))
+  const mJapLabel = q('#mJapLabel')
+  if (mJapLabel) mJapLabel.textContent = tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap')
+  mInviteLabel.textContent = tr('रामकथा की जानकारी', 'रामकथा माहिती', 'Ramkatha info')
+  mSend.setAttribute('aria-label', tr('शेयर करें', 'शेअर करा', 'Share'))
   mMenuBtn.setAttribute('aria-label', tr('मेनू', 'मेनू', 'Menu'))
   mLinks.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
   mDock.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
@@ -689,14 +691,20 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     mala: '<svg class="v17-menu-mala" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="24" r="2" fill="currentColor" stroke="none"/><circle cx="20.4" cy="23" r="1.8" fill="currentColor" stroke="none"/><circle cx="24" cy="20" r="1.8" fill="currentColor" stroke="none"/><circle cx="26" cy="15.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="25.6" cy="11.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="23" cy="7.4" r="1.8" fill="currentColor" stroke="none"/><circle cx="18.5" cy="5.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="13.5" cy="5.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="9" cy="7.4" r="1.8" fill="currentColor" stroke="none"/><circle cx="6.4" cy="11.2" r="1.8" fill="currentColor" stroke="none"/><circle cx="6" cy="15.8" r="1.8" fill="currentColor" stroke="none"/><circle cx="8" cy="20" r="1.8" fill="currentColor" stroke="none"/><circle cx="11.6" cy="23" r="1.8" fill="currentColor" stroke="none"/><path d="M16 25.5v4.5M13.5 30l2.5-3.2 2.5 3.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
   }
   mLinks.classList.add('v17-menu-sheet')
+  const largeTextOn = typeof isLargeTextEnabled === 'function' ? isLargeTextEnabled() : false
   mLinks.innerHTML =
     '<div class="v17-menu-list">' +
-      '<button type="button" data-action="home" aria-current="location">' + mIco.home + '<span>' + tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home') + '</span>' + mIco.chev + '</button>' +
-      '<button type="button" data-action="about">' + mIco.about + '<span>' + tr('परिचय', 'परिचय', 'About') + '</span>' + mIco.chev + '</button>' +
+      '<button type="button" data-action="home" aria-current="location">' + mIco.home + '<span>' + tr('होम', 'होम', 'Home') + '</span>' + mIco.chev + '</button>' +
+      '<button type="button" data-action="about">' + mIco.about + '<span>' + tr('मेरे बारे में', 'माझ्याबद्दल', 'About') + '</span>' + mIco.chev + '</button>' +
       '<a href="seva.html">' + mIco.seva + '<span>' + tr('जनसेवा', 'जनसेवा', 'Public work') + '</span>' + mIco.chev + '</a>' +
       '<a href="ramkatha.html">' + mIco.katha + '<span>' + tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha') + '</span>' + mIco.chev + '</a>' +
-      '<a href="gallery.html">' + mIco.gallery + '<span>' + tr('तस्वीरें', 'छायाचित्रे', 'Gallery') + '</span>' + mIco.chev + '</a>' +
+      '<a href="gallery.html">' + mIco.gallery + '<span>' + tr('फोटो', 'फोटो', 'Photos') + '</span>' + mIco.chev + '</a>' +
       '<button type="button" data-action="contact">' + mIco.contact + '<span>' + tr('संपर्क', 'संपर्क', 'Contact') + '</span>' + mIco.chev + '</button>' +
+      '<button type="button" class="v19-menu-toggle-row" id="mLargeTextBtn" aria-pressed="' + String(largeTextOn) + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9 5l5 14M6 14h6M16 12l2.5 7 2.5-7M17 16h3"/></svg>' +
+        '<span>' + tr('बड़े अक्षर', 'मोठी अक्षरे', 'Large Text') + '</span>' +
+        '<b class="v19-toggle-state">' + (largeTextOn ? tr('चालू', 'चालू', 'ON') : tr('बंद', 'बंद', 'OFF')) + '</b>' +
+      '</button>' +
       (!isStandalone
         ? '<button type="button" data-action="install">' + mIco.install + '<span>' + tr('ऐप इंस्टॉल करें', 'अॅप इंस्टॉल करा', 'Install app') + '</span>' + mIco.chev + '</button>'
         : '') +
@@ -708,6 +716,16 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
       '<span class="v17-flourish" aria-hidden="true">~</span>' +
     '</a>' +
     '<div class="v17-menu-portrait" aria-hidden="true"><img src="portrait.webp" alt=""></div>'
+  const mLargeTextBtn = q('#mLargeTextBtn')
+  if (mLargeTextBtn) {
+    mLargeTextBtn.onclick = () => {
+      const next = !(typeof isLargeTextEnabled === 'function' ? isLargeTextEnabled() : false)
+      if (typeof setLargeTextEnabled === 'function') setLargeTextEnabled(next)
+      mLargeTextBtn.setAttribute('aria-pressed', String(next))
+      const st = mLargeTextBtn.querySelector('.v19-toggle-state')
+      if (st) st.textContent = next ? tr('चालू', 'चालू', 'ON') : tr('बंद', 'बंद', 'OFF')
+    }
+  }
 
   function runAction(action) {
     closeMenu()
@@ -770,7 +788,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   mDock.innerHTML =
     '<button type="button" data-action="home" aria-current="location">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"></path></svg>' +
-      tr('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home') +
+      tr('होम', 'होम', 'Home') +
     '</button>' +
     '<a href="ramkatha.html">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"></path></svg>' +
@@ -782,7 +800,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     '</a>' +
     '<a href="gallery.html">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM3 17L9 10L13 15L16 12L21 17M16 8H17"></path></svg>' +
-      tr('तस्वीरें', 'छायाचित्रे', 'Gallery') +
+      tr('फोटो', 'फोटो', 'Photos') +
     '</a>' +
     '<button type="button" data-action="contact">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4Q3 2 8 3L10 8 7 10Q9 15 14 17L16 14 21 16Q22 21 19 21Q5 20 3 4Z"></path></svg>' +

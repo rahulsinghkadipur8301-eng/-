@@ -22,17 +22,37 @@ const assets = fs
   .sort();
 w(
   p + 'sw.js',
-  `const name = 'amit-dube-v17';
+  `const name = 'amit-dube-v19';
 const files = ${JSON.stringify(assets)};
+const isHtmlFile = f => f.endsWith('.html');
 self.addEventListener('install', e => e.waitUntil(caches.open(name).then(c => c.addAll(files)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('amit-dube-v') && k !== name).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/')) return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.startsWith('/api/') || u.pathname === '/firebase-applet-config.json' || u.pathname.startsWith('/Kit/') || u.pathname.startsWith('/assets/') || u.pathname.startsWith('/__/auth/')) return;
   const file = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
+  if (e.request.mode === 'navigate' || isHtmlFile(file)) {
+    const htmlKey = files.includes(file) ? file : (files.includes(file + '.html') ? file + '.html' : '');
+    if (htmlKey) {
+      e.respondWith(
+        fetch(e.request)
+          .then(res => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(name).then(c => c.put(htmlKey, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => caches.open(name).then(c => c.match(htmlKey)))
+      );
+    }
+    return;
+  }
   if (files.includes(file)) {
     e.respondWith(caches.open(name).then(c => c.match(file)).then(r => r || fetch(e.request)));
   }
 });
 `
 );
+

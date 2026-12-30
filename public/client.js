@@ -57,36 +57,36 @@ const phaseLabel = p =>
       ? t('कथा', 'कथा', 'Katha')
       : t('उत्तर', 'नंतर', 'Post-event')
 
-const guestName = t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Anonymous Jap')
+const guestName = t('बिना नाम के जप', 'नावाशिवाय जप', 'Anonymous Jap')
 if (!window.sankalp && $('#kathaLink')) {
   $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
 }
 const startLabel = t('जप करें', 'जप करा', 'Start Jap')
 const ramLabel = t('जप करें', 'जप करा', 'Chant Ram')
-const historyLabel = t('मेरी साधना', 'माझी साधना', 'History')
+const historyLabel = t('मेरा जप', 'माझा जप', 'My Jap')
 const again = t('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Please try again')
 const titleJap = t('श्री राम नाम जप', 'श्री रामनाम जप', 'Shri Ram Naam Jap')
 
 applyDocumentMeta(titleJap + ' | ' + title)
 if (!window.sankalp && $('header strong')) $('header strong').textContent = titleJap
-$('header a:not(#kathaLink)')?.setAttribute('aria-label', t('मुखपृष्ठ', 'मुख्यपृष्ठ', 'Home'))
-$('#sound')?.setAttribute('aria-label', t('ध्वनि', 'ध्वनी', 'Sound'))
-$('#ring')?.setAttribute('aria-label', t('श्री राम नाम जप — एक स्पर्श, एक जाप', 'श्रीरामनाम जप — एक स्पर्श, एक जप', 'Ram Naam Jap — one tap, one Jap'))
+$('header a:not(#kathaLink)')?.setAttribute('aria-label', t('होम', 'होम', 'Home'))
+$('#sound')?.setAttribute('aria-label', t('आवाज़', 'आवाज', 'Sound'))
+$('#ring')?.setAttribute('aria-label', t('श्री राम नाम जप — एक टच, एक जप', 'श्रीरामनाम जप — एक टच, एक जप', 'Ram Naam Jap — one tap, one Jap'))
 if ($('#screen h2')) $('#screen h2').textContent = titleJap
-if ($('#screenPrompt')) $('#screenPrompt').textContent = t('स्कैन करें और जप में जुड़ें', 'स्कॅन करून जपात सहभागी व्हा', 'Scan to join the Jap')
+if ($('#screenPrompt')) $('#screenPrompt').textContent = t('स्कैन करें और जप में जुड़ें', 'स्कॅन करा आणि जपात या', 'Scan to join the Jap')
 if ($('#screen a')) $('#screen a').textContent = startLabel
-if ($('#full')) $('#full').textContent = t('पूर्ण स्क्रीन', 'पूर्ण स्क्रीन', 'Full screen')
-if (!window.sankalp && $('.eyebrow')) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
+if ($('#full')) $('#full').textContent = t('बड़ी स्क्रीन', 'मोठी स्क्रीन', 'Full screen')
+if (!window.sankalp && $('.eyebrow')) $('.eyebrow').textContent = t('एक करोड़ राम नाम जप', 'एक कोटी रामनाम जप', '1 Crore Ram Naam Jap')
 if ($('#roundLabel')) $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
-if ($('#malaUnit')) $('#malaUnit').textContent = t('पूर्ण माला', 'पूर्ण माळा', 'Malas Done')
+if ($('#malaUnit')) $('#malaUnit').textContent = t('पूरी माला', 'पूर्ण माळा', 'Malas Done')
 const setNavText = (sel, txt) => {
   const el = $(sel)
   if (el) el.textContent = txt
 }
 setNavText('#history span', historyLabel)
-setNavText('#leaders span', t('शीर्ष भक्त', 'शीर्ष भक्त', 'Leaders'))
+setNavText('#leaders span', t('टॉप राम भक्त', 'टॉप राम भक्त', 'Leaders'))
 setNavText('#pledge span', t('संकल्प', 'संकल्प', 'Goal'))
-setNavText('#share span', t('साझा करें', 'शेअर करा', 'Share'))
+setNavText('#share span', t('शेयर करें', 'शेअर करा', 'Share'))
 $('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
 
 // Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
@@ -298,8 +298,8 @@ function paint() {
       (pending && !local && (!online || pending > 30)
         ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
         : sum && sum % 108 === 0
-          ? t('माला पूर्ण · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
-          : t('कहीं भी स्पर्श करें · एक जाप', 'कुठेही स्पर्श करा · एक जप', 'Tap anywhere · One Jap'))
+          ? t('माला पूरी · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
+          : t('एक टच · एक जप', 'एक टच · एक जप', 'One tap · One Jap'))
   }
 
   if (!local && typeof shared.event === 'number') {
@@ -323,14 +323,105 @@ async function request(route, data) {
 
 const useFirestore = () => apiMode === 'firestore' && !!auth?.hasFirestore
 
+async function joinAnonymously(warnEl) {
+  try {
+    if (!auth) await reconnect()
+    if (!auth?.hasFirestore) {
+      if (warnEl) warnEl.textContent = t('कनेक्ट हो रहा है। थोड़ी देर रुकें या नीचे से अभ्यास चुनें।', 'जोडले जात आहे.', 'Connecting. Please wait or practice locally.')
+      return
+    }
+    apiMode = 'firestore'
+    const gid = getOrCreateGuestId()
+    const mem = await auth.upsertMember({ name: guestName, guestId: gid })
+    memberId = mem.memberId
+    person = mem
+    localStorage.setItem('jaiMemberId', memberId)
+    $('dialog')?.close()
+    paint()
+    showFirstTimeGuideIfNeeded()
+    sync()
+  } catch {
+    if (warnEl) warnEl.textContent = again
+  }
+}
+
+function showFirstTimeGuideIfNeeded() {
+  if (led || localStorage.getItem('jaiFirstGuideDone') === '1') return
+  const sanctum = $('.sanctum')
+  if (!sanctum || sanctum.querySelector('.v19-first-guide')) return
+  const tip = document.createElement('div')
+  tip.className = 'v19-first-guide'
+  tip.setAttribute('aria-hidden', 'true')
+  tip.innerHTML =
+    '<span class="v19-guide-hand">👆</span>' +
+    '<span>' + t('हर बार राम नाम बोलकर यहाँ एक बार टच करें।', 'प्रत्येक वेळी रामनाम म्हणून इथे एकदा टच करा.', 'Say Ram Naam and tap here once.') + '</span>'
+  sanctum.append(tip)
+}
+
+function dismissFirstTimeGuide() {
+  if (localStorage.getItem('jaiFirstGuideDone') !== '1') {
+    localStorage.setItem('jaiFirstGuideDone', '1')
+  }
+  document.querySelector('.v19-first-guide')?.remove()
+}
+
+function showResumeBannerIfReturning() {
+  if (led || !person || person.guest || local) return
+  if (sessionStorage.getItem('jaiResumeDismissed') === '1') return
+  const { sum } = my()
+  if (sum <= 0) return
+  const bead = ((sum - 1) % 108) + 1
+  if (document.querySelector('.v19-resume-banner')) return
+  const sec = document.querySelector('main section')
+  if (!sec) return
+  const bar = document.createElement('div')
+  bar.className = 'v19-resume-banner'
+  bar.setAttribute('role', 'status')
+  const txt = document.createElement('span')
+  txt.textContent = t(
+    'जय श्री राम, ' + (person.name || '') + ' जी! आपका पिछला जप ' + fmt(bead) + ' / 108',
+    'जय श्री राम, ' + (person.name || '') + ' जी! तुमचा आधीचा जप ' + fmt(bead) + ' / 108',
+    'Jai Shri Ram, ' + (person.name || '') + '! Last Jap ' + fmt(bead) + ' / 108'
+  )
+  const btn = document.createElement('button')
+  btn.type = 'button'
+  btn.textContent = t('जप जारी रखें', 'जप सुरू ठेवा', 'Continue')
+  btn.onclick = () => {
+    sessionStorage.setItem('jaiResumeDismissed', '1')
+    bar.remove()
+  }
+  bar.append(txt, btn)
+  sec.append(bar)
+}
+
+function showMalaCompleteModal(completedMalas) {
+  if (led || $('dialog')?.open) return
+  modal(
+    '<div class="v19-mala-done">' +
+      '<div class="v19-mala-ico" aria-hidden="true">🙏</div>' +
+      '<h2>' + t('जय श्री राम! आपकी ' + fmt(completedMalas) + ' माला पूरी हुई।', 'जय श्री राम! तुमची ' + fmt(completedMalas) + ' माळ पूर्ण झाली.', 'Jai Shri Ram! ' + fmt(completedMalas) + ' Mala complete.') + '</h2>' +
+      '<p>' + t('मन शांत रखें और अगला संकल्प बढ़ाएं।', 'मन शांत ठेवा आणि पुढची माळ सुरू करा.', 'Keep going with devotion.') + '</p>' +
+      '<div class="v19-mala-btns">' +
+        '<button type="button" id="v19NextMala" class="primary">' + t('अगली माला शुरू करें', 'पुढची माळ सुरू करा', 'Start next Mala') + '</button>' +
+        '<button type="button" id="v19SeeMyJap">' + t('मेरा जप देखें', 'माझा जप पहा', 'View my Jap') + '</button>' +
+      '</div>' +
+    '</div>'
+  )
+  if ($('#v19NextMala')) $('#v19NextMala').onclick = () => $('dialog')?.close()
+  if ($('#v19SeeMyJap')) $('#v19SeeMyJap').onclick = () => $('#history')?.click()
+}
+
 function registration() {
   if (window.japPlatform?.openOtpModal) {
     return window.japPlatform.openOtpModal({
       modal,
       $,
       auth,
-      reconnect: async()=>{await reconnect();return auth},
+      reconnect: async () => { await reconnect(); return auth },
       local,
+      clockOffset: offset,
+      soundEnabled: sound,
+      onAnon: () => joinAnonymously($('#pfOtpErr')),
       onJoined: mem => {
         memberId = mem.memberId
         person = mem
@@ -338,62 +429,10 @@ function registration() {
         apiMode = 'firestore'
         $('dialog')?.close()
         paint()
+        showFirstTimeGuideIfNeeded()
         sync()
       },
     })
-  }
-  const savedName = localStorage.getItem('jaiMemberName') || ''
-  const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
-  modal(
-    '<h2>' + t('नाम और मोबाइल से जुड़ें', 'नाव व मोबाईलने सहभागी व्हा', 'Join with Name & Phone') + '</h2>' +
-    '<form id="join">' +
-    '<label>' + t('पूरा नाम', 'पूर्ण नाव', 'Full name') + '<input id="name" required maxlength="70" autocomplete="name" value="' + savedName.replace(/"/g, '&quot;') + '" placeholder="' + t('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma') + '"></label>' +
-    '<label>' + t('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Indian mobile (+91)') + '<input id="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="15" required value="' + savedPhone.replace(/"/g, '&quot;') + '" placeholder="9876543210"><small class="phone-hint">' + t('कोई OTP नहीं लगेगा — सीधे 10 अंकों का भारतीय मोबाइल नंबर डालें।', 'OTP आवश्यक नाही — थेट 10-अंकी भारतीय मोबाईल क्रमांक भरा.', 'No OTP required — enter your 10-digit Indian mobile number directly.') + '</small></label>' +
-    '<output></output>' +
-    '<button type="submit">' + t('जप शुरू करें', 'जप सुरू करा', 'Start Jap') + '</button>' +
-    '</form>'
-  )
-  const form = $('#join')
-  if (!form) return
-  form.onsubmit = async e => {
-    e.preventDefault()
-    const phone10 = normalizePhone10($('#phone')?.value || '')
-    const name = ($('#name')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
-    const out = form.querySelector('output')
-    if (!/\p{L}/u.test(name) || !phone10) {
-      if (out) out.textContent = t('कृपया सही नाम और वैध 10-अंकों का भारतीय मोबाइल नंबर (6–9 से शुरू) भरें।', 'कृपया योग्य नाव आणि वैध 10-अंकी भारतीय मोबाईल क्रमांक भरा.', 'Please enter a valid name and 10-digit Indian mobile number (starting 6–9).')
-      return
-    }
-    if (local) {
-      person = { memberId: phone10, name, phone: '+91' + phone10, guest: false, acks: {}, days: {} }
-      memberId = phone10
-      $('dialog')?.close()
-      paint()
-      return
-    }
-    const submitBtn = form.querySelector('button[type="submit"]')
-    if (submitBtn) submitBtn.disabled = true
-    try {
-      if (!auth) await reconnect()
-      if (!auth?.hasFirestore) {
-        if (out) out.textContent = t('डेटाबेस से कनेक्शन नहीं हो पाया। कृपया थोड़ी देर बाद कोशिश करें।', 'डेटाबेसशी जोडणी होऊ शकली नाही.', 'Database connection unavailable. Please try again.')
-        if (submitBtn) submitBtn.disabled = false
-        return
-      }
-      apiMode = 'firestore'
-      const mem = await auth.upsertMember({ name, phone: phone10 })
-      memberId = mem.memberId
-      person = mem
-      localStorage.setItem('jaiMemberId', memberId)
-      localStorage.setItem('jaiMemberName', name)
-      localStorage.setItem('jaiMemberPhone', phone10)
-      $('dialog')?.close()
-      paint()
-      sync()
-    } catch {
-      if (submitBtn) submitBtn.disabled = false
-      if (out) out.textContent = again
-    }
   }
 }
 
@@ -402,12 +441,12 @@ function enter() {
   const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
   modal(
     diyaHead +
-    '<h2>' + t('श्री राम नाम जप से जुड़ें', 'श्री रामनाम जपात सहभागी व्हा', 'Join Shri Ram Naam Jap') + '</h2>' +
-    '<p class="v17-dlg-sub">' + t('अपनी साधना किसी भी फ़ोन पर पाने के लिए मोबाइल OTP सत्यापित करें।', 'कोणत्याही फोनवर साधना पाहण्यासाठी मोबाइल क्रमांक सत्यापित करा.', 'Verify your mobile number via OTP to sync and restore history on any phone.') + '</p>' +
+    '<h2>' + t('राम नाम जप में जुड़ें', 'रामनाम जपात सहभागी व्हा', 'Join Ram Naam Jap') + '</h2>' +
+    '<p class="v17-dlg-sub">' + t('अपना जप सेव करने के लिए नीचे से एक ऑप्शन चुनें।', 'तुमचा जप सेव्ह करण्यासाठी खालीलपैकी एक निवडा.', 'Choose an option below to start chanting.') + '</p>' +
     '<div class="v17-join-stack">' +
-      '<button type="button" id="member" class="v17-join-card is-gold"><strong>' + t('मोबाइल OTP से जुड़ें', 'मोबाइल OTP ने सहभागी व्हा', 'Join with Mobile OTP') + '</strong><small>' + t('सत्यापित इतिहास व प्रमाण पत्र सुरक्षित रखें', 'सत्यापित इतिहास व प्रमाणपत्र जतन करा', 'Save verified history & certificates across devices') + '</small></button>' +
-      '<button type="button" id="guest" class="v17-join-card"><strong>' + guestName + '</strong><small>' + t('नाम या नंबर नहीं — केवल कथा के समय संकल्प में जुड़ेगा', 'नाव किंवा नंबर नाही — फक्त कथाकाळात संकल्पात मोजले जाईल', 'No name or phone — anonymous session') + '</small></button>' +
-      '<button type="button" id="practice" class="v17-join-card"><strong>' + t('केवल इस फ़ोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this device') + '</strong><small>' + t('स्थानीय अभ्यास · एक करोड़ संकल्प में नहीं जुड़ता', 'स्थानिक सराव · संकल्पात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
+      '<button type="button" id="member" class="v17-join-card is-gold"><strong>' + t('मोबाइल नंबर से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number') + '</strong><small>' + t('OTP से आपका जप हर फोन पर सुरक्षित रहेगा', 'OTP ने तुमचा जप प्रत्येक फोनवर सुरक्षित राहील', 'Save verified history & certificates via OTP') + '</small></button>' +
+      '<button type="button" id="guest" class="v17-join-card"><strong>' + t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Chant without name') + '</strong><small>' + t('नाम या नंबर नहीं चाहिए — तुरंत शुरू करें', 'नाव किंवा नंबर नको — लगेच सुरू करा', 'No name or phone needed — start instantly') + '</small></button>' +
+      '<button type="button" id="practice" class="v17-join-card"><strong>' + t('सिर्फ इस फोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this phone only') + '</strong><small>' + t('सिर्फ अभ्यास · मुख्य जप में नहीं जुड़ता', 'फक्त सराव · मुख्य जपात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
     '</div>' +
     '<p id="warn" role="status"></p>'
   )
@@ -438,26 +477,8 @@ function enter() {
     $('#guest').onclick = async () => {
       const gBtn = $('#guest')
       if (gBtn) gBtn.disabled = true
-      try {
-        if (!auth) await reconnect()
-        if (!auth?.hasFirestore) {
-          warn()
-          if (gBtn) gBtn.disabled = false
-          return
-        }
-        apiMode = 'firestore'
-        const gid = getOrCreateGuestId()
-        const mem = await auth.upsertMember({ name: guestName, guestId: gid })
-        memberId = mem.memberId
-        person = mem
-        localStorage.setItem('jaiMemberId', memberId)
-        $('dialog')?.close()
-        paint()
-        sync()
-      } catch {
-        if (gBtn) gBtn.disabled = false
-        if (warnEl) warnEl.textContent = again
-      }
+      await joinAnonymously(warnEl)
+      if (gBtn) gBtn.disabled = false
     }
   }
   if ($('#practice')) {
@@ -466,6 +487,7 @@ function enter() {
       person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
       $('dialog')?.close()
       paint()
+      showFirstTimeGuideIfNeeded()
     }
   }
 }
@@ -577,11 +599,14 @@ function count(evtOrX, maybeY) {
   }
 
   const nextSum = my().sum
+  dismissFirstTimeGuide()
+  document.querySelector('.v19-resume-banner')?.remove()
   window.japPlatform?.idbPutDay?.(d, queue[d])
   paint()
   spawnFloatingRam(fx, fy)
   if (nextSum > 0 && nextSum % 108 === 0) {
     spawnMalaCelebration()
+    setTimeout(() => showMalaCompleteModal(Math.floor(nextSum / 108)), 650)
   }
   navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
   if (sound) {
@@ -683,6 +708,10 @@ if ($('#history')) {
         local,
         offset,
         onOpenOtp: () => registration(),
+        onNameUpdated: updated => {
+          person = { ...person, name: updated.name }
+          paint()
+        },
         onSignOut: pend => {
           if (!local && pend > 0) return confirmSignOut(pend)
           person = null
@@ -849,7 +878,7 @@ if ($('#share')) {
       diyaHead +
       '<h2>' + titleJap + '</h2>' +
       '<p class="v17-dlg-sub">' + t('स्कैन करें और एक करोड़ राम नाम जप संकल्प में जुड़ें', 'स्कॅन करून एक कोटी रामनाम जप संकल्पात सहभागी व्हा', 'Scan to join the 1 Crore Ram Naam Jap pledge') + '</p>' +
-      '<div class="v17-qr-frame">' + qr(targetUrl) + '</div>' +
+      '<div class="v17-qr-frame v19-qr-corners"><span class="qc tl"></span><span class="qc tr"></span><span class="qc bl"></span><span class="qc br"></span>' + qr(targetUrl) + '</div>' +
       '<p id="qrUrlText" class="v17-share-url"></p>' +
       '<div class="v17-share-btns">' +
         '<button type="button" id="copyJapUrl" class="primary">' + t('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy link') + '</button>' +
@@ -935,6 +964,7 @@ async function initializeJap() {
               if (existing) {
                 memberId = existing.memberId
                 person = existing
+                showResumeBannerIfReturning()
               } else {
                 localStorage.removeItem('jaiMemberId')
               }

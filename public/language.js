@@ -14,6 +14,25 @@ function bindLang() {
     location.reload()
   }
 }
+function isLargeTextEnabled() {
+  try {
+    return localStorage.getItem('jaiLargeText') === '1'
+  } catch {
+    return false
+  }
+}
+function applyLargeText(enabled) {
+  document.documentElement.classList.toggle('v19-large-text', Boolean(enabled))
+}
+function setLargeTextEnabled(enabled) {
+  try {
+    if (enabled) localStorage.setItem('jaiLargeText', '1')
+    else localStorage.removeItem('jaiLargeText')
+  } catch {}
+  applyLargeText(enabled)
+  document.dispatchEvent(new CustomEvent('jai-large-text-change', { detail: { enabled: Boolean(enabled) } }))
+}
+applyLargeText(isLargeTextEnabled())
 const title = tr(
   'अमित ओमप्रकाश दुबे | जय ॐ सेवा संस्था, नालासोपारा',
   'अमित ओमप्रकाश दुबे | जय ॐ सेवा संस्था, नालासोपारा',

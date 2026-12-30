@@ -21,16 +21,19 @@
 
   function paintTotals(eventVal, practiceVal) {
     const total = Number(eventVal || 0)
+    const practice = Number(practiceVal || 0)
     const pct = Math.min(100, (total / GOAL) * 100)
     const remaining = Math.max(0, GOAL - total)
     const malas = Math.floor(total / 108)
+    const practiceMalas = Math.floor(practice / 108)
     lastUpdateMs = Date.now()
     if ($('ledTotal')) $('ledTotal').textContent = fmt(total)
     if ($('ledPct')) $('ledPct').textContent = pct.toFixed(2) + '%'
     if ($('ledFill')) $('ledFill').style.width = pct.toFixed(2) + '%'
     if ($('ledMalas')) $('ledMalas').textContent = fmt(malas)
     if ($('ledRemaining')) $('ledRemaining').textContent = fmt(remaining)
-    if ($('ledStatus')) $('ledStatus').textContent = '● लाइव · अंतिम अपडेट: ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })
+    if ($('ledPractice')) $('ledPractice').textContent = `${fmt(practice)} (${fmt(practiceMalas)} माला)`
+    if ($('ledStatus')) $('ledStatus').textContent = '● लाइव · आखिरी अपडेट: ' + new Date().toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata' })
   }
 
   function paintRotatingLeaderboard() {
@@ -92,7 +95,7 @@
     setInterval(paintRotatingLeaderboard, 8000)
     setInterval(() => {
       if (lastUpdateMs && Date.now() - lastUpdateMs > 90000 && $('ledStatus')) {
-        $('ledStatus').textContent = 'सिंक विलंबित · पुनः प्रयास जारी…'
+        $('ledStatus').textContent = 'कनेक्ट हो रहा है · फिर कोशिश जारी…'
       }
     }, 15000)
   } catch {

@@ -1,0 +1,4 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>108 • Mala test</title>
+<style>body{margin:6vh auto;background:#310619;color:#ffe8ae;text-align:center;font:20px system-ui;max-width:min(90vw,520px)}button{padding:12px;margin:8px}p{font-size:14px}</style>
+<script src="mala.js"></script><ram-mala count="27"></ram-mala><h2></h2><button onclick="el.count=0">Reset</button><button onclick="el.count=107">107</button><p>Tap the mala to count. Local preview only.</p>
+<script>const el=document.querySelector('ram-mala');function show(){document.querySelector('h2').textContent=el.count%108+' / 108 · '+Math.floor(el.count/108)+' माला'}new MutationObserver(show).observe(el,{attributes:true});show()</script>
