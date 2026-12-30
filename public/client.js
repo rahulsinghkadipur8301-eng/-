@@ -79,9 +79,14 @@ if ($('#full')) $('#full').textContent = t('पूर्ण स्क्री�
 if (!window.sankalp && $('.eyebrow')) $('.eyebrow').textContent = t('सामूहिक संकल्प · १ करोड़ जाप', 'सामूहिक संकल्प · १ कोटी जप', 'Shared goal · 1 crore Jap')
 if ($('#roundLabel')) $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
 if ($('#malaUnit')) $('#malaUnit').textContent = t('माला', 'माळा', 'Mala')
-if ($('#history')) $('#history').textContent = historyLabel
-if ($('#pledge')) $('#pledge').textContent = t('संकल्प', 'संकल्प', 'Goal')
-if ($('#share')) $('#share').textContent = t('साझा करें', 'शेअर करा', 'Share')
+const setNavText = (sel, txt) => {
+  const el = $(sel)
+  if (el) el.textContent = txt
+}
+setNavText('#history span', historyLabel)
+setNavText('#leaders span', t('शीर्ष भक्त', 'शीर्ष भक्त', 'Leaders'))
+setNavText('#pledge span', t('संकल्प', 'संकल्प', 'Goal'))
+setNavText('#share span', t('साझा करें', 'शेअर करा', 'Share'))
 $('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
 
 // Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
@@ -306,7 +311,9 @@ function paint() {
   }
 
   if (!local && typeof shared.event === 'number') {
-    maybeCelebrateGoal(shared.event + (Number.isSafeInteger(shared.practice) ? shared.practice : 0))
+    const combinedTotal = shared.event + (Number.isSafeInteger(shared.practice) ? shared.practice : 0)
+    maybeCelebrateGoal(combinedTotal)
+    window.japPlatform?.maybeCelebrateOneCrore(combinedTotal, modal)
   }
 }
 
@@ -325,6 +332,24 @@ async function request(route, data) {
 const useFirestore = () => apiMode === 'firestore' && !!auth?.hasFirestore
 
 function registration() {
+  if (window.japPlatform?.openOtpModal) {
+    return window.japPlatform.openOtpModal({
+      modal,
+      $,
+      auth,
+      reconnect,
+      local,
+      onJoined: mem => {
+        memberId = mem.memberId
+        person = mem
+        if (!local) localStorage.setItem('jaiMemberId', memberId)
+        apiMode = 'firestore'
+        $('dialog')?.close()
+        paint()
+        sync()
+      },
+    })
+  }
   const savedName = localStorage.getItem('jaiMemberName') || ''
   const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
   modal(
@@ -470,7 +495,28 @@ async function runSyncLocked() {
         if (d) {
           const upto = Math.min(Number(queue[d]), (person.acks?.[d] || 0) + 32)
           const updated = await auth.recordMemberCount(memberId, d, upto)
-          if (updated) person = updated
+          if (updated) {
+            const prevMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
+            person = updated
+            const nextMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
+            if (window.japPlatform?.getLeaderboardConsent?.() && auth.upsertLeaderboardEntry) {
+              auth.upsertLeaderboardEntry(memberId, {
+                displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
+                totalJap: Number(person.totalJap || 0),
+                todayJap: Number(person.days?.[d] || 0),
+                day: d,
+                verified: !person.guest,
+                consent: true,
+              }).catch(() => {})
+            }
+            if (nextMalas > prevMalas && auth.recordActivityMilestone && (nextMalas === 1 || nextMalas % 11 === 0 || nextMalas % 108 === 0)) {
+              auth.recordActivityMilestone({
+                displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
+                milestoneMalas: nextMalas,
+                day: d,
+              })
+            }
+          }
           error = ''
         }
       }
@@ -536,6 +582,7 @@ function count(evtOrX, maybeY) {
   }
 
   const nextSum = my().sum
+  window.japPlatform?.idbPutDay?.(d, queue[d])
   paint()
   spawnFloatingRam(fx, fy)
   if (nextSum > 0 && nextSum % 108 === 0) {
@@ -621,9 +668,36 @@ function confirmSignOut(pending) {
   }
 }
 
+if ($('#leaders')) {
+  $('#leaders').onclick = () => {
+    window.japPlatform?.openLeaderboard({ modal, $, auth, memberId, person, my })
+  }
+}
+
 if ($('#history')) {
   $('#history').onclick = () => {
     if (!person) return enter()
+    if (window.japPlatform?.openDashboard) {
+      return window.japPlatform.openDashboard({
+        modal,
+        $,
+        person,
+        memberId,
+        auth,
+        my,
+        local,
+        offset,
+        onOpenOtp: () => registration(),
+        onSignOut: pend => {
+          if (!local && pend > 0) return confirmSignOut(pend)
+          person = null
+          memberId = ''
+          localStorage.removeItem('jaiMemberId')
+          $('dialog')?.close()
+          paint()
+        },
+      })
+    }
     const { days, sum, event, pending } = my()
     const sortedAsc = Object.entries(days).filter(([, n]) => Number(n) > 0).sort(([a], [b]) => a.localeCompare(b))
     let accum = 0
@@ -730,6 +804,16 @@ if ($('#history')) {
 
 if ($('#pledge')) {
   $('#pledge').onclick = () => {
+    if (window.japPlatform?.openSankalp) {
+      return window.japPlatform.openSankalp({
+        modal,
+        $,
+        sum: my().sum,
+        sankalpDetailHtml: window.sankalp?.detail() || '',
+        languagesHtml: languages,
+        bindLang,
+      })
+    }
     modal(
       '<h2>' + ($('.eyebrow')?.textContent || titleJap) + '</h2>' + (window.sankalp?.detail() || '') +
       '<p>' +
@@ -741,7 +825,7 @@ if ($('#pledge')) {
       '</p>' +
       languages +
       '<div class="btn-group">' +
-      '<a href="?screen">' + t('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)') + '</a>' +
+      '<a href="live.html">' + t('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Big screen (LED)') + '</a>' +
       '</div>'
     )
     bindLang()
@@ -872,3 +956,15 @@ document.addEventListener('visibilitychange', sync)
 paint()
 sync()
 if (!local) setInterval(sync, 4500 + Math.random() * 900)
+if (!local && !led) {
+  const sessionKey = localStorage.getItem('jaiPresenceId') || (() => {
+    const id = 'p_' + Math.random().toString(36).slice(2, 14) + Date.now().toString(36)
+    localStorage.setItem('jaiPresenceId', id)
+    return id
+  })()
+  const beat = () => {
+    if (!document.hidden && auth?.sendPresenceHeartbeat) auth.sendPresenceHeartbeat(sessionKey, 'jap')
+  }
+  setTimeout(beat, 2500)
+  setInterval(beat, 60000)
+}

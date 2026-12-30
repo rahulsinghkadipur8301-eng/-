@@ -260,6 +260,98 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(regId);
     }
 
+    // Public privacy-safe leaderboard (zero phone/email/uid exposure, opt-in consent only)
+    match /publicLeaderboards/{entryId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(entryId)
+        && incoming().keys().hasAll(['displayName', 'totalJap', 'completedMalas', 'todayJap', 'day', 'verified', 'consent', 'updatedAt'])
+        && incoming().keys().hasOnly(['displayName', 'totalJap', 'completedMalas', 'todayJap', 'day', 'verified', 'consent', 'updatedAt'])
+        && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 70
+        && incoming().totalJap is int && incoming().totalJap >= 0 && incoming().totalJap <= 10000000
+        && incoming().completedMalas is int && incoming().completedMalas >= 0 && incoming().completedMalas <= 100000
+        && incoming().todayJap is int && incoming().todayJap >= 0 && incoming().todayJap <= 600000
+        && incoming().day is string && (incoming().day == '' || isValidDayId(incoming().day))
+        && incoming().verified is bool
+        && incoming().consent == true
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() || isValidId(entryId);
+    }
+
+    // Digital certificates — public exact-ID verification, admin list/revoke only, zero phone/email PII
+    match /certificates/{certId} {
+      allow get: if certId is string && certId.matches('^RNJ-[A-Z0-9-]{8,40}$');
+      allow list: if isAdmin();
+      allow create: if certId is string && certId.matches('^RNJ-[A-Z0-9-]{8,40}$')
+        && incoming().keys().hasAll(['certId', 'displayName', 'totalJap', 'completedMalas', 'milestoneMalas', 'issuedDate', 'verified', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['certId', 'displayName', 'totalJap', 'completedMalas', 'milestoneMalas', 'issuedDate', 'verified', 'status', 'createdAt'])
+        && incoming().certId == certId
+        && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 70
+        && incoming().totalJap is int && incoming().totalJap >= 0 && incoming().totalJap <= 10000000
+        && incoming().completedMalas is int && incoming().completedMalas >= 0 && incoming().completedMalas <= 100000
+        && incoming().milestoneMalas is int && incoming().milestoneMalas >= 1 && incoming().milestoneMalas <= 100000
+        && incoming().issuedDate is string && incoming().issuedDate.size() <= 40
+        && incoming().verified is bool
+        && incoming().status == 'valid'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().status == 'revoked';
+      allow delete: if isAdmin();
+    }
+
+    // Privacy-safe public milestone activity feed (zero phone/email PII)
+    match /activityFeed/{feedId} {
+      allow get, list: if true;
+      allow create: if isValidId(feedId)
+        && incoming().keys().hasAll(['displayName', 'milestoneMalas', 'day', 'createdAt'])
+        && incoming().keys().hasOnly(['displayName', 'milestoneMalas', 'day', 'createdAt'])
+        && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 70
+        && incoming().milestoneMalas is int && incoming().milestoneMalas >= 1 && incoming().milestoneMalas <= 100000
+        && incoming().day is string && (incoming().day == '' || isValidDayId(incoming().day))
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Anonymous presence heartbeats (random sessionId only, zero PII)
+    match /presence/{sessionId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(sessionId)
+        && incoming().keys().hasAll(['sessionId', 'page', 'lastSeenMs', 'updatedAt'])
+        && incoming().keys().hasOnly(['sessionId', 'page', 'lastSeenMs', 'updatedAt'])
+        && incoming().sessionId == sessionId
+        && incoming().page is string && incoming().page.size() >= 1 && incoming().page.size() <= 16
+        && incoming().lastSeenMs is int && incoming().lastSeenMs >= 0
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Public announcements (admin-managed CRUD)
+    match /announcements/{annId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && incoming().keys().hasAll(['title', 'body', 'active', 'createdAt'])
+        && incoming().keys().hasOnly(['title', 'body', 'active', 'createdAt'])
+        && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 120
+        && incoming().body is string && incoming().body.size() >= 1 && incoming().body.size() <= 500
+        && incoming().active is bool
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Immutable admin audit log
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && incoming().keys().hasAll(['action', 'detail', 'actorEmail', 'createdAt'])
+        && incoming().keys().hasOnly(['action', 'detail', 'actorEmail', 'createdAt'])
+        && incoming().action is string && incoming().action.size() >= 1 && incoming().action.size() <= 80
+        && incoming().detail is string && incoming().detail.size() <= 240
+        && incoming().actorEmail is string && incoming().actorEmail.size() <= 120
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
     // Admin allowlist docs (server/console managed only)
     match /admins/{uid} {
       allow read, write: if false;

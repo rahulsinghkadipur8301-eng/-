@@ -554,8 +554,10 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   const mLangTouch = q('#mLangTouch')
   if (mLangTouch) {
     const nextLangMap = { hi: 'mr', mr: 'en', en: 'hi' }
-    const chipMap = { hi: 'हिन्दी ↻', mr: 'मराठी ↻', en: 'EN ↻' }
-    mLangTouch.textContent = chipMap[lang] || 'हिन्दी ↻'
+    const chipMap = { hi: 'हिन्दी', mr: 'मराठी', en: 'EN' }
+    const lbl = q('#mLangLabel')
+    if (lbl) lbl.textContent = chipMap[lang] || 'हिन्दी'
+    else mLangTouch.textContent = chipMap[lang] || 'हिन्दी'
     mLangTouch.onclick = () => {
       localStorage.language = nextLangMap[lang] || 'mr'
       location.reload()

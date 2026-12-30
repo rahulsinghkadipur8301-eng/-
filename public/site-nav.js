@@ -13,7 +13,8 @@
   }
 
   const nextLangMap = { hi: 'mr', mr: 'en', en: 'hi' }
-  const langChipMap = { hi: 'हिन्दी ↻', mr: 'मराठी ↻', en: 'EN ↻' }
+  const langChipMap = { hi: 'हिन्दी', mr: 'मराठी', en: 'EN' }
+  const globeSvg = '<svg class="lang-globe" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3.5 9h17M3.5 15h17M12 3a13 13 0 0 1 0 18M12 3a13 13 0 0 0 0 18"/></svg>'
 
   const malaSvg =
     '<svg class="mala-nav-icon" aria-hidden="true" viewBox="0 0 32 32">' +
@@ -50,7 +51,7 @@
       '<button type="button" class="s-btn secondary" style="min-height:40px;padding:6px 14px;font-size:13.5px" data-contact-open="1">' + labels.contact + '</button>' +
     '</nav>' +
     '<div class="s-controls">' +
-      '<button type="button" class="lang-touch-pill" id="sLangTouch" aria-label="' + tr('भाषा बदलें', 'भाषा बदला', 'Switch language') + '">' + (langChipMap[lang] || 'हिन्दी ↻') + '</button>' +
+      '<button type="button" class="lang-touch-pill" id="sLangTouch" aria-label="' + tr('भाषा बदलें', 'भाषा बदला', 'Switch language') + '">' + globeSvg + '<span>' + (langChipMap[lang] || 'हिन्दी') + '</span></button>' +
       '<button type="button" class="s-menu-btn" id="sMenuBtn" aria-expanded="false" aria-controls="sDrawer" aria-label="' + labels.menu + '">' +
         '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8H21M3 16H21"></path></svg>' +
       '</button>' +
@@ -66,6 +67,7 @@
     '<a href="ramkatha.html"' + cur('ramkatha') + '>' + labels.ramkatha + '</a>' +
     '<a href="gallery.html"' + cur('gallery') + '>' + labels.gallery + '</a>' +
     '<a href="seva.html"' + cur('seva') + '>' + labels.seva + '</a>' +
+    '<a href="live.html"' + cur('live') + '>' + tr('बड़ी स्क्रीन (LED)', 'मोठा पडदा (LED)', 'Live LED Screen') + '</a>' +
     '<button type="button" data-contact-open="1">' + labels.contact + '</button>' +
     '<a href="admin.html"' + cur('admin') + '>' + labels.admin + '</a>' +
     '<a href="jap.html" class="full-row">' + malaSvg + '<span>' + labels.jap + '</span></a>'

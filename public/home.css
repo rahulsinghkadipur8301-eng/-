@@ -1089,34 +1089,48 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
 }
 .m-quick{gap:8px}
 
-/* 1-tap touch language switcher pill on mobile homepage */
+/* Refined Luxury Globe Language Switcher Pill */
 .m-lang-touch{
   display:inline-flex;
   align-items:center;
   justify-content:center;
+  gap:6px;
   min-height:36px;
   padding:0 12px;
-  border-radius:999px;
-  border:1.5px solid rgba(196,132,42,.55);
-  background:linear-gradient(180deg,#fff9eb,#f7e5c3);
-  color:#5c140a;
-  font:700 13px/1 Jai,system-ui,sans-serif!important;
+  border-radius:10px;
+  border:1px solid rgba(196,138,52,.58);
+  background:linear-gradient(180deg,#fffdf8 0%,#f7ebd5 100%);
+  color:#4d150c;
+  font:700 12.5px/1 Jai,system-ui,sans-serif!important;
   cursor:pointer;
   white-space:nowrap;
-  box-shadow:0 2px 8px rgba(108,42,10,.1);
+  box-shadow:0 2px 6px rgba(84,32,8,.1),inset 0 1px 0 rgba(255,255,255,.95);
+  transition:transform .14s ease,border-color .16s ease,box-shadow .16s ease;
 }
-.m-lang-touch:active{transform:scale(.95)}
+.m-lang-touch .lang-globe{
+  width:15px;
+  height:15px;
+  fill:none;
+  stroke:#9c4f14;
+  stroke-width:1.8;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  flex:0 0 auto;
+}
+.m-lang-touch:hover{border-color:#b8761c;box-shadow:0 4px 12px rgba(138,76,14,.16),inset 0 1px 0 #fff}
+.m-lang-touch:active{transform:scale(.96)}
 
-/* Ultra-Realistic 3D Raised Bottom Dock Buttons */
+/* Refined Luxury Satin-Ivory & Antique-Gold Bottom Dock */
 #mDock.m-dock{
   display:flex;
   align-items:stretch;
   gap:6px;
   padding:7px 8px calc(8px + var(--bottom));
   height:calc(var(--m-dock) + 12px + var(--bottom));
-  background:linear-gradient(180deg,#fdf5e8 0%,#efe0c6 100%);
-  border-top:1.5px solid rgba(208,154,74,.65);
-  box-shadow:0 -8px 24px rgba(32,12,4,.16),inset 0 1px 0 rgba(255,255,255,.9);
+  background:linear-gradient(180deg,rgba(255,250,240,.98) 0%,#f2e5ce 100%);
+  border-top:1px solid rgba(198,148,68,.55);
+  box-shadow:0 -10px 28px rgba(34,12,6,.14),inset 0 1px 0 rgba(255,255,255,.95);
+  backdrop-filter:blur(10px);
 }
 #mDock.m-dock button,#mDock.m-dock a{
   position:relative;
@@ -1126,44 +1140,38 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
   min-height:48px;
   padding:5px 2px 4px;
   gap:3px;
-  border-radius:14px;
-  border:1.5px solid #e6cfa4;
-  border-bottom-color:#c29a5b;
-  background:linear-gradient(180deg,#ffffff 0%,#fbf3e4 58%,#ebd7b6 100%);
-  color:#2b150e;
+  border-radius:12px;
+  border:1px solid rgba(208,166,98,.52);
+  border-bottom-color:rgba(164,116,48,.7);
+  background:linear-gradient(180deg,#ffffff 0%,#fdf7ea 62%,#f0e0c2 100%);
+  color:#341810;
   box-shadow:
-    0 4px 0 #b88f50,
-    0 7px 14px rgba(48,20,6,.18),
-    inset 0 1.5px 1px rgba(255,255,255,.96),
-    inset 0 -2px 4px rgba(176,130,64,.22);
+    0 3px 0 #b89154,
+    0 6px 12px rgba(48,20,6,.13),
+    inset 0 1px 0 rgba(255,255,255,.98),
+    inset 0 -2px 3px rgba(176,130,64,.14);
   overflow:visible;
-  transition:transform .09s cubic-bezier(.22,1,.36,1),box-shadow .09s ease;
+  transition:transform .12s cubic-bezier(.22,1,.36,1),box-shadow .12s ease,border-color .16s ease;
 }
 #mDock.m-dock button::after,#mDock.m-dock a::after{
   content:'';
   position:absolute;
   inset:2px 3px auto 3px;
-  height:36%;
-  border-radius:10px 10px 45% 45%;
-  background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.06));
+  height:34%;
+  border-radius:9px 9px 45% 45%;
+  background:linear-gradient(180deg,rgba(255,255,255,.78),rgba(255,255,255,.04));
   pointer-events:none;
 }
 #mDock.m-dock button:active,#mDock.m-dock a:active{
-  transform:translateY(3px);
-  box-shadow:
-    0 1px 0 #b88f50,
-    0 3px 8px rgba(48,20,6,.22),
-    inset 0 2px 4px rgba(170,124,56,.28);
+  transform:translateY(2.5px);
+  box-shadow:0 1px 0 #b89154,0 2px 6px rgba(48,20,6,.18),inset 0 1px 3px rgba(170,124,56,.22);
 }
 #mDock.m-dock [aria-current]{
-  border-color:#ffda8e;
-  border-bottom-color:#c46a18;
-  background:linear-gradient(180deg,#fff9e6 0%,#ffe3a8 65%,#f2b65e 100%);
-  color:#6c1d06;
-  box-shadow:
-    0 4px 0 #a34d0e,
-    0 7px 16px rgba(204,102,16,.28),
-    inset 0 1.5px 1px rgba(255,255,255,.96);
+  border-color:#e5b96a;
+  border-bottom-color:#aa5e14;
+  background:linear-gradient(180deg,#fffdf2 0%,#ffebb8 62%,#efc06e 100%);
+  color:#5b1506;
+  box-shadow:0 3px 0 #9e4b0e,0 6px 14px rgba(196,102,16,.24),inset 0 1px 0 #fff;
 }
 #mDock.m-dock [aria-current]::before{display:none}
 #mDock.m-dock button svg,#mDock.m-dock a svg{
@@ -1171,42 +1179,55 @@ dialog#installDialog button{min-height:46px;font-weight:600;cursor:pointer}
   z-index:1;
   width:20px;
   height:20px;
+  transition:transform .2s ease,filter .2s ease;
+  filter:drop-shadow(0 1px 2px rgba(132,68,14,.22));
 }
+#mDock.m-dock [aria-current] svg{
+  animation:luxuryIconBreath 2.8s ease-in-out infinite;
+  filter:drop-shadow(0 0 6px rgba(214,122,22,.42));
+}
+@keyframes luxuryIconBreath{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%{transform:translateY(-1.5px) scale(1.08)}
+}
+@keyframes inviteArrowNudge{
+  0%,100%{transform:translateX(0)}
+  50%{transform:translateX(3px)}
+}
+.m-invite svg{animation:inviteArrowNudge 2.1s ease-in-out infinite}
 
-/* Highlighted 3D Radiant Ram Naam Jap Center Button with rotating Mala icon */
+/* Highlighted Luxury Radiant Ram Naam Jap Center Button */
 .mala-nav-icon{
-  animation:malaOrbit 7.5s linear infinite;
+  animation:malaOrbit 9s linear infinite;
   transform-origin:center;
 }
-@keyframes malaOrbit{
-  to{transform:rotate(360deg)}
-}
+@keyframes malaOrbit{to{transform:rotate(360deg)}}
 @keyframes japGlow3D{
-  0%,100%{box-shadow:0 5px 0 #7b2608,0 10px 20px rgba(235,118,22,.46),inset 0 2px 1px rgba(255,255,240,.92)}
-  50%{box-shadow:0 5px 0 #7b2608,0 10px 28px rgba(255,156,36,.72),0 0 0 4px rgba(255,204,92,.28),inset 0 2px 1px rgba(255,255,240,.96)}
+  0%,100%{box-shadow:0 4px 0 #7b2608,0 8px 18px rgba(208,98,18,.38),inset 0 1.5px 1px rgba(255,255,244,.94)}
+  50%{box-shadow:0 4px 0 #7b2608,0 10px 26px rgba(242,146,28,.62),0 0 0 3px rgba(255,204,92,.24),inset 0 1.5px 1px rgba(255,255,244,.98)}
 }
 #mDock.m-dock a[href="jap.html"]{
   color:#3c0c04!important;
   font-weight:800!important;
-  border:2px solid #fff2ba!important;
-  border-bottom-color:#c66a12!important;
-  background:linear-gradient(180deg,#fff3bc 0%,#ffcb5a 46%,#ee7818 100%)!important;
-  transform:translateY(-6px);
-  animation:japGlow3D 2.6s ease-in-out infinite;
+  border:1.5px solid #fff2c4!important;
+  border-bottom-color:#b86012!important;
+  background:linear-gradient(180deg,#fff6c8 0%,#ffd068 48%,#e87c1a 100%)!important;
+  transform:translateY(-5px);
+  animation:japGlow3D 2.8s ease-in-out infinite;
   z-index:3;
 }
 #mDock.m-dock a[href="jap.html"]:active{
   transform:translateY(-2px);
-  box-shadow:0 1px 0 #7b2608,0 4px 12px rgba(235,118,22,.55),inset 0 2px 4px rgba(255,245,200,.85)!important;
+  box-shadow:0 1px 0 #7b2608,0 4px 10px rgba(220,112,20,.5),inset 0 2px 3px rgba(255,245,200,.85)!important;
 }
 #mDock.m-dock a[href="jap.html"] svg{
-  width:26px!important;
-  height:26px!important;
-  padding:2px!important;
+  width:25px!important;
+  height:25px!important;
+  padding:2.5px!important;
   border-radius:50%;
-  background:rgba(255,248,216,.75)!important;
-  border:1.5px solid #a8480a;
-  box-shadow:0 2px 6px rgba(96,24,4,.28)!important;
+  background:rgba(255,250,224,.88)!important;
+  border:1px solid #a8480a;
+  box-shadow:0 2px 6px rgba(96,24,4,.22)!important;
 }
 .m-sankalp-chip{display:none!important}
 nav a[href="jap.html"]{

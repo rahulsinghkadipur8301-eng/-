@@ -65,6 +65,8 @@ const CLEAN_ROUTES = {
   admin: 'admin.html',
   invite: 'invite.html',
   invitation: 'invitation.html',
+  live: 'live.html',
+  verify: 'verify.html',
 }
 
 const JAP_OPS = new Map([

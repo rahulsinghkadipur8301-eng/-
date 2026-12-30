@@ -54,7 +54,7 @@ async function runHttpChecks() {
     assert.ok(!/\+91\d{10}/.test(eventText), 'phone number leaked in /api/event-info')
 
     // 5. All primary and clean routes return 200 text/html
-    for (const route of ['/', '/jap', '/ramkatha', '/gallery', '/seva', '/admin', '/invite', '/invitation']) {
+    for (const route of ['/', '/jap', '/ramkatha', '/gallery', '/seva', '/admin', '/invite', '/invitation', '/live', '/verify']) {
       const res = await fetch(`${base}${route}`)
       assert.equal(res.status, 200, `route ${route} failed`)
       assert.match(res.headers.get('content-type') || '', /text\/html/, `route ${route} wrong mime`)
@@ -68,7 +68,7 @@ async function runHttpChecks() {
     const manifest = await manifestRes.json()
     assert.ok(manifest.name && manifest.start_url)
 
-    for (const asset of ['rudraksha.webp', 'dawn.webp', 'parivar.webp', 'poster.webp', 'portrait.webp', 'jap-auth.js', 'auth.js', 'mala.js', 'pledge.js', 'challenge.js', 'invite.html', 'invitation.html', 'invite.js', 'invite.css']) {
+    for (const asset of ['rudraksha.webp', 'dawn.webp', 'parivar.webp', 'poster.webp', 'portrait.webp', 'jap-auth.js', 'auth.js', 'mala.js', 'pledge.js', 'challenge.js', 'platform.js', 'live.html', 'live.js', 'verify.html', 'verify.js', 'invite.html', 'invitation.html', 'invite.js', 'invite.css']) {
       const assetRes = await fetch(`${base}/${asset}`)
       assert.equal(assetRes.status, 200, `missing asset ${asset}`)
     }
@@ -82,10 +82,11 @@ async function runHttpChecks() {
     assert.equal(swRes.status, 200)
     assert.match(swRes.headers.get('cache-control') || '', /no-cache/)
     const swText = await swRes.text()
-    assert.ok(swText.includes("amit-dube-v14"), 'SW cache version not bumped to v14')
+    assert.ok(swText.includes("amit-dube-v15"), 'SW cache version not bumped to v15')
     assert.ok(swText.includes("startsWith('/api/')"), 'SW must bypass /api/')
     assert.ok(swText.includes('"rudraksha.webp"') && swText.includes('"dawn.webp"'), 'SW missing new Jap assets')
     assert.ok(swText.includes('"invite.js"') && swText.includes('"invite.css"') && swText.includes('"invite.html"') && swText.includes('"invitation.html"'), 'SW missing invitation assets')
+    assert.ok(swText.includes('"platform.js"') && swText.includes('"live.html"') && swText.includes('"live.js"') && swText.includes('"verify.html"') && swText.includes('"verify.js"'), 'SW missing platform/live/verify assets')
     assert.ok(swText.includes('"jap-auth.js"') && swText.includes('"pledge.js"') && swText.includes('"challenge.js"'), 'SW missing new Jap scripts')
     assert.ok(!swText.includes('"assets"'), 'SW must not include assets directory')
 

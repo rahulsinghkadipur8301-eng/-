@@ -26,7 +26,7 @@ window.sankalp=(()=>{
  const event=q('#kathaLink')
  head.prepend(event)
  head.querySelector('strong').remove()
- event.innerHTML='<span class="sky"></span><span class="raj" role="img" aria-label="'+raj+'"></span><span class="mast"><small>✦  '+city+'  ✦</small><b>'+invitation+'</b><em>'+raj+'</em><small>'+kathaDates+'</small></span>'
+ event.innerHTML='<span class="sky"></span><span class="raj" role="img" aria-label="'+raj+'"></span><span class="mast"><small>'+city+'</small><b>'+invitation+'</b><em>'+raj+'</em></span>'
  const signature=document.createElement('a')
  signature.className='sign';signature.href='index.html'
  signature.innerHTML='<span class="amit" role="img" aria-label="'+amit+'"></span><span><small>'+organizer+'</small><b>'+amit+'</b></span><span class="seal">❧</span>'

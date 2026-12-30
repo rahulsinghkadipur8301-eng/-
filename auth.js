@@ -2,8 +2,14 @@ import { initializeApp, getApps } from 'firebase/app'
 import {
   getAuth,
   GoogleAuthProvider,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  linkWithPhoneNumber,
+  signInAnonymously,
   signInWithPopup,
   onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
   signOut,
 } from 'firebase/auth'
 import {
@@ -18,10 +24,12 @@ import {
   collection,
   query,
   where,
+  orderBy,
   limit,
   onSnapshot,
   runTransaction,
   serverTimestamp,
+  addDoc,
 } from 'firebase/firestore'
 
 const OperationType = {
@@ -65,6 +73,12 @@ export function normalizePhone10(raw) {
   return /^[6-9]\d{9}$/.test(digits) ? digits : ''
 }
 
+export function maskPhoneIN(raw) {
+  const p = normalizePhone10(raw)
+  if (!p) return ''
+  return '+91 XXXXX X' + p.slice(6)
+}
+
 function cleanName(raw, fallback = 'Ram Bhakt') {
   return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 70) || fallback
 }
@@ -76,6 +90,72 @@ function timestampToMs(ts) {
   return 0
 }
 
+export function mapAuthError(err, lang = 'hi') {
+  const code = err?.code || ''
+  const msgs = {
+    'auth/invalid-phone-number': {
+      hi: 'कृपया सही 10 अंकों का भारतीय मोबाइल नंबर डालें।',
+      mr: 'कृपया योग्य 10-अंकी भारतीय मोबाईल क्रमांक भरा.',
+      en: 'Please enter a valid 10-digit Indian mobile number.',
+    },
+    'auth/too-many-requests': {
+      hi: 'बहुत अधिक प्रयास हुए हैं। कृपया थोड़ी देर बाद पुनः प्रयास करें।',
+      mr: 'खूप प्रयत्न झाले आहेत. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'Too many OTP requests. Please wait a while and try again.',
+    },
+    'auth/quota-exceeded': {
+      hi: 'आज का SMS कोटा पूरा हो गया है। अभी बिना पंजीकरण जाप जारी रखें।',
+      mr: 'आजचा SMS कोटा पूर्ण झाला आहे. सध्या नोंदणीशिवाय जप सुरू ठेवा.',
+      en: 'SMS quota exceeded. You can continue chanting anonymously for now.',
+    },
+    'auth/invalid-verification-code': {
+      hi: 'OTP गलत है। कृपया 6 अंकों का सही OTP डालें।',
+      mr: 'OTP चुकीचा आहे. कृपया 6-अंकी योग्य OTP भरा.',
+      en: 'Invalid OTP code. Please check the 6 digits and try again.',
+    },
+    'auth/code-expired': {
+      hi: 'OTP की समय सीमा समाप्त हो गई। कृपया नया OTP मँगवाएँ।',
+      mr: 'OTP कालबाह्य झाला. कृपया नवीन OTP मागवा.',
+      en: 'OTP expired. Please request a new OTP.',
+    },
+    'auth/captcha-check-failed': {
+      hi: 'सुरक्षा सत्यापन (reCAPTCHA) विफल रहा। कृपया पुनः प्रयास करें।',
+      mr: 'सुरक्षा पडताळणी (reCAPTCHA) अयशस्वी झाली.',
+      en: 'reCAPTCHA verification failed. Please retry.',
+    },
+    'auth/network-request-failed': {
+      hi: 'इंटरनेट कनेक्शन जाँचें और पुनः प्रयास करें।',
+      mr: 'इंटरनेट जोडणी तपासा आणि पुन्हा प्रयत्न करा.',
+      en: 'Network error. Please check your connection and try again.',
+    },
+    'auth/credential-already-in-use': {
+      hi: 'यह मोबाइल नंबर पहले से किसी खाते से जुड़ा है। सीधे इस नंबर से OTP लॉग इन करें।',
+      mr: 'हा नंबर आधीच दुसऱ्या खात्याशी जोडला आहे. थेट OTP लॉग इन करा.',
+      en: 'This phone number is already linked to an account. Please sign in directly with OTP.',
+    },
+    'auth/operation-not-allowed': {
+      hi: 'Firebase Console में Phone SMS OTP अभी चालू नहीं है। अभी नाम/नंबर या बिना पंजीकरण के तुरंत जाप जारी रखें।',
+      mr: 'Firebase Console मध्ये Phone SMS OTP अद्याप सुरू नाही. सध्या नाव/नंबर किंवा नोंदणीशिवाय जप सुरू ठेवा.',
+      en: 'Phone SMS OTP is not enabled yet in Firebase Console. Continue instantly without OTP or anonymously.',
+    },
+    'auth/billing-not-enabled': {
+      hi: 'SMS OTP के लिए Firebase प्रोजेक्ट में Billing चालू होना आवश्यक है। अभी आप तुरंत बिना OTP के जाप कर सकते हैं।',
+      mr: 'SMS OTP साठी Firebase Billing सुरू असणे आवश्यक आहे. सध्या तुम्ही लगेच जप सुरू ठेवू शकता.',
+      en: 'SMS OTP requires Firebase Billing to be enabled. You can continue chanting right away.',
+    },
+    'auth/unauthorized-domain': {
+      hi: 'इस डोमेन को Firebase Console → Authorized domains में जोड़ें।',
+      mr: 'हा डोमेन Firebase Console → Authorized domains मध्ये जोडा.',
+      en: 'Add this domain to Firebase Console → Authorized domains.',
+    },
+  }
+  const hit = msgs[code]
+  if (hit) return hit[lang] || hit.hi
+  if (lang === 'en') return 'Verification could not be completed. Please try again or continue chanting anonymously.'
+  if (lang === 'mr') return 'पडताळणी पूर्ण होऊ शकली नाही. कृपया पुन्हा प्रयत्न करा.'
+  return 'सत्यापन पूरा नहीं हो सका। कृपया पुनः प्रयास करें या बिना पंजीकरण जाप जारी रखें।'
+}
+
 export function login(config, cb, language) {
   const app = getApps().length ? getApps()[0] : initializeApp(config)
   const auth = getAuth(app)
@@ -83,6 +163,8 @@ export function login(config, cb, language) {
     ? getFirestore(app, config.firestoreDatabaseId)
     : getFirestore(app)
   if (language) auth.languageCode = language
+
+  setPersistence(auth, browserLocalPersistence).catch(() => {})
 
   const handleFirestoreError = makeFirestoreErrorHandler(auth)
 
@@ -95,6 +177,60 @@ export function login(config, cb, language) {
   }
 
   if (typeof cb === 'function') onAuthStateChanged(auth, cb)
+
+  let activeRecaptcha = null
+
+  function clearRecaptcha() {
+    if (activeRecaptcha) {
+      try {
+        activeRecaptcha.clear()
+      } catch {}
+      activeRecaptcha = null
+    }
+  }
+
+  function setupRecaptcha(containerEl) {
+    clearRecaptcha()
+    activeRecaptcha = new RecaptchaVerifier(auth, containerEl, { size: 'invisible' })
+    return activeRecaptcha
+  }
+
+  async function sendPhoneOtp(phone10, containerEl) {
+    const clean = normalizePhone10(phone10)
+    if (!clean) {
+      const e = new Error('Invalid phone')
+      e.code = 'auth/invalid-phone-number'
+      throw e
+    }
+    const verifier = setupRecaptcha(containerEl)
+    return signInWithPhoneNumber(auth, '+91' + clean, verifier)
+  }
+
+  async function linkPhoneOtp(phone10, containerEl) {
+    const clean = normalizePhone10(phone10)
+    if (!clean) {
+      const e = new Error('Invalid phone')
+      e.code = 'auth/invalid-phone-number'
+      throw e
+    }
+    if (!auth.currentUser) throw new Error('No anonymous session')
+    const verifier = setupRecaptcha(containerEl)
+    return linkWithPhoneNumber(auth.currentUser, '+91' + clean, verifier)
+  }
+
+  async function confirmPhoneOtp(confirmationResult, code) {
+    const cleanCode = String(code || '').replace(/\D/g, '')
+    if (cleanCode.length !== 6) {
+      const e = new Error('Invalid code')
+      e.code = 'auth/invalid-verification-code'
+      throw e
+    }
+    return confirmationResult.confirm(cleanCode)
+  }
+
+  async function signInAnonFirebase() {
+    return signInAnonymously(auth)
+  }
 
   async function readGlobals() {
     const path = 'counters/global'
@@ -250,7 +386,6 @@ export function login(config, cb, language) {
         }
 
         const m = memSnap.data()
-        // Count every live synced Ram Naam Jap immediately toward the 1-crore collective Sankalp
         const incEvent = delta
         const incPractice = 0
         const nextTotal = Number(m.totalJap || 0) + delta
@@ -294,6 +429,169 @@ export function login(config, cb, language) {
     } catch (err) {
       handleFirestoreError(err, OperationType.DELETE, `japMembers/${memberId}`)
     }
+  }
+
+  async function getPublicLeaderboard(period = 'all', maxItems = 10) {
+    try {
+      const field = period === 'today' ? 'todayJap' : 'totalJap'
+      const snap = await getDocs(
+        query(collection(db, 'publicLeaderboards'), orderBy(field, 'desc'), limit(maxItems))
+      )
+      const rows = []
+      snap.forEach(d => {
+        const x = d.data()
+        if (x.consent !== true) return
+        rows.push({
+          id: d.id,
+          displayName: cleanName(x.displayName, 'राम भक्त'),
+          totalJap: Number(x.totalJap || 0),
+          completedMalas: Number(x.completedMalas || Math.floor(Number(x.totalJap || 0) / 108)),
+          todayJap: Number(x.todayJap || 0),
+          day: String(x.day || ''),
+          verified: !!x.verified,
+        })
+      })
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function upsertLeaderboardEntry(entryId, { displayName, totalJap, todayJap, day, verified = false, consent = true }) {
+    if (!entryId || !/^[a-zA-Z0-9_-]{6,64}$/.test(entryId)) return
+    const ref = doc(db, 'publicLeaderboards', entryId)
+    if (!consent) {
+      await deleteDoc(ref).catch(() => {})
+      return
+    }
+    const cleanTotal = Math.max(0, Math.min(10000000, Math.floor(Number(totalJap || 0))))
+    const cleanToday = Math.max(0, Math.min(600000, Math.floor(Number(todayJap || 0))))
+    await setDoc(
+      ref,
+      {
+        displayName: cleanName(displayName, 'राम भक्त'),
+        totalJap: cleanTotal,
+        completedMalas: Math.floor(cleanTotal / 108),
+        todayJap: cleanToday,
+        day: String(day || ''),
+        verified: !!verified,
+        consent: true,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: false }
+    )
+  }
+
+  async function withdrawLeaderboardConsent(entryId) {
+    if (!entryId) return
+    await deleteDoc(doc(db, 'publicLeaderboards', entryId)).catch(() => {})
+  }
+
+  async function saveCertificateRecord({ certId, displayName, totalJap, completedMalas, milestoneMalas, issuedDate, verified = false }) {
+    if (!certId || !/^RNJ-[A-Z0-9-]{8,40}$/.test(certId)) throw new Error('Invalid certId')
+    const ref = doc(db, 'certificates', certId)
+    await setDoc(ref, {
+      certId,
+      displayName: cleanName(displayName, 'राम भक्त'),
+      totalJap: Math.max(0, Math.floor(Number(totalJap || 0))),
+      completedMalas: Math.max(0, Math.floor(Number(completedMalas || 0))),
+      milestoneMalas: Math.max(1, Math.floor(Number(milestoneMalas || 1))),
+      issuedDate: String(issuedDate || ''),
+      verified: !!verified,
+      status: 'valid',
+      createdAt: serverTimestamp(),
+    })
+  }
+
+  async function getCertificateById(certId) {
+    if (!certId || !/^RNJ-[A-Z0-9-]{8,40}$/.test(certId)) return null
+    const snap = await getDoc(doc(db, 'certificates', certId))
+    if (!snap.exists()) return null
+    return snap.data()
+  }
+
+  async function listAllCertificates() {
+    const snap = await getDocs(query(collection(db, 'certificates'), limit(500)))
+    const rows = []
+    snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+    rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
+    return rows
+  }
+
+  async function revokeCertificate(certId) {
+    if (!certId) return
+    await updateDoc(doc(db, 'certificates', certId), { status: 'revoked' })
+  }
+
+  async function recordActivityMilestone({ displayName, milestoneMalas, day }) {
+    if (!displayName || !milestoneMalas) return
+    try {
+      await addDoc(collection(db, 'activityFeed'), {
+        displayName: cleanName(displayName, 'राम भक्त'),
+        milestoneMalas: Math.max(1, Math.floor(Number(milestoneMalas))),
+        day: String(day || ''),
+        createdAt: serverTimestamp(),
+      })
+    } catch {}
+  }
+
+  async function getRecentActivity(maxItems = 8) {
+    try {
+      const snap = await getDocs(query(collection(db, 'activityFeed'), orderBy('createdAt', 'desc'), limit(maxItems)))
+      const rows = []
+      snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function sendPresenceHeartbeat(sessionId, page = 'jap') {
+    if (!sessionId || !/^[a-zA-Z0-9_-]{8,48}$/.test(sessionId)) return
+    try {
+      await setDoc(doc(db, 'presence', sessionId), {
+        sessionId,
+        page: String(page).slice(0, 16),
+        lastSeenMs: Date.now(),
+        updatedAt: serverTimestamp(),
+      })
+    } catch {}
+  }
+
+  async function countRecentPresence(windowMs = 120000) {
+    try {
+      const cutoff = Date.now() - windowMs
+      const snap = await getDocs(query(collection(db, 'presence'), where('lastSeenMs', '>=', cutoff), limit(500)))
+      return snap.size
+    } catch {
+      return null
+    }
+  }
+
+  async function listAnnouncements() {
+    try {
+      const snap = await getDocs(query(collection(db, 'announcements'), limit(30)))
+      const rows = []
+      snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+      rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function createAnnouncement({ title, body }) {
+    return addDoc(collection(db, 'announcements'), {
+      title: String(title || '').trim().slice(0, 120),
+      body: String(body || '').trim().slice(0, 500),
+      active: true,
+      createdAt: serverTimestamp(),
+    })
+  }
+
+  async function deleteAnnouncement(id) {
+    if (!id) return
+    await deleteDoc(doc(db, 'announcements', id))
   }
 
   async function listAllMembers() {
@@ -360,6 +658,28 @@ export function login(config, cb, language) {
     }
   }
 
+  async function appendAuditLog(action, detail = '') {
+    try {
+      await addDoc(collection(db, 'auditLogs'), {
+        action: String(action || '').slice(0, 80),
+        detail: String(detail || '').slice(0, 240),
+        actorEmail: String(auth.currentUser?.email || ''),
+        createdAt: serverTimestamp(),
+      })
+    } catch {}
+  }
+
+  async function listAuditLogs(maxItems = 50) {
+    try {
+      const snap = await getDocs(query(collection(db, 'auditLogs'), orderBy('createdAt', 'desc'), limit(maxItems)))
+      const rows = []
+      snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+      return rows
+    } catch {
+      return []
+    }
+  }
+
   async function signInGoogle() {
     const provider = new GoogleAuthProvider()
     provider.setCustomParameters({ prompt: 'select_account' })
@@ -372,14 +692,36 @@ export function login(config, cb, language) {
     clear: () => {},
     currentUser: () => auth.currentUser,
     hasFirestore: true,
+    sendPhoneOtp,
+    linkPhoneOtp,
+    confirmPhoneOtp,
+    signInAnonFirebase,
+    clearRecaptcha,
+    mapAuthError,
     readGlobals,
     subscribeGlobals,
     getMember,
     upsertMember,
     recordMemberCount,
     deleteGuestMember,
+    getPublicLeaderboard,
+    upsertLeaderboardEntry,
+    withdrawLeaderboardConsent,
+    recordActivityMilestone,
+    getRecentActivity,
+    saveCertificateRecord,
+    getCertificateById,
+    listAllCertificates,
+    revokeCertificate,
+    sendPresenceHeartbeat,
+    countRecentPresence,
+    listAnnouncements,
+    createAnnouncement,
+    deleteAnnouncement,
     listAllMembers,
     listAllRegistrations,
     updateRegistrationStatus,
+    appendAuditLog,
+    listAuditLogs,
   }
 }
