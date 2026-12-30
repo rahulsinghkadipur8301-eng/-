@@ -20,8 +20,11 @@ const photoCatalog = [
   { src: 'scene-5.webp', cat: 'seva', pos: 'center 18%' },
 ]
 
-const gTitle = tr('फोटो गैलरी', 'फोटो गॅलरी', 'Photo Gallery')
-const gKicker = tr('जय ॐ सेवा संस्था', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha')
+const order=[2,3,5,6,7]
+const rank=i=>order.indexOf(+i.src.match(/\d+/)[0])
+photoCatalog.sort((a,b)=>(rank(a)<0?99:rank(a))-(rank(b)<0?99:rank(b)))
+const gTitle = tr('छायाचित्र दीर्घा', 'फोटो गॅलरी', 'Photo Gallery')
+const gKicker = tr('जय ॐ सेवा संस्था · नालासोपारा', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha')
 const gSub = tr(
   'नालासोपारा में जनसेवा और आस्था के असली फोटो। पूरा देखने या ज़ूम करने के लिए टैप करें।',
   'नालासोपाऱ्यातील जनसेवा व श्रद्धेशी निगडित मूळ फोटो. पूर्ण पाहण्यासाठी, स्वाइप किंवा झूम करण्यासाठी स्पर्श करा.',
@@ -30,7 +33,7 @@ const gSub = tr(
 applyDocumentMeta(gTitle + ' | ' + title)
 document.getElementById('gTitle').textContent = gTitle
 document.getElementById('gKicker').textContent = gKicker
-document.getElementById('gSub').textContent = gSub
+document.getElementById('gSub').textContent = lang==='hi'?'पूरा चित्र देखने के लिए टैप करें।':gSub
 document.getElementById('gClose').setAttribute('aria-label', tr('बंद करें', 'बंद करा', 'Close'))
 document.getElementById('gPrev').setAttribute('aria-label', tr('पिछला फोटो', 'मागील फोटो', 'Previous photo'))
 document.getElementById('gNext').setAttribute('aria-label', tr('अगला फोटो', 'पुढील फोटो', 'Next photo'))

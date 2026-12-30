@@ -1,10 +1,10 @@
 ;(function initSiteChrome() {
   const page = document.body.dataset.page || ''
   const labels = {
-    home: tr('होम', 'होम', 'Home'),
+    home: tr('मुखपृष्ठ', 'होम', 'Home'),
     ramkatha: tr('रामकथा', 'रामकथा', 'Ramkatha'),
     jap: tr('राम नाम जप', 'रामनाम जप', 'Ram Jap'),
-    gallery: tr('फोटो', 'फोटो', 'Photos'),
+    gallery: tr('तस्वीरें', 'फोटो', 'Photos'),
     seva: tr('जनसेवा', 'जनसेवा', 'Service'),
     contact: tr('संपर्क', 'संपर्क', 'Contact'),
     admin: tr('एडमिन', 'अॅडमिन', 'Admin'),

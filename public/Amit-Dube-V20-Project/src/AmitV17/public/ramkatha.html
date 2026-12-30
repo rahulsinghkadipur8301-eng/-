@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>श्री रामकथा 2027 | जय ॐ सेवा संस्था, नालासोपारा</title>
+<meta name="description" content="पूज्य श्री राजन जी महाराज के श्रीमुख से संगीतमय श्री रामकथा 2027, नालासोपारा पूर्व। 21 जनवरी कलश यात्रा, 22–30 जनवरी कथा, 31 जनवरी महाप्रसाद एवं भजन संध्या।">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="lotus.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="invite.css">
+<script src="language.js"></script>
+</head>
+<body data-page="ramkatha">
+<main class="s-wrap">
+  <section class="s-hero rk-hero">
+    <div class="rk-aurora" aria-hidden="true"></div>
+    <div class="rk-particles" id="rkParticles" aria-hidden="true"></div>
+    <div class="s-hero-grid">
+      <div>
+        <span class="s-kicker" id="rkKicker">जय ॐ सेवा संस्था · नालासोपारा पूर्व</span>
+        <h1 id="rkTitle">संगीतमय श्री रामकथा 2027</h1>
+        <p id="rkSub">पूज्य श्री राजन जी महाराज के श्रीमुख से। आयोजक: अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था।</p>
+        <div class="s-countdown" id="rkCountdown" aria-live="polite">
+          <div class="s-cd-box"><b id="cdDays">—</b><span id="cdDaysL">दिन</span></div>
+          <div class="s-cd-box"><b id="cdHours">—</b><span id="cdHoursL">घंटे</span></div>
+          <div class="s-cd-box"><b id="cdMins">—</b><span id="cdMinsL">मिनट</span></div>
+          <div class="s-cd-box"><b id="cdSecs">—</b><span id="cdSecsL">सेकंड</span></div>
+        </div>
+        <div class="s-btn-row">
+          <a class="s-btn saffron" href="jap.html" id="rkJapCta">राम नाम जप से जुड़ें</a>
+          <a class="s-btn gold" href="invite.html" id="rkDirectInviteBtn">व्यक्तिगत आमंत्रण बनाएँ ↗</a>
+          <button type="button" class="s-btn secondary" id="rkCalBtn">कैलेंडर (.ics)</button>
+          <a class="s-btn whatsapp" id="rkWaBtn" target="_blank" rel="noopener noreferrer" href="https://wa.me/">WhatsApp</a>
+        </div>
+      </div>
+      <div class="rk-poster-wrap">
+        <img class="s-poster-thumb" src="poster.webp" alt="श्री रामकथा · 21–31 जनवरी 2027 आमंत्रण पत्रक">
+      </div>
+    </div>
+  </section>
+
+  <!-- Today & Next Upcoming Event + Daily Message -->
+  <div class="s-two-col">
+    <section class="s-card">
+      <h2 id="rkNowH">आज का कार्यक्रम एवं अगला अवसर</h2>
+      <p id="rkNowText"></p>
+      <p class="s-muted" id="rkNextText"></p>
+    </section>
+    <section class="s-card">
+      <h2 id="rkMsgH">आज का आध्यात्मिक संदेश</h2>
+      <p id="rkMsgText" style="font-style:italic;color:#6e160a;font-weight:600"></p>
+      <small id="rkMsgMeta" style="color:#515f73"></small>
+    </section>
+  </div>
+
+  <!-- Announcements (hidden empty notice when none configured) -->
+  <section class="s-card" id="rkAnnCard" hidden>
+    <h2 id="rkAnnH">ताज़ा सूचनाएँ</h2>
+    <div id="rkAnnList"></div>
+  </section>
+
+  <!-- Interactive Daily Schedule -->
+  <section class="s-card">
+    <h2 id="rkSchedH">दैनिक कार्यक्रम तालिका</h2>
+    <div class="s-schedule-tabs" id="rkSchedTabs" role="tablist"></div>
+    <div class="s-schedule-panel" id="rkSchedPanel" role="tabpanel"></div>
+    <p class="s-muted" id="rkTimingNote" style="margin-top:10px"></p>
+  </section>
+
+  <!-- Directions, Rail, Parking & Accessibility (configurable, never fabricated) -->
+  <section class="s-card">
+    <h2 id="rkVenueH">स्थान, मार्ग, पार्किंग और सुविधाएँ</h2>
+    <ul class="s-list" id="rkVenueList"></ul>
+    <div class="s-btn-row" id="rkVenueActions"></div>
+    <div class="s-btn-row">
+      <a class="s-btn saffron" href="tel:+917769998917">+91 77699 98917</a>
+      <a class="s-btn saffron" href="tel:+918087926626">+91 80879 26626</a>
+    </div>
+  </section>
+
+  <!-- Livestream & Recordings (strictly hidden unless configured) -->
+  <section class="s-card" id="rkMediaCard" hidden>
+    <h2 id="rkMediaH">सीधा प्रसारण एवं रिकॉर्डिंग</h2>
+    <div class="s-btn-row" id="rkMediaActions"></div>
+  </section>
+
+  <!-- Registrations: Kalash Yatra & Volunteer -->
+  <div class="s-two-col">
+    <section class="s-card" id="kalash">
+      <h2 id="rkKalashH">कलश यात्रा पंजीकरण</h2>
+      <p id="rkKalashP"></p>
+      <form class="s-form" id="kalashForm">
+        <label><span id="kfNameL">पूरा नाम</span><input id="kfName" required maxlength="70" autocomplete="name"></label>
+        <label><span id="kfPhoneL">मोबाइल नंबर (+91)</span><input id="kfPhone" type="tel" required maxlength="17" inputmode="tel" autocomplete="tel"></label>
+        <label><span id="kfMembersL">परिवार के सदस्य</span>
+          <select id="kfMembers">
+            <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
+          </select>
+        </label>
+        <label><span id="kfAreaL">क्षेत्र / पता (वैकल्पिक)</span><input id="kfArea" maxlength="120"></label>
+        <label class="s-check"><input id="kfConsent" type="checkbox" required><span id="kfConsentL">मेरा नाम और नंबर केवल आयोजकों द्वारा संपर्क के लिए सुरक्षित रखा जाए।</span></label>
+        <button type="submit" class="s-btn saffron" id="kfSubmit">पंजीकरण भेजें</button>
+        <div class="s-status" id="kfStatus" role="status"></div>
+      </form>
+    </section>
+
+    <section class="s-card" id="volunteer">
+      <h2 id="rkVolH">स्वयंसेवक (सेवा) पंजीकरण</h2>
+      <p id="rkVolP"></p>
+      <form class="s-form" id="volForm">
+        <label><span id="vfNameL">पूरा नाम</span><input id="vfName" required maxlength="70" autocomplete="name"></label>
+        <label><span id="vfPhoneL">मोबाइल नंबर (+91)</span><input id="vfPhone" type="tel" required maxlength="17" inputmode="tel" autocomplete="tel"></label>
+        <label><span id="vfRoleL">सेवा का क्षेत्र</span>
+          <select id="vfRole">
+            <option value="general">सामान्य सेवा</option>
+            <option value="crowd">भीड़ एवं मार्गदर्शन</option>
+            <option value="prasad">महाप्रसाद सेवा</option>
+            <option value="water">जल सेवा</option>
+            <option value="elder-care">वरिष्ठ नागरिक सहायता</option>
+            <option value="tech">मीडिया / तकनीकी</option>
+          </select>
+        </label>
+        <label><span id="vfNotesL">उपलब्धता / टिप्पणी (वैकल्पिक)</span><input id="vfNotes" maxlength="300"></label>
+        <label class="s-check"><input id="vfConsent" type="checkbox" required><span id="vfConsentL">मैं सेवा समन्वय के लिए अपना विवरण साझा करने की सहमति देता/देती हूँ।</span></label>
+        <button type="submit" class="s-btn" id="vfSubmit">सेवा पंजीकरण भेजें</button>
+        <div class="s-status" id="vfStatus" role="status"></div>
+      </form>
+    </section>
+  </div>
+
+  <!-- Personalized Animated & Downloadable Invitation Card -->
+  <section class="s-card" id="inviteCardSection">
+    <h2 id="rkCardH">अपना व्यक्तिगत आमंत्रण पत्र बनाएँ</h2>
+    <p id="rkCardP"></p>
+    <div class="s-form" style="max-width:480px">
+      <label><span id="invNameL">अपना शुभ नाम लिखें</span><input id="invName" maxlength="50" placeholder="उदा. श्री राजेश शर्मा" autocomplete="name"></label>
+      <div class="patra-controls">
+        <button type="button" class="s-btn saffron" id="invGenBtn">आमंत्रण पत्र बनाएँ</button>
+        <button type="button" class="s-btn secondary" id="invDlBtn" hidden>आमंत्रण डाउनलोड करें</button>
+        <a class="s-btn whatsapp" id="invWaBtn" target="_blank" rel="noopener noreferrer" href="https://wa.me/">WhatsApp पर साझा करें</a>
+        <button type="button" class="s-btn secondary" id="invCopyBtn">आमंत्रण लिंक कॉपी करें</button>
+        <button type="button" class="s-btn secondary" id="pausePatra" aria-pressed="false">गति रोकें</button>
+        <button type="button" class="s-btn secondary" id="invResetBtn">पुनः बनाएँ</button>
+        <a class="s-btn" id="invJapLink" href="jap.html">राम नाम जप करें</a>
+      </div>
+      <div class="s-status" id="invStatus" role="status" aria-live="polite"></div>
+    </div>
+    <div class="patra" id="rkPatra"><canvas id="invCanvas"></canvas></div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="s-card s-faq">
+    <h2 id="rkFaqH">अक्सर पूछे जाने वाले प्रश्न (FAQ)</h2>
+    <div id="rkFaqList"></div>
+  </section>
+</main>
+
+<script src="site-nav.js"></script>
+<script src="invite.js"></script>
+<script src="ramkatha.js"></script>
+</body>
+</html>

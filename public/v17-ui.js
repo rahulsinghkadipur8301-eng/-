@@ -56,11 +56,11 @@
     const largeOn = typeof isLargeTextEnabled === 'function' ? isLargeTextEnabled() : false
     drawer.innerHTML =
       '<div class="v17-menu-list">' +
-        '<a href="index.html"' + cur('home') + '>' + ico.home + '<span>' + tr('होम', 'होम', 'Home') + '</span>' + ico.chev + '</a>' +
+        '<a href="index.html"' + cur('home') + '>' + ico.home + '<span>' + tr('मुखपृष्ठ', 'होम', 'Home') + '</span>' + ico.chev + '</a>' +
         '<a href="index.html#about">' + ico.about + '<span>' + tr('मेरे बारे में', 'माझ्याबद्दल', 'About') + '</span>' + ico.chev + '</a>' +
         '<a href="seva.html"' + cur('seva') + '>' + ico.seva + '<span>' + tr('जनसेवा', 'जनसेवा', 'Public Service') + '</span>' + ico.chev + '</a>' +
         '<a href="ramkatha.html"' + cur('ramkatha') + '>' + ico.katha + '<span>' + tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha') + '</span>' + ico.chev + '</a>' +
-        '<a href="gallery.html"' + cur('gallery') + '>' + ico.gallery + '<span>' + tr('फोटो', 'फोटो', 'Photos') + '</span>' + ico.chev + '</a>' +
+        '<a href="gallery.html"' + cur('gallery') + '>' + ico.gallery + '<span>' + tr('तस्वीरें', 'फोटो', 'Photos') + '</span>' + ico.chev + '</a>' +
         '<button type="button" data-contact-open="1">' + ico.contact + '<span>' + tr('संपर्क', 'संपर्क', 'Contact') + '</span>' + ico.chev + '</button>' +
         '<button type="button" class="v19-menu-toggle-row" id="sLargeTextBtn" aria-pressed="' + String(largeOn) + '">' +
           '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9 5l5 14M6 14h6M16 12l2.5 7 2.5-7M17 16h3"/></svg>' +

@@ -25,14 +25,18 @@ txt('cdSecsL', tr('सेकंड', 'सेकंद', 'Secs'))
 txt('rkJapCta', tr('जप करें', 'जप करा', 'Start Jap'))
 txt('rkLedLink', tr('बड़ी स्क्रीन (LED) ↗', 'मोठा पडदा (LED) ↗', 'Big screen (LED) ↗'))
 txt('rkDirectInviteTxt', tr('व्यक्तिगत आमंत्रण बनाएँ ↗', 'वैयक्तिक आमंत्रण बनवा ↗', 'Create Personal Invite ↗'))
-txt('rkPosterHead', tr('सादर आमंत्रण', 'सस्नेह निमंत्रण', 'Cordial Invitation'))
+txt('rkPosterHead', tr('आप सादर आमंत्रित हैं', 'सस्नेह निमंत्रण', 'Cordial Invitation'))
 txt('rkPosterOpenBtn', tr('पूरा पोस्टर देखें', 'पूर्ण पोस्टर पहा', 'View Full Poster'))
 txt('rkPosterDlBtn', tr('डाउनलोड करें', 'डाउनलोड करा', 'Download'))
 txt('rkPosterShareBtn', tr('शेयर करें', 'शेअर करा', 'Share'))
 txt('rkCalBtn', tr('कैलेंडर (.ics)', 'कॅलेंडर (.ics)', 'Calendar (.ics)'))
-txt('rkNowH', tr('कार्यक्रम विवरण', 'कार्यक्रम तपशील', 'Programme Details'))
-txt('rkNextLabel', tr('अगला मुख्य अवसर', 'पुढील मुख्य सोहळा', 'Next Major Event'))
+txt('rkNowH', tr('आज का कार्यक्रम', 'कार्यक्रम तपशील', 'Programme Details'))
+txt('rkNextLabel', tr('अगला कार्यक्रम', 'पुढील मुख्य सोहळा', 'Next Major Event'))
 txt('rkNextTitle', tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Grand Kalash Yatra'))
+const timelineHeading=document.createElement('h2')
+timelineHeading.textContent=tr('कार्यक्रम तालिका','कार्यक्रम सूची','Schedule')
+timelineHeading.style.cssText='text-align:center;color:#690716;font:700 clamp(20px,5.5vw,30px)/1.3 Eczar;margin:15px auto'
+$id('rkTimelineList').before(timelineHeading)
 txt('rkTl1T', tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Kalash Yatra'))
 txt('rkTl1D', tr('शाम 4:00 बजे (IST) से प्रारंभ · नालासोपारा पूर्व', 'सायं. 4:00 पासून · नालासोपारा पूर्व', 'Starts 4:00 PM IST · Nalasopara East'))
 txt('rkTl2T', tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha'))
@@ -153,14 +157,14 @@ function updateCountdown() {
   const today = todayISTString()
   if (today < '2027-01-21') {
     txt('rkNowText', tr('कार्यक्रम प्रारंभ होने से पूर्व अभ्यास सत्र (राम नाम जप) सक्रिय है।', 'कार्यक्रम सुरू होण्यापूर्वी रामनाम जप सराव सुरू आहे.', 'Pre-event preparation and daily Ram Naam Jap practice are active.'))
-    txt('rkNextText', tr('अगला मुख्य अवसर: 21 जनवरी 2027, शाम 4:00 बजे (IST) — भव्य कलश यात्रा।', 'पुढील मुख्य सोहळा: 21 जानेवारी 2027, सायं. 4:00 वाजता — भव्य कलश यात्रा.', 'Next major event: 21 January 2027, 4:00 PM IST — Kalash Yatra.'))
+    txt('rkNextText', tr('अगला कार्यक्रम: 21 जनवरी 2027, शाम 4:00 बजे (IST) — भव्य कलश यात्रा।', 'पुढील मुख्य सोहळा: 21 जानेवारी 2027, सायं. 4:00 वाजता — भव्य कलश यात्रा.', 'Next major event: 21 January 2027, 4:00 PM IST — Kalash Yatra.'))
   } else if (today === '2027-01-21') {
     txt('rkNowText', tr('आज: भव्य कलश यात्रा (शाम 4:00 बजे IST से), नालासोपारा पूर्व।', 'आज: भव्य कलश यात्रा (सायं. 4:00 पासून), नालासोपारा पूर्व.', 'Today: Kalash Yatra (from 4:00 PM IST), Nalasopara East.'))
     txt('rkNextText', tr('अगला: 22 जनवरी 2027 — श्री रामकथा शुरू।', 'पुढील: 22 जानेवारी 2027 — श्रीरामकथा प्रारंभ.', 'Next: 22 January 2027 — Nine-day Shri Ramkatha begins.'))
   } else if (today >= '2027-01-22' && today <= '2027-01-30') {
     const dayNum = Number(today.slice(8, 10)) - 21
     txt('rkNowText', tr(`आज: श्री रामकथा · दिवस ${dayNum} / 9।`, `आज: श्रीरामकथा · दिवस ${dayNum} / 9.`, `Today: Shri Ramkatha · Day ${dayNum} of 9.`))
-    txt('rkNextText', tr('अगला मुख्य अवसर: 31 जनवरी 2027 — महाप्रसाद एवं भजन संध्या।', 'पुढील मुख्य सोहळा: 31 जानेवारी 2027 — महाप्रसाद व भजन संध्या.', 'Next major event: 31 January 2027 — Mahaprasad & Bhajan Sandhya.'))
+    txt('rkNextText', tr('अगला कार्यक्रम: 31 जनवरी 2027 — महाप्रसाद एवं भजन संध्या।', 'पुढील मुख्य सोहळा: 31 जानेवारी 2027 — महाप्रसाद व भजन संध्या.', 'Next major event: 31 January 2027 — Mahaprasad & Bhajan Sandhya.'))
   } else if (today === MAHA_DAY) {
     txt('rkNowText', tr('आज: महाप्रसाद एवं भजन संध्या — समापन दिवस।', 'आज: महाप्रसाद व भजन संध्या — समारोप दिवस.', 'Today: Mahaprasad & Bhajan Sandhya — Closing day.'))
     txt('rkNextText', tr('सभी भक्तों का हार्दिक स्वागत है।', 'सर्व भक्तांचे हार्दिक स्वागत आहे.', 'All devotees are warmly invited.'))
@@ -569,7 +573,8 @@ faqs.forEach(({ q, a }) => {
   const meter = $id('rkSkProgress')
   if (!sub || !meter) return
   const sankalpTitle = tr('एक करोड़ राम नाम जप', 'एक कोटी रामनाम जप', 'One crore Ram Naam Jap')
-  const fallback = tr('२२–३० जनवरी • १०८ जप की एक माला', '२२–३० जानेवारी • १०८ जपांची एक माळ', '22–30 Jan • 108 Jap per Mala')
+  txt('rkSkTitle',sankalpTitle)
+  const fallback = tr('२२–३० जनवरी • 1 माला = 108 जप', '२२–३० जानेवारी • १०८ जपांची एक माळ', '22–30 Jan • 108 Jap per Mala')
   sub.textContent = fallback
   let fsApi = null
 

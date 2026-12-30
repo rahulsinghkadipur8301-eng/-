@@ -41,7 +41,7 @@ installBtn.title = installLabel
 
 const jap = tr('राम नाम जप', 'रामनाम जप', 'Ram Jap')
 const katha = tr('रामकथा', 'रामकथा', 'Ramkatha')
-const about = tr('मेरे बारे में', 'माझ्याबद्दल', 'About')
+const about = tr('परिचय', 'माझ्याबद्दल', 'About')
 const more = tr('संपर्क', 'संपर्क', 'Contact')
 const malaIconSvg =
   '<svg class="mala-nav-icon" aria-hidden="true" viewBox="0 0 32 32">' +
@@ -414,14 +414,14 @@ function openAbout() {
       .map(
         (s, i) =>
           '<button type="button" data-img="' + s + '" data-idx="' + (i + 1) + '" aria-label="' +
-          tr('फोटो', 'फोटो', 'Photo') + ' ' + (i + 1) +
-          '"><img loading="lazy" alt="' + tr('फोटो', 'फोटो', 'Photo') + ' ' + (i + 1) + '" src="' + s + '"></button>'
+          tr('तस्वीरें', 'फोटो', 'Photo') + ' ' + (i + 1) +
+          '"><img loading="lazy" alt="' + tr('तस्वीरें', 'फोटो', 'Photo') + ' ' + (i + 1) + '" src="' + s + '"></button>'
       )
       .join('') +
     '</div>'
   )
   q('#info')?.querySelectorAll('.gallery button').forEach(btn => {
-    btn.onclick = () => openZoom(btn.dataset.img, tr('फोटो', 'फोटो', 'Photo') + ' ' + btn.dataset.idx, openAbout)
+    btn.onclick = () => openZoom(btn.dataset.img, tr('तस्वीरें', 'फोटो', 'Photo') + ' ' + btn.dataset.idx, openAbout)
   })
 }
 
@@ -448,7 +448,7 @@ if (buttons[2]) {
 
 // Opening poster invitation: show once per session if active (before archival cutoff)
 const params = new URLSearchParams(location.search)
-const suppressPoster = params.has('no-poster') || params.has('screen') || params.has('preview')
+const suppressPoster = !params.has('poster') || params.has('no-poster') || params.has('screen') || params.has('preview')
 const healthFetch = fetch('/api/health', { cache: 'no-store' })
   .then(r => (r.ok ? r.json() : null))
   .then(cfg => {
@@ -546,7 +546,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   window.addEventListener('pagehide', () => clearInterval(sloganTimer), { once: true })
   const mJapLabel = q('#mJapLabel')
   if (mJapLabel) mJapLabel.textContent = tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap')
-  mInviteLabel.textContent = tr('रामकथा की जानकारी', 'रामकथा माहिती', 'Ramkatha info')
+  mInviteLabel.textContent = tr('रामकथा कार्यक्रम', 'रामकथा माहिती', 'Ramkatha info')
   mSend.setAttribute('aria-label', tr('शेयर करें', 'शेअर करा', 'Share'))
   mMenuBtn.setAttribute('aria-label', tr('मेनू', 'मेनू', 'Menu'))
   mLinks.setAttribute('aria-label', tr('मुख्य नेविगेशन', 'मुख्य नेव्हिगेशन', 'Primary navigation'))
@@ -625,6 +625,24 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   }
 
   // Build 3 seamless HORIZONTAL photo rows (Row 1 left, Row 2 right, Row 3 left; excludes scene-1 & scene-5)
+  const seg = document.createElement('div')
+  seg.className='v17-lang-seg'
+  for(const [code,label] of [['hi','हिन्दी'],['mr','मराठी'],['en','EN']]){
+    const b=document.createElement('button')
+    b.type='button'
+    b.textContent=label
+    b.classList.toggle('is-on',lang===code)
+    b.setAttribute('aria-pressed',String(lang===code))
+    b.onclick=()=>{if(lang!==code){localStorage.language=code;location.reload()}}
+    seg.append(b)
+  }
+  mLangTouch.replaceWith(seg)
+  const date=document.createElement('div')
+  date.className='service-date'
+  date.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="4" width="20" height="18" rx="2"/><path d="M7 1v6m10-6v6M2 10h20M8 14h2m4 0h2m-8 4h2m4 0h2"/></svg>'+tr('२१–३० जनवरी २०२७','२१–३० जानेवारी २०२७','21–30 January 2027')
+  mShell.querySelector('.m-foot').prepend(date)
+  mInviteBtn.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 32 28" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M1 26h30M4 26V15l4-5 4 5v11m8 0V15l4-5 4 5v11M9 12l7-7 7 7M16 6V0l6 2-6 1M12 26v-8q4-8 8 0v8M3 16h8m10 0h8"/></svg>')
+  mInviteBtn.insertAdjacentHTML('beforeend','<span aria-hidden="true">→</span>')
   const mWall = q('#mWall')
   if (mWall) {
     const mobileRowDefs = [
@@ -694,11 +712,11 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   const largeTextOn = typeof isLargeTextEnabled === 'function' ? isLargeTextEnabled() : false
   mLinks.innerHTML =
     '<div class="v17-menu-list">' +
-      '<button type="button" data-action="home" aria-current="location">' + mIco.home + '<span>' + tr('होम', 'होम', 'Home') + '</span>' + mIco.chev + '</button>' +
-      '<button type="button" data-action="about">' + mIco.about + '<span>' + tr('मेरे बारे में', 'माझ्याबद्दल', 'About') + '</span>' + mIco.chev + '</button>' +
+      '<button type="button" data-action="home" aria-current="location">' + mIco.home + '<span>' + tr('मुखपृष्ठ', 'होम', 'Home') + '</span>' + mIco.chev + '</button>' +
+      '<button type="button" data-action="about">' + mIco.about + '<span>' + tr('परिचय', 'माझ्याबद्दल', 'About') + '</span>' + mIco.chev + '</button>' +
       '<a href="seva.html">' + mIco.seva + '<span>' + tr('जनसेवा', 'जनसेवा', 'Public work') + '</span>' + mIco.chev + '</a>' +
       '<a href="ramkatha.html">' + mIco.katha + '<span>' + tr('श्री रामकथा', 'श्रीरामकथा', 'Shri Ramkatha') + '</span>' + mIco.chev + '</a>' +
-      '<a href="gallery.html">' + mIco.gallery + '<span>' + tr('फोटो', 'फोटो', 'Photos') + '</span>' + mIco.chev + '</a>' +
+      '<a href="gallery.html">' + mIco.gallery + '<span>' + tr('तस्वीरें', 'फोटो', 'Photos') + '</span>' + mIco.chev + '</a>' +
       '<button type="button" data-action="contact">' + mIco.contact + '<span>' + tr('संपर्क', 'संपर्क', 'Contact') + '</span>' + mIco.chev + '</button>' +
       '<button type="button" class="v19-menu-toggle-row" id="mLargeTextBtn" aria-pressed="' + String(largeTextOn) + '">' +
         '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19 9 5l5 14M6 14h6M16 12l2.5 7 2.5-7M17 16h3"/></svg>' +
@@ -788,7 +806,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   mDock.innerHTML =
     '<button type="button" data-action="home" aria-current="location">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 10 12 3 21 10V21H15V14H9V21H3Z"></path></svg>' +
-      tr('होम', 'होम', 'Home') +
+      tr('मुखपृष्ठ', 'होम', 'Home') +
     '</button>' +
     '<a href="ramkatha.html">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20"></path></svg>' +
@@ -800,7 +818,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
     '</a>' +
     '<a href="gallery.html">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4H21V20H3ZM3 17L9 10L13 15L16 12L21 17M16 8H17"></path></svg>' +
-      tr('फोटो', 'फोटो', 'Photos') +
+      tr('तस्वीरें', 'फोटो', 'Photos') +
     '</a>' +
     '<button type="button" data-action="contact">' +
       '<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4Q3 2 8 3L10 8 7 10Q9 15 14 17L16 14 21 16Q22 21 19 21Q5 20 3 4Z"></path></svg>' +

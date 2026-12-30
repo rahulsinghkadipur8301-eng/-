@@ -1,0 +1,2001 @@
+# AMIT DUBE WEBSITE & PWA — V20 EXACT UI IMPLEMENTATION
+
+PROJECT: https://amit-dube.vercel.app/
+PLATFORM: Existing Google AI Studio project
+DEPLOYMENT: Vercel
+PRIORITY: Mobile website and installed PWA
+DEFAULT LANGUAGE: Hindi
+
+--------------------------------------------------
+1. PRIMARY OBJECTIVE
+--------------------------------------------------
+
+I have uploaded:
+
+1. Amit-Dube-V20-Patch.zip
+2. Amit-Dube-V20-Preview.jpg
+3. Eight original premium UI design mockups.
+
+The supplied ZIP contains actual implementation files,
+CSS, JavaScript, HTML, artwork and PWA improvements.
+
+Apply these implementation files directly to my existing
+project and reproduce the uploaded original UI mockups
+with maximum possible pixel-level visual accuracy.
+
+The original eight mockups are the highest visual authority.
+
+The V20 ZIP is the implementation baseline.
+
+The V20 preview is an intermediate working implementation
+reference. Wherever the V20 preview differs from the
+original mockups, improve the implementation to match
+the original mockups.
+
+DO NOT just describe the implementation.
+DO NOT generate another implementation plan.
+DO NOT create a separate demo website.
+DO NOT create another disconnected React application.
+DO NOT merely add descriptive text to the existing website.
+DO NOT stop after extracting the ZIP.
+
+Actually modify the production source files, run the
+build, inspect the rendered application and resolve errors.
+
+Continue until the working website reflects the supplied
+designs.
+
+--------------------------------------------------
+2. CRITICAL — UNDERSTAND THE ACTUAL PROJECT
+--------------------------------------------------
+
+My existing production website uses the public directory.
+
+The production frontend is controlled primarily by:
+
+public/index.html
+public/home.css
+public/home.js
+public/site.css
+public/site-nav.js
+public/common.css
+public/v17.css
+public/v17-ui.js
+public/darshan.css
+public/jap.html
+public/jap.css
+public/mala.js
+public/client.js
+public/challenge.js
+public/platform.js
+public/pledge.js
+public/ramkatha.html
+public/ramkatha.js
+public/gallery.html
+public/gallery.js
+public/invite.html
+public/invite.js
+public/invite.css
+public/language.js
+public/manifest.webmanifest
+public/sw.js
+
+Also inspect:
+
+package.json
+package-assets.cjs
+vercel.json
+web-config.cjs
+auth.js
+server.mjs
+
+Vercel builds using npm run build and publishes public/.
+
+Confirm this against the existing configuration before
+making changes.
+
+Changing only src/App.tsx, src/main.tsx, a reference
+folder or a standalone preview will not update the
+production website.
+
+All design changes must appear on the actual production
+routes.
+
+--------------------------------------------------
+3. APPLY THE UPLOADED V20 PATCH
+--------------------------------------------------
+
+Extract Amit-Dube-V20-Patch.zip.
+
+Read START-HERE-V20.md.
+
+Merge the provided files into the existing project root.
+
+Preserve the original directory structure.
+
+Merge the public directory without deleting unrelated
+existing files.
+
+Apply all supplied V20 visual implementation files,
+including darshan.css and all ui-* artwork assets.
+
+Inspect the following especially:
+
+- package-assets.cjs
+- public/darshan.css
+- public/home.js
+- public/index.html
+- public/jap.html
+- public/mala.js
+- public/client.js
+- public/pledge.js
+- public/challenge.js
+- public/platform.js
+- public/ramkatha.js
+- public/gallery.js
+- public/invite.js
+- public/site-nav.js
+- public/v17-ui.js
+
+Some JavaScript files contain both visual and business
+logic.
+
+Compare those files against the existing working versions
+before replacing them.
+
+Merge the visual improvements and intentional mala fixes
+while preserving any newer authentication, database,
+synchronisation and backend logic.
+
+If ZIP extraction is unavailable, explicitly identify
+this limitation and list the exact files needed.
+
+Never falsely report that the patch has been applied.
+
+--------------------------------------------------
+4. STRICT BACKEND AND FIREBASE PROTECTION
+--------------------------------------------------
+
+THIS IS A FRONTEND DESIGN UPGRADE.
+
+Preserve all existing working functionality.
+
+Do not replace, reset, migrate, recreate or delete my
+existing Firebase project or backend.
+
+Preserve:
+
+- Existing Firebase project ID
+- Firebase Authentication
+- Firebase Phone OTP
+- Firebase anonymous authentication
+- Existing Firebase web configuration
+- Existing Firestore database ID
+- Firestore collections
+- Firestore documents
+- Existing Firestore security rules
+- Existing Firestore indexes
+- Existing environment variables
+- Existing API keys and authorised domains
+- Existing reCAPTCHA implementation
+- Existing authenticated sessions
+- Existing user accounts
+- Existing UID mapping
+- Existing database registrations
+- Existing centralised Jap counter
+- Existing practice Jap counter
+- Existing personal Jap history
+- Existing mala history
+- Existing member IDs
+- Existing localStorage keys
+- Existing IndexedDB storage
+- Existing offline contribution queue
+- Existing duplicate prevention
+- Existing cross-device restoration
+- Existing admin dashboard
+- Existing admin authorisation
+- Existing API routes
+- Existing PostgreSQL functionality
+- Existing Cloud SQL functionality
+- Existing serverless functions
+- Existing Vercel configuration
+- Existing QR generation functionality
+- Existing registration forms
+- Existing Kalash Yatra registrations
+- Existing volunteer registrations
+- Existing leaderboard consent system
+- Existing live LED display
+- Existing contribution validation
+- Existing rate limiting
+- Existing multilingual functionality
+- Existing accessibility and voice functionality
+
+Do not introduce mock authentication.
+
+Do not use hardcoded user totals.
+
+Do not insert fake devotees or fake leaderboard entries.
+
+Do not use placeholder Firebase credentials from any
+reference or sanitised package.
+
+Never expose private credentials in frontend code,
+console logs or the implementation report.
+
+Do not reset production data under any circumstances.
+
+Do not convert verified login into an insecure
+name-and-phone-only account recovery system.
+
+Preserve all existing genuine functionality while
+changing its presentation.
+
+--------------------------------------------------
+5. DESIGN PRIORITY AND VISUAL AUTHORITY
+--------------------------------------------------
+
+Follow this priority order:
+
+1. The eight original uploaded UI mockups.
+2. The uploaded V20 implementation patch.
+3. The working V20 preview.
+4. Existing functional requirements.
+5. Existing legacy visual styling.
+
+Do not let old visual styling override the new design.
+
+The final application should visually resemble a
+premium, professionally designed Indian devotional
+mobile application.
+
+It must feel:
+
+- Premium
+- Spiritual
+- Cinematic
+- Elegant
+- Authentic
+- Luxurious
+- Warm
+- Emotionally meaningful
+- Easy for senior citizens
+- Purposefully designed
+- Consistent across every screen
+
+Avoid generic SaaS dashboards, glassmorphism,
+unnecessary white cards, excessive shadows,
+random gradients and generic AI-generated layouts.
+
+Do not creatively reinterpret the supplied designs.
+
+Reproduce their proportions, typography, artwork,
+spacing, colour hierarchy, icons and composition.
+
+--------------------------------------------------
+6. GLOBAL DESIGN SYSTEM
+--------------------------------------------------
+
+Extract exact colours from the uploaded mockups.
+
+Use approximately:
+
+Homepage midnight navy: #061A32
+Deep navy: #03182E
+Premium ivory: #FFF2DF
+Warm cream: #FFF5E6
+Royal maroon: #650916
+Deep spiritual burgundy: #340313
+Dark temple background: #2B0019
+Antique gold: #D5A553
+Champagne gold: #FFE6A8
+Bright devotional gold: #FFCB61
+Warm saffron: #F6A524
+Cream text: #FFF0C9
+Dark heading text: #0A1D36
+WhatsApp green: #006B38
+
+Fine-tune using the actual reference images.
+
+Typography:
+
+Use existing locally available Devanagari fonts,
+including Eczar and Noto Sans Devanagari where suitable.
+
+Match the elegant Hindi lettering in the mockups.
+
+Headings should appear bold, classical and premium.
+
+Body text should remain simple and highly readable.
+
+Avoid clipped matras, broken Hindi letters,
+incorrect conjuncts and insufficient line height.
+
+Use proper Devanagari shaping.
+
+Use scalable font sizes with clamp().
+
+Keep consistent visual hierarchy across all pages.
+
+Use matching thin-line SVG icons.
+
+Avoid emoji as the primary interface icons.
+
+Use original supplied religious artwork wherever available.
+
+--------------------------------------------------
+7. SCREEN 01 — AMIT DUBE HOMEPAGE
+--------------------------------------------------
+
+REFERENCE:
+Amit Dube’s Hindi Service Homepage.webp
+
+Recreate the homepage to visually match this reference.
+
+TOP HEADER:
+
+- Full-width warm ivory header.
+- Approximately 7% of available screen height.
+- Original BJP lotus logo on the left.
+- अमित दुबे in bold dark navy beside the logo.
+- Segmented language selector on the right.
+- हिन्दी | मराठी | EN.
+- Active language inside a dark navy rounded capsule.
+- Remaining language labels in navy.
+- Minimal two-line hamburger icon at the extreme right.
+- Maintain exact reference spacing and alignment.
+
+HERO BACKGROUND:
+
+Use the existing original Amit Dube photographs.
+
+Create three continuous horizontal photo rows behind
+the main portrait.
+
+The photo wall must:
+
+- Fill the entire hero background.
+- Maintain the reference composition.
+- Use appropriately dark navy overlays.
+- Keep photographs recognisable.
+- Avoid blank spaces.
+- Avoid white gaps.
+- Avoid repeated adjacent photographs.
+- Avoid stretched images.
+- Maintain continuous edge-to-edge coverage.
+
+If motion is retained, keep it extremely slow,
+smooth and subtle, without changing the reference
+composition significantly.
+
+Use the supplied composed hero artwork where it
+provides better visual fidelity.
+
+Do not duplicate the same text or portrait over
+already composed artwork.
+
+HERO TEXT:
+
+जनसेवा • नालासोपारा
+
+अमित दुबे
+
+आस्था का साथ • सेवा का संकल्प
+
+Make अमित दुबे exceptionally prominent.
+
+Use warm ivory lettering.
+
+Make संकल्प saffron-gold.
+
+Follow the exact text placement shown in the reference.
+
+The text must remain above the portrait's face.
+
+MAIN PORTRAIT:
+
+Use the original supplied Amit Dube photograph.
+
+Preserve his real face, hairstyle, expression,
+skin tone, clothing and scarf.
+
+- Large centred portrait.
+- Approximately full available viewport width.
+- Correct natural proportions.
+- No circular frame.
+- No artificial white outline.
+- No unwanted black cutout edges.
+- No facial overlap with text.
+- Maintain the premium reference composition.
+
+Blend the bottom of the portrait smoothly into
+the midnight navy background.
+
+EVENT DATE:
+
+Add the gold calendar icon and the reference date:
+
+२१–३० जनवरी २०२७
+
+Keep the existing actual event schedule and backend
+counting dates unchanged.
+
+Do not accidentally modify event eligibility logic
+when editing the displayed design.
+
+PRIMARY ACTION ROW:
+
+Create the premium gold rounded button:
+
+रामकथा कार्यक्रम →
+
+Include the elegant temple illustration inside the
+button, matching the mockup.
+
+Place two separate navy buttons with gold outlines
+beside it:
+
+1. Instagram
+2. Share
+
+The proportions should match the uploaded mockup.
+
+Each button must be fully functional.
+
+Instagram must open the existing official profile.
+
+Share must use native sharing with clipboard or
+WhatsApp fallback.
+
+Remove duplicate homepage action buttons,
+unnecessary extra slogans and legacy visual elements
+that are absent from the supplied reference.
+
+Do not automatically cover the homepage with an
+invitation popup when users open the website.
+
+Keep the invitation accessible through Ramkatha.
+
+The complete homepage must fit within one mobile
+screen wherever practical, including the bottom dock.
+
+--------------------------------------------------
+8. GLOBAL BOTTOM NAVIGATION
+--------------------------------------------------
+
+Reproduce the floating ivory navigation dock from
+the uploaded homepage mockup.
+
+Exactly five primary destinations:
+
+1. मुखपृष्ठ
+2. रामकथा
+3. राम नाम जप
+4. तस्वीरें
+5. संपर्क
+
+Requirements:
+
+- Fixed above the device safe area.
+- Approximately 95–96% viewport width.
+- Rounded premium ivory background.
+- Fine antique-gold border.
+- Dark navy outline icons.
+- Hindi labels under each icon.
+- Equal visual spacing.
+- No clipped labels.
+- No duplicate bottom navigation.
+
+The central Ram Naam Jap icon must be raised above
+the navigation dock.
+
+Create an authentic circular mala icon with golden
+background and navy beads.
+
+It should be larger and visually more important
+than the other icons.
+
+The active page should receive the reference
+saffron-gold highlight.
+
+Navigation must work across the homepage, gallery,
+Ramkatha, invitation and contact experience.
+
+The Jap screen should have its own dedicated
+three-option devotional navigation.
+
+--------------------------------------------------
+9. SCREEN 02 — HAMBURGER MENU
+--------------------------------------------------
+
+REFERENCE:
+Amit Dube’s Luxury Hindi Contact and Menu-1(1).webp
+
+Reproduce the right-side design of the reference.
+
+On hamburger tap:
+
+- Retain the ivory header.
+- Change hamburger to a close icon.
+- Open a premium ivory navigation sheet.
+- Use rounded lower corners.
+- Keep the background portrait subtly visible.
+- Apply gentle background blur.
+- Preserve bottom navigation visibility.
+
+Menu items:
+
+मुखपृष्ठ
+परिचय
+जनसेवा
+श्री रामकथा
+तस्वीरें
+संपर्क
+
+Each menu item requires:
+
+- Matching outline SVG icon on the left.
+- Bold navy Hindi text.
+- Fine divider.
+- Right chevron.
+- Spacious touch area.
+
+Highlight the active destination using pale gold.
+
+Add the large premium gold Ram Naam Jap CTA
+at the bottom of the main menu.
+
+Use the mala illustration and ornamental dividers.
+
+Keep Install PWA and Large Text functionality available
+as secondary utilities without disturbing the primary
+reference layout.
+
+Support close button, outside tap, Escape key and
+appropriate mobile back behaviour.
+
+--------------------------------------------------
+10. SCREEN 03 — CONTACT POPUP
+--------------------------------------------------
+
+Match the left-side contact popup in the same reference.
+
+BACKGROUND:
+
+- Existing website dimmed.
+- Soft background blur.
+- Focus on the central modal.
+
+MODAL:
+
+- Approximately 91–92% viewport width.
+- Premium rounded corners.
+- Thin gold outline.
+- Warm ivory body.
+- Deep maroon upper banner.
+- Original golden temple artwork.
+- Curved gold separator between banner and body.
+- Small circular gold-outline close button.
+
+Content:
+
+जय ॐ सेवा संस्था
+
+संपर्क करें
+
+दुबे एस्टेट, नालासोपारा पूर्व
+
+कलश यात्रा, स्वयंसेवा और
+श्री रामकथा 2027 की जानकारी
+के लिए संपर्क करें।
+
+Phone numbers:
+
++91 77699 98917
++91 80879 26626
+
+Preserve the existing verified contact information.
+
+Each phone row must include:
+
+- Green phone icon.
+- Large readable maroon number.
+- Fine gold border.
+- Working telephone link.
+- Separate working copy icon.
+
+Add the premium green WhatsApp button:
+
+WhatsApp पर संदेश भेजें
+
+Use the existing contact destination.
+
+Add the Instagram icon and @amitodube.
+
+Keep the complete popup visually balanced and
+comfortably readable.
+
+--------------------------------------------------
+11. SCREEN 04 — RAMKATHA EVENT PAGE
+--------------------------------------------------
+
+REFERENCE:
+Ramkatha 2027 Event App Showcase(1).webp
+
+Reproduce all three screens within this mockup as
+continuous sections of the Ramkatha page.
+
+SECTION A — EVENT HERO
+
+- Warm ivory header.
+- Rich maroon background.
+- Original Rajan Ji Maharaj photograph.
+- Golden sunset temple scenery.
+- Authentic devotional lighting.
+- Large premium Hindi event typography.
+- Correct image and text composition.
+
+Heading:
+
+संगीतमय
+श्री रामकथा
+2027
+
+पूज्य श्री राजन जी महाराज
+
+Location pill:
+
+दुबे एस्टेट, नालासोपारा पूर्व
+
+Programme date:
+
+21–31 जनवरी 2027
+
+Add the four premium countdown boxes:
+
+दिन
+घंटे
+मिनट
+सेकंड
+
+Countdown must be calculated dynamically using the
+existing dates and Indian Standard Time.
+
+Never hardcode the countdown shown in the mockup.
+
+Add the gold-outline collective Jap panel.
+
+Include:
+
+- Authentic mala illustration.
+- एक करोड़ राम नाम जप.
+- Existing event dates and counting rules.
+- 1 माला = 108 जप.
+- जप करें button.
+- बड़ी स्क्रीन (LED) option.
+
+Below this panel:
+
+व्यक्तिगत आमंत्रण बनाएँ →
+
+कैलेंडर
+WhatsApp
+
+All actions must work.
+
+SECTION B — OFFICIAL INVITATION POSTER
+
+Heading:
+
+आप सादर आमंत्रित हैं
+
+Use the original supplied invitation artwork.
+
+Show:
+
+- Temple curtains.
+- Rajan Ji Maharaj.
+- Shri Ram Darbar.
+- Golden temple.
+- Original Amit Dube photograph.
+- Gold decorative borders.
+- Premium maroon and ivory composition.
+
+Provide:
+
+पूरा पोस्टर देखें
+डाउनलोड
+साझा करें
+
+Ensure the actual poster opens correctly, downloads
+successfully and shares through supported mechanisms.
+
+SECTION C — PROGRAMME
+
+Heading:
+
+आज का कार्यक्रम
+
+Display the actual current event status.
+
+Create the maroon and gold upcoming-event card with
+the original golden Kalash artwork.
+
+Include the programme timeline:
+
+21 जनवरी
+भव्य कलश यात्रा
+शाम 4 बजे
+
+22–30 जनवरी
+संगीतमय श्री रामकथा
+
+31 जनवरी
+महाप्रसाद एवं भजन संध्या
+
+Add the elegant ivory spiritual message card with
+temple illustrations, lotus ornament and gold dividers.
+
+Preserve all existing additional functional sections,
+including registrations, venue details, volunteering,
+FAQs and announcements.
+
+Visually align them with this design system.
+
+--------------------------------------------------
+12. SCREEN 05 — RAM NAAM JAP MAIN EXPERIENCE
+--------------------------------------------------
+
+REFERENCE:
+Twin Rudraksha rings frame Ram Darbar(1).webp
+
+THIS IS THE MOST IMPORTANT SCREEN.
+
+Reproduce it with the highest possible visual accuracy.
+
+This screen must feel like entering a premium,
+immersive digital temple.
+
+Remove legacy dashboard styling that conflicts
+with the uploaded mockup.
+
+The complete screen should fit the mobile viewport
+without unnecessary scrolling.
+
+Use the following approximate vertical proportions
+as a starting point:
+
+Event masthead: 18%
+Collective Jap information: 11.5%
+Temple and mala: 34.5%
+Personal statistics: 6.5%
+Organiser and Jap action: 19.2%
+Bottom navigation: 10.3%
+
+Adjust these proportions responsively to match the
+actual reference and safe-area requirements.
+
+TOP MASTHEAD:
+
+- Deep burgundy background.
+- Home outline icon at top-left.
+- नालासोपारा, महाराष्ट्र centred at top.
+- Sound control at top-right.
+- Rajan Ji Maharaj on the right.
+- Golden sunset and temple scenery.
+- श्री रामकथा in elegant gold typography.
+- पूज्य राजन जी महाराज.
+- Event date beneath.
+
+Do not stretch or distort Rajan Ji Maharaj's face.
+
+COLLECTIVE JAP SECTION:
+
+Large heading:
+
+एक करोड़ राम नाम जप
+
+Add elegant gold ornaments on both sides.
+
+Two balanced data columns:
+
+सामूहिक जप
+शेष जप
+
+Display real confirmed backend values.
+
+Add the thin gold progress bar and dynamic percentage.
+
+Target:
+
+1,00,00,000 Jap
+
+If the backend is unavailable, show an honest
+pending or unavailable state.
+
+Do not display invented totals.
+
+Keep practice counts clearly distinguished from
+confirmed event contributions.
+
+--------------------------------------------------
+13. EXACT 108 RUDRAKSHA MALA
+--------------------------------------------------
+
+Use the supplied original Rudraksha bead artwork,
+Ram Darbar artwork and temple assets.
+
+The mala must contain exactly 108 individually
+rendered, interactive-state beads.
+
+OUTER CIRCLE: 54 beads.
+INNER CIRCLE: 54 beads.
+
+The beads must form two perfectly concentric,
+precisely spaced circles.
+
+Use accurate polar-coordinate geometry.
+
+For each ring:
+
+angle = -90 degrees + index * (360 / 54)
+
+Start at the top and progress clockwise.
+
+Choose radii and bead sizes matching the original
+mockup.
+
+Prevent overlap between neighbouring beads.
+
+Maintain consistent spacing around the full circle.
+
+Place the original Shri Ram Darbar artwork inside
+the inner circle.
+
+The artwork must remain:
+
+- Centred.
+- Naturally proportioned.
+- Sharp.
+- Fully visible.
+- Warmly illuminated.
+- Surrounded by fine golden rings.
+
+Add subtle traditional golden mandala decoration
+behind the main mala.
+
+Include hanging brass diyas on both sides.
+
+Use the supplied riverside temple and ghat artwork
+with warm reflections.
+
+Avoid excessive bloom, artificial neon, cartoon
+beads or generic CSS circles.
+
+IMPORTANT:
+
+Do not use a flattened screenshot as the functioning
+mala or counting interface.
+
+Every active bead must reflect the actual Jap count.
+
+--------------------------------------------------
+14. CORRECT MALA COUNTING ORDER
+--------------------------------------------------
+
+The existing alternating bead issue must be eliminated.
+
+Do not alternate between outer and inner circles.
+
+Complete the full outer circle first.
+
+Then complete the full inner circle.
+
+Expected behaviour:
+
+Jap 0:
+Outer 0 | Inner 0
+
+Jap 1:
+Outer 1 | Inner 0
+
+Jap 2:
+Outer 2 | Inner 0
+
+Jap 27:
+Outer 27 | Inner 0
+
+Jap 53:
+Outer 53 | Inner 0
+
+Jap 54:
+Outer 54 | Inner 0
+
+Jap 55:
+Outer 54 | Inner 1
+
+Jap 80:
+Outer 54 | Inner 26
+
+Jap 107:
+Outer 54 | Inner 53
+
+Jap 108:
+Outer 54 | Inner 54
+One mala complete.
+
+Jap 109:
+Outer 1 | Inner 0
+Completed malas 1.
+
+Jap 216:
+Outer 54 | Inner 54
+Completed malas 2.
+
+Use:
+
+currentBead =
+totalJap > 0 ? ((totalJap - 1) % 108) + 1 : 0
+
+outerLit = Math.min(currentBead, 54)
+
+innerLit = Math.max(0, currentBead - 54)
+
+completedMalas = Math.floor(totalJap / 108)
+
+Correct both bead geometry and the rendered active
+state calculations.
+
+Do not apply this change to stored historical totals.
+
+--------------------------------------------------
+15. JAP TAP ANIMATION AND MALA COMPLETION
+--------------------------------------------------
+
+Every valid Jap tap must:
+
+1. Increase the count exactly once.
+2. Illuminate the next Rudraksha bead.
+3. Generate a subtle golden glow.
+4. Display animated राम text from the tap point.
+5. Float the text gently upward.
+6. Fade it smoothly.
+7. Update local progress immediately.
+8. Synchronise using the existing backend logic.
+
+Preserve the existing supported sound and
+vibration preferences.
+
+Tapping the mala and the surrounding devotional
+courtyard must work.
+
+Tapping the dedicated Jap button must work.
+
+Never count a navigation button, sound control,
+dialog control, form field or unrelated action as Jap.
+
+Prevent nested click events from double counting.
+
+MALA COMPLETION SEQUENCE:
+
+When Jap reaches 108, 216, 324 and subsequent
+multiples of 108:
+
+PHASE 1:
+
+Illuminate all 108 beads.
+
+Create a soft golden circular energy wave.
+
+PHASE 2:
+
+Generate approximately 24–32 beautifully animated
+golden राम words across the screen.
+
+Use different sizes, positions, distances and
+slightly different animation timings.
+
+Add subtle flower petals and small golden particles.
+
+Maintain devotional elegance.
+
+PHASE 3:
+
+Allow the floating राम words to fully fade.
+
+Wait for the actual animation completion using
+animation promises or animationend events.
+
+Include a reasonable fallback for interrupted
+animations and reduced-motion preferences.
+
+PHASE 4:
+
+Only after the राम words have faded, display
+the mala completion popup.
+
+Do not open the popup after a fixed 650 ms delay.
+
+Do not display the popup while floating राम words
+are still visible.
+
+Completion popup:
+
+जय श्री राम
+
+आपकी एक माला पूरी हुई।
+
+Display the correct dynamic completed mala count.
+
+Provide:
+
+अगली माला शुरू करें
+मेरी साधना देखें
+
+Ensure the completion popup appears exactly once
+per genuine completed mala.
+
+Do not trigger celebrations when merely restoring
+history or refreshing the page.
+
+--------------------------------------------------
+16. PERSONAL JAP STATISTICS
+--------------------------------------------------
+
+Directly below the mala, reproduce the three-column
+statistics row from the reference.
+
+इस माला में
+27 / 108
+
+पूर्ण माला
+0
+
+आज का लक्ष्य
+27 / 108
+
+These are example values only.
+
+Display real dynamic values.
+
+Use thin vertical golden dividers.
+
+Use large premium ivory numerals.
+
+Do not place each statistic inside a separate
+generic rounded card.
+
+The entire row should blend into the burgundy
+devotional background.
+
+The daily goal should open the working goal popup.
+
+--------------------------------------------------
+17. ORGANISER AND JAP BUTTON
+--------------------------------------------------
+
+Reproduce the lower organiser section from the
+original Jap mockup.
+
+LEFT SIDE:
+
+Original Amit Dube transparent photograph.
+
+Approximately 40–42% of the available width.
+
+Align the portrait naturally to the bottom.
+
+Use a subtle warm golden light behind the portrait.
+
+RIGHT SIDE:
+
+आयोजक · जय ॐ सेवा संस्था
+
+अमित ओमप्रकाश दुबे जी
+
+Below this, create the large illuminated premium
+gold button:
+
+जप करें
+
+Include the authentic lotus outline icon and
+vertical divider.
+
+Add the reference guidance beneath:
+
+कहीं भी स्पर्श करें · एक जप
+
+The CTA must be prominent, readable and comfortable
+for senior citizens.
+
+Do not reduce it into a tiny button.
+
+--------------------------------------------------
+18. JAP BOTTOM NAVIGATION
+--------------------------------------------------
+
+Exactly three primary destinations:
+
+मेरी साधना
+संकल्प
+साझा करें
+
+Use:
+
+- Lotus outline icon.
+- Folded-hands outline icon.
+- Share outline icon.
+
+Match the fine antique-gold icon treatment.
+
+Use the active golden underline.
+
+No unrelated white cards.
+No generic app-style pill wrappers.
+No overlapping navigation.
+
+Maintain safe-area spacing on iPhones and installed
+PWAs.
+
+--------------------------------------------------
+19. SCREEN 06 — JAP JOIN AND REGISTRATION
+--------------------------------------------------
+
+REFERENCE:
+Elegant Ram Naam Jap mobile screens(2).webp
+
+Recreate both screens from this reference.
+
+GLOBAL MODAL STYLE:
+
+- Softly blurred temple background.
+- Deep maroon gradient modal.
+- Fine champagne-gold outline.
+- Large rounded corners.
+- Authentic illuminated golden diya at top.
+- Traditional gold ornamental divider.
+- Premium ivory heading.
+- Minimal gold close icon.
+- Excellent spacing and alignment.
+
+JOIN SCREEN:
+
+श्री राम नाम जप से जुड़ें
+
+आप कैसे जुड़ना चाहेंगे?
+
+OPTION 1 — GOLD PRIMARY CARD:
+
+नाम और मोबाइल से जुड़ें
+
+अपने जप और मालाओं का हिसाब रखें।
+
+OPTION 2 — MAROON OUTLINE CARD:
+
+बिना नाम के जप करें
+
+आपके जप सामूहिक संकल्प में जुड़ेंगे।
+
+Only show the collective contribution promise when
+supported by the existing anonymous backend flow.
+
+OPTION 3 — MAROON OUTLINE CARD:
+
+केवल इस फोन पर अभ्यास
+
+जप इसी फोन पर सहेजे जाएंगे।
+
+Use matching outline illustrations and chevrons.
+
+REGISTRATION SCREEN:
+
+- Back arrow.
+- Close button.
+- Golden diya.
+- Premium heading.
+- Full name field.
+- Mobile number field.
+- +91 prefix.
+- Consent checkbox.
+- Privacy information.
+- Existing Firebase OTP flow.
+- Existing anonymous Jap option.
+
+Use simple language.
+
+पूरा नाम
+
+अपना नाम लिखें
+
+मोबाइल नंबर
+
+10 अंकों का नंबर
+
+SMS से OTP भेजें
+
+Preserve the existing Firebase OTP requirements.
+
+The original visual mockup contains a without-OTP
+option. Implement such an option only through the
+existing supported anonymous or guest mechanism.
+
+Never allow unverified access to an existing
+verified mobile account.
+
+Keep the existing personalised welcome screen after
+successful verification.
+
+Preserve the existing सुनकर समझें voice guidance
+where implemented.
+
+--------------------------------------------------
+20. SCREEN 07 — DAILY GOAL AND LEADERBOARD
+--------------------------------------------------
+
+REFERENCE:
+Diya-lit daily goal and leaderboard-2(2).webp
+
+DAILY GOAL:
+
+Reproduce the left modal.
+
+आज का लक्ष्य
+
+हर दिन • भारतीय समय
+
+Use the elegant large golden circular progress ring.
+
+Display:
+
+0 / 108
+108 जप शेष
+
+Use actual user values.
+
+Provide goal choices:
+
+1 | 3 | 5 | 11 | 21
+
+1 माला = 108 जप
+
+Display:
+
+आज
+पिछला सर्वश्रेष्ठ
+लगातार दिन
+
+Include:
+
+मित्र को आमंत्रित करें →
+
+Every choice must update the real stored goal.
+
+Use IST for daily boundaries.
+
+Preserve existing progress and goal history.
+
+LEADERBOARD:
+
+Reproduce the right modal.
+
+शीर्ष राम भक्त
+
+Three working tabs:
+
+आज
+कुल
+मेरी स्थिति
+
+When real leaderboard data exists, display accurate
+rankings using the existing backend.
+
+When unavailable, display the supplied golden
+temple-on-lotus illustration.
+
+लीडरबोर्ड अभी उपलब्ध नहीं है।
+
+फिर प्रयास करें
+
+Distinguish between empty data, loading and
+connection failure.
+
+Preserve the privacy message.
+
+Only consenting devotees should appear publicly.
+
+Never publicly display private phone numbers,
+email addresses or authentication identifiers.
+
+--------------------------------------------------
+21. SCREEN 08 — SANKALP AND QR SHARING
+--------------------------------------------------
+
+REFERENCE:
+Twin devotional popups with diya and QR-1(1).webp
+
+SANKALP MODAL:
+
+श्री रामकथा महासंकल्प
+
+92,592 माला + 64 जप
+
+1,00,00,000 जप
+
+This is the mathematical target conversion.
+
+Show real values for:
+
+सामूहिक जप
+शेष जप
+मेरे जप
+
+Use accurate confirmed totals.
+
+When the backend has not confirmed a value:
+
+पुष्टि बाकी
+
+Provide personal mala targets:
+
+1 | 5 | 11 | 21
+51 | 108 | 1,008
+
+Custom target field:
+
+अपना लक्ष्य लिखें
+
+Primary gold button:
+
+संकल्प सहेजें
+
+Provide the existing:
+
+Language selection
+बड़ी स्क्रीन (LED)
+QR मोड
+Leaderboard access
+Accessibility controls
+
+Maintain the reference layout and styling.
+
+QR SHARE MODAL:
+
+श्री राम नाम जप
+
+जुड़ने के लिए स्कैन करें
+
+Generate a genuine working QR code for:
+
+https://amit-dube.vercel.app/jap.html
+
+The white area shown in the mockup is a placeholder
+for an actual functional QR code.
+
+Use the existing QR generation system.
+
+Display:
+
+- Large working black-and-white QR.
+- White quiet zone.
+- Four traditional gold corner decorations.
+- Actual website URL.
+- Gold WhatsApp sharing button.
+- Gold-outline copy-link button.
+
+Verify that scanning the QR resolves to the correct
+production destination.
+
+--------------------------------------------------
+22. SCREEN 09 — PHOTO GALLERY
+--------------------------------------------------
+
+REFERENCE:
+Ramkatha Gallery and Invitation Maker-2(1).webp
+
+Reproduce the left-side gallery.
+
+Warm ivory background.
+
+Heading:
+
+जय ॐ सेवा संस्था · नालासोपारा
+
+छायाचित्र दीर्घा
+
+Add the small gallery outline icon with gold dividers.
+
+पूरा चित्र देखने के लिए टैप करें।
+
+Category pills:
+
+सभी
+जनसेवा
+कार्यक्रम
+मीडिया
+
+Use dark navy for the selected category.
+
+Use warm ivory and thin gold outlines for inactive
+categories.
+
+Use the actual original gallery photographs.
+
+The original photograph of Amit Dube holding
+the Indian flag should be the first featured image.
+
+Layout:
+
+- One large full-width featured photograph.
+- Two-column photograph grid beneath.
+- Matching rounded corners.
+- Fine gold borders.
+- Consistent gutters.
+- Professional photo cropping.
+- Preserve visible faces.
+
+Keep all original photographs available.
+
+Preserve:
+
+- Category filtering.
+- Fullscreen viewer.
+- Zoom.
+- Swipe.
+- Previous and next navigation.
+- Close button.
+- Original-resolution viewing.
+
+--------------------------------------------------
+23. SCREEN 10 — PERSONALISED INVITATION MAKER
+--------------------------------------------------
+
+Reproduce the right-side invitation maker.
+
+Heading:
+
+व्यक्तिगत आमंत्रण
+
+Subheading:
+
+श्री रामकथा 2027 · PNG · 2000 × 3000
+
+Name field:
+
+अपना शुभ नाम लिखें
+
+Premium maroon button:
+
+आमंत्रण पत्र बनाएँ
+
+Display the original premium invitation artwork.
+
+Include:
+
+- Red temple curtains.
+- Hanging golden bells.
+- Rajan Ji Maharaj.
+- Shri Ram Darbar.
+- Golden temple background.
+- Maroon and gold event typography.
+- Amit Dube organiser portrait.
+- Warm ivory lower section.
+- Personalised guest name.
+
+Provide working actions:
+
+डाउनलोड
+WhatsApp
+लिंक कॉपी करें
+पुनः बनाएँ
+
+Also preserve:
+
+- Pause animation.
+- Resume animation.
+- Fullscreen preview.
+
+Generate an actual 2000 × 3000 PNG.
+
+Ensure the downloaded image contains the personalised
+name, correct date, venue and complete artwork.
+
+Do not substitute a low-resolution screenshot.
+
+Do not stretch faces.
+
+Support long Hindi, Marathi and English names.
+
+Ensure the exported invitation remains visually
+consistent with the preview.
+
+--------------------------------------------------
+24. MOBILE RESPONSIVENESS
+--------------------------------------------------
+
+Mobile portrait is the highest priority.
+
+Test the rendered website at:
+
+320 × 568
+360 × 640
+360 × 740
+375 × 812
+390 × 844
+393 × 852
+412 × 915
+430 × 932
+440 × 956
+
+Support smaller devices, tall Android phones and
+iPhone models with safe areas.
+
+Use:
+
+100dvh
+100svh
+clamp()
+min()
+max()
+aspect-ratio
+env(safe-area-inset-top)
+env(safe-area-inset-bottom)
+
+Avoid relying exclusively on 100vh.
+
+Ensure:
+
+- No horizontal overflow.
+- No accidental blank areas.
+- No excessive top spacing.
+- No invisible content.
+- No clipped portraits.
+- No stretched images.
+- No overlapping headings.
+- No unreachable buttons.
+- No bottom navigation covering content.
+- No duplicate header.
+- No duplicate navigation.
+- No text beneath the phone notch.
+- No irrelevant scrollbars.
+
+When a small screen cannot physically accommodate
+all content, allow controlled vertical scrolling
+instead of shrinking the interface excessively.
+
+Modals should scroll internally when required.
+
+The registration form must remain usable when
+the mobile keyboard opens.
+
+Preserve desktop functionality and adapt the visual
+system appropriately.
+
+--------------------------------------------------
+25. INSTALLED PWA VERSION
+--------------------------------------------------
+
+The installed PWA must visually match the mobile
+website, using the same production components,
+artwork and data.
+
+Inspect and preserve:
+
+public/manifest.webmanifest
+public/sw.js
+package-assets.cjs
+Existing service worker registration
+Existing installation logic
+Existing application icons
+
+Requirements:
+
+- Standalone display.
+- Correct start URL.
+- Correct application scope.
+- Existing PWA icon preserved.
+- Correct theme colours.
+- Android installation support.
+- iPhone Add to Home Screen support.
+- Safe-area compatibility.
+- Offline application shell.
+- Offline Jap practice.
+- Existing pending-sync restoration.
+
+Use the V20 versioned service worker implementation.
+
+IMPORTANT:
+
+package-assets.cjs regenerates sw.js during build.
+
+Make durable service worker changes in the generator.
+
+Do not edit only the generated sw.js file.
+
+Ensure the final build caches the necessary V20
+assets, including darshan.css and required ui-* artwork.
+
+Use a new content-based cache revision when assets
+change.
+
+Remove outdated application asset caches during
+activation without clearing user data.
+
+Never delete:
+
+- IndexedDB records.
+- Authentication sessions.
+- User preferences.
+- Personal Jap history.
+- Pending contribution queues.
+- Saved goals.
+- Local progress.
+
+Do not cache private API responses, Firebase
+authentication endpoints or sensitive user data
+in the static application cache.
+
+Ensure existing installed PWA users can receive
+the latest UI through the updated service worker.
+
+A normal browser refresh and reopening the PWA
+must load the latest deployed design after activation.
+
+--------------------------------------------------
+26. CSS CONFLICT RESOLUTION
+--------------------------------------------------
+
+This is extremely important.
+
+Previous prompts failed because legacy CSS and
+older components continued overriding new changes.
+
+Inspect the actual cascade across:
+
+home.css
+site.css
+common.css
+v17.css
+jap.css
+invite.css
+darshan.css
+Inline styles
+JavaScript-generated styles
+Existing media queries
+
+Check computed styles in the rendered browser.
+
+Ensure the intended V20 design wins on the actual
+production pages.
+
+Resolve conflicting mobile CSS at its source.
+
+Remove obsolete visual rules where safe.
+
+Keep required accessibility behaviour.
+
+Avoid adding unlimited competing CSS overrides.
+
+Ensure selector specificity and cascade layers are
+correct.
+
+Confirm every required page loads darshan.css.
+
+Confirm every referenced asset returns HTTP 200.
+
+Verify that JavaScript is not recreating obsolete
+UI elements after page load.
+
+Do not allow an older service worker or cached
+CSS file to conceal the new design.
+
+--------------------------------------------------
+27. ARTWORK AND FUNCTIONAL UI RULES
+--------------------------------------------------
+
+Use the uploaded original photographs and artwork.
+
+Preserve actual facial identity.
+
+Never regenerate or replace Amit Dube's face or
+Rajan Ji Maharaj's face unnecessarily.
+
+Use the supplied ui-* assets and available high-quality
+original files.
+
+Reference screenshots may be used to extract
+decorative artwork or composed hero backgrounds
+where suitable.
+
+However:
+
+Do not place a full screenshot over the website
+and pretend the interface has been implemented.
+
+Every functional element must remain real:
+
+- Buttons
+- Inputs
+- Navigation
+- Language selector
+- Counters
+- Countdown
+- Mala beads
+- Progress bars
+- QR codes
+- Forms
+- Modals
+- Gallery filters
+- Sharing
+- Download controls
+- Leaderboard entries
+
+Dynamic text must display real application values.
+
+Do not leave hardcoded screenshot values underneath
+dynamic controls.
+
+Where possible, use independent artwork layers,
+live text, real HTML elements and SVG decoration.
+
+--------------------------------------------------
+28. MOTION AND PERFORMANCE
+--------------------------------------------------
+
+Use subtle, premium, purposeful animation.
+
+Homepage:
+
+- Gentle photo movement where appropriate.
+- Smooth entrance.
+- Subtle portrait lighting.
+- No excessive zoom.
+
+Jap:
+
+- Individual bead illumination.
+- Golden floating राम.
+- Gentle golden glow.
+- Realistic diya flicker.
+- Subtle temple atmosphere.
+- Completion celebration.
+
+Modals:
+
+- Approximately 200–350 ms smooth entrance.
+- Gentle fade and scale.
+- Smooth dismissal.
+- No extreme bouncing.
+
+Buttons:
+
+- Subtle press feedback.
+- Natural transitions.
+- Correct touch response.
+
+Optimise for mid-range Android phones.
+
+Use transform and opacity animations where possible.
+
+Avoid unnecessary continuous re-rendering.
+
+Avoid heavy WebGL effects where CSS and SVG can
+produce the same appearance.
+
+Respect prefers-reduced-motion.
+
+Avoid memory leaks, duplicated event listeners and
+unnecessary background timers.
+
+--------------------------------------------------
+29. SENIOR CITIZEN EXPERIENCE
+--------------------------------------------------
+
+A 65-year-old person should be able to scan the QR,
+open the website, register and start Jap easily.
+
+Use simple Hindi.
+
+Avoid unnecessary technical words.
+
+Preserve familiar Hindi, Marathi and English labels.
+
+Keep:
+
+- Large readable buttons.
+- Clear action hierarchy.
+- Good contrast.
+- Comfortable spacing.
+- Short instructions.
+- Clear error messages.
+- Existing voice guidance.
+- Large-text support.
+- Clearly visible back and close buttons.
+
+All critical interactive controls should have
+comfortable touch targets, generally around
+44 × 44 CSS pixels or larger.
+
+Prevent accidental duplicate registration requests
+and OTP requests.
+
+--------------------------------------------------
+30. FINAL BUILD AND FUNCTIONAL TESTING
+--------------------------------------------------
+
+After implementation, run:
+
+npm ci
+npm run build
+npm test
+npm run lint
+node test-api.mjs
+
+Use an isolated unconfigured test environment for
+the local API checks where required.
+
+Do not run destructive tests against production data.
+
+Resolve any build failures caused by the changes.
+
+Test actual production routes:
+
+/
+ /index.html
+ /ramkatha.html
+ /jap.html
+ /gallery.html
+ /invite.html
+ /seva.html
+ /live.html
+ /verify.html
+ /admin.html
+
+Verify:
+
+1. Homepage loads the new design.
+2. Hindi, Marathi and English switch successfully.
+3. Hamburger menu opens and closes.
+4. Contact modal works.
+5. Phone links work.
+6. Copy buttons work.
+7. Instagram link works.
+8. WhatsApp sharing works.
+9. Ramkatha navigation works.
+10. Countdown is dynamic.
+11. Poster opens and downloads.
+12. Photo gallery filters work.
+13. Fullscreen gallery works.
+14. Invitation accepts personal names.
+15. Downloaded PNG is 2000 × 3000.
+16. Jap registration modal opens.
+17. Existing OTP flow remains connected.
+18. Existing anonymous Jap remains available.
+19. Local practice works.
+20. Single tap counts exactly once.
+21. All 54 outer beads complete first.
+22. All 54 inner beads complete second.
+23. The 108th tap completes one mala.
+24. Floating राम words appear first.
+25. Completion popup appears after fading.
+26. Tap 109 starts the next outer circle.
+27. Personal progress survives refresh.
+28. Existing collective counter remains connected.
+29. Daily goal selection works.
+30. Leaderboard uses real data.
+31. QR code points to the correct destination.
+32. Service worker activates.
+33. Offline pages load.
+34. Existing PWA updates correctly.
+35. Admin functionality remains intact.
+36. No new JavaScript console errors.
+37. No missing artwork assets.
+38. No broken CSS files.
+39. No unexpected horizontal overflow.
+40. No production credentials exposed.
+
+For external services that cannot be tested from
+the current environment, preserve the implementation
+and explicitly report them as unverified.
+
+Never report a successful OTP or database test
+without actually verifying it.
+
+--------------------------------------------------
+31. MANDATORY VISUAL COMPARISON
+--------------------------------------------------
+
+After the build succeeds, open the actual rendered
+application using an available browser or browser
+automation tool.
+
+Capture screenshots of:
+
+1. Homepage
+2. Hamburger menu
+3. Contact popup
+4. Ramkatha hero
+5. Official invitation poster
+6. Programme timeline
+7. Jap main screen
+8. Join selection
+9. Registration
+10. Daily goal
+11. Leaderboard
+12. Sankalp
+13. QR sharing
+14. Gallery
+15. Personalised invitation
+
+Compare each screenshot against the corresponding
+original uploaded mockup.
+
+Inspect:
+
+- Overall composition
+- Portrait scale
+- Portrait position
+- Facial cropping
+- Text size
+- Hindi typography
+- Background artwork
+- Colour accuracy
+- Gold gradients
+- Button dimensions
+- Header height
+- Navigation height
+- Modal positioning
+- Decorative artwork
+- Mala geometry
+- Spacing
+- Alignment
+- Responsive behaviour
+
+If visual differences remain, correct the actual
+implementation and run the comparison again.
+
+Do not treat successful compilation as proof of
+visual accuracy.
+
+Do not claim an exact match without comparing the
+rendered output against the original mockups.
+
+--------------------------------------------------
+32. FINAL DELIVERY REQUIREMENTS
+--------------------------------------------------
+
+When finished, provide a concise implementation
+report containing:
+
+- Actual files modified.
+- V20 patch application status.
+- Mobile UI changes.
+- PWA changes.
+- Firebase preservation status.
+- Backend preservation status.
+- Build results.
+- Functional test results.
+- Visual comparison results.
+- Screenshots where supported.
+- Remaining genuine limitations.
+- Features requiring live verification.
+
+Ensure the project is ready for deployment through
+the existing Vercel workflow.
+
+Do not create a new Firebase project.
+
+Do not create another website URL.
+
+Do not replace the existing backend.
+
+Do not overwrite existing environment configuration.
+
+Do not leave the redesign inside a reference folder.
+
+Do not respond with only a plan.
+
+START IMPLEMENTING THE UPLOADED V20 PATCH NOW.
+
+THE FINAL RESULT MUST BE A FULLY FUNCTIONAL,
+PREMIUM MOBILE WEBSITE AND INSTALLABLE PWA
+VISUALLY MATCHING MY ORIGINAL EIGHT MOCKUPS
+AS CLOSELY AS POSSIBLE.

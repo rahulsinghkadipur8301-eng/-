@@ -5,8 +5,8 @@
 <meta name="google" content="notranslate">
 <meta name="robots" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>व्यक्तिगत आमंत्रण पत्र बनाएँ • श्री रामकथा 2027 | जय ॐ सेवा संस्था</title>
-<meta name="description" content="अपना नाम लिखकर श्री रामकथा 2027 (21–31 जनवरी, नालासोपारा पूर्व) का व्यक्तिगत आमंत्रण पत्र बनाएँ और शेयर करें।">
+<title>व्यक्तिगत आमंत्रण • श्री रामकथा 2027 | जय ॐ सेवा संस्था</title>
+<meta name="description" content="अपना नाम लिखकर श्री रामकथा 2027 (21–31 जनवरी, नालासोपारा पूर्व) का व्यक्तिगत आमंत्रण और शेयर करें।">
 <meta property="og:title" content="व्यक्तिगत आमंत्रण पत्र • श्री रामकथा 2027">
 <meta property="og:description" content="अपना नाम लिखें और तुरंत सुंदर श्री रामकथा 2027 आमंत्रण पत्र डाउनलोड या शेयर करें।">
 <meta name="theme-color" content="#fff6e5">
@@ -39,14 +39,15 @@
   .inv-shell{grid-template-columns:minmax(340px,1fr) minmax(320px,430px);align-items:center;gap:28px;margin-top:12px}
 }
 </style>
+<link rel="stylesheet" href="darshan.css">
 </head>
 <body data-page="invite" class="v17-invite-body">
 <main class="inv-shell">
   <section class="inv-panel" aria-labelledby="invHeading">
     <div class="inv-head">
       <div style="font:700 13px/1.2 Jai,sans-serif;color:#5f0a16;margin-bottom:4px" id="invKicker">जय ॐ सेवा संस्था</div>
-      <h1 id="invHeading">व्यक्तिगत आमंत्रण पत्र बनाएँ</h1>
-      <span class="inv-res-pill" id="invResPill">2000×3000 उच्च-गुणवत्ता PNG</span>
+      <h1 id="invHeading">व्यक्तिगत आमंत्रण</h1>
+      <span class="inv-res-pill" id="invResPill">श्री रामकथा 2027 · PNG · 2000 × 3000</span>
     </div>
 
     <form id="invForm" autocomplete="on">
@@ -59,7 +60,7 @@
           type="text"
           maxlength="50"
           autocomplete="name"
-          placeholder="उदा. श्री राजेश शर्मा"
+          placeholder="अपना शुभ नाम लिखें"
         >
       </div>
       <div class="inv-actions">
@@ -100,16 +101,16 @@
 <script src="invite.js"></script>
 <script>
 applyDocumentMeta(
-  tr('व्यक्तिगत आमंत्रण पत्र बनाएँ • श्री रामकथा 2027', 'वैयक्तिक आमंत्रण पत्र तयार करा • श्रीरामकथा 2027', 'Personalised Invitation • Shri Ramkatha 2027')
+  tr('व्यक्तिगत आमंत्रण • श्री रामकथा 2027', 'वैयक्तिक आमंत्रण पत्र तयार करा • श्रीरामकथा 2027', 'Personalised Invitation • Shri Ramkatha 2027')
 )
 const $ = s => document.querySelector(s)
 $('#invKicker').textContent = tr('जय ॐ सेवा संस्था', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha')
-$('#invHeading').textContent = tr('व्यक्तिगत आमंत्रण पत्र बनाएँ', 'वैयक्तिक आमंत्रण पत्र तयार करा', 'Create Personal Invitation')
-$('#invResPill').textContent = tr('2000×3000 उच्च-गुणवत्ता PNG', '2000×3000 उच्च-दर्जाचे PNG', '2000×3000 High-Res PNG')
+$('#invHeading').textContent = tr('व्यक्तिगत आमंत्रण', 'वैयक्तिक आमंत्रण पत्र तयार करा', 'Create Personal Invitation')
+$('#invResPill').textContent = tr('श्री रामकथा 2027 · PNG · 2000 × 3000', '2000×3000 उच्च-दर्जाचे PNG', '2000×3000 High-Res PNG')
 $('#invLabel').textContent = tr('आमंत्रण पत्र पर नाम', 'आमंत्रण पत्रावरील नाव', 'Name on invitation')
-$('#invName').placeholder = tr('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma')
+$('#invName').placeholder = tr('अपना शुभ नाम लिखें', 'अपना शुभ नाम लिखें', 'e.g. Shri Rajesh Sharma')
 $('#invGenBtn').textContent = tr('आमंत्रण पत्र बनाएँ', 'आमंत्रण पत्र तयार करा', 'Create Invitation')
-$('#invDlBtn').textContent = tr('PNG डाउनलोड करें', 'PNG डाउनलोड करा', 'Download PNG')
+$('#invDlBtn').textContent = tr('डाउनलोड', 'PNG डाउनलोड करा', 'Download PNG')
 $('#invCopyBtn').textContent = tr('लिंक कॉपी करें', 'लिंक कॉपी करा', 'Copy Link')
 $('#invResetBtn').textContent = tr('पुनः बनाएँ', 'पुन्हा तयार करा', 'Regenerate')
 $('#invNote').textContent = tr(
@@ -161,7 +162,7 @@ async function renderCard(notify = false) {
   const name = input.value.trim()
   updateWa(name)
   try {
-    await window.invitation.render(canvas, name)
+    await window.invitation.render(canvas, name, {compact:true})
     window.invitation.animate(wrap)
     if (notify) {
       statusEl.textContent = name
@@ -183,11 +184,12 @@ $('#invForm').onsubmit = e => {
   renderCard(true)
 }
 $('#invDlBtn').onclick = async () => {
-  await window.invitation.render(canvas, input.value.trim())
+  const output=document.createElement('canvas')
+  await window.invitation.render(output, input.value.trim())
   const slug = input.value.trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 30)
   const a = document.createElement('a')
   a.download = 'shri-ramkatha-2027' + (slug ? '-' + slug : '') + '.png'
-  a.href = canvas.toDataURL('image/png')
+  a.href = output.toDataURL('image/png')
   document.body.append(a)
   a.click()
   a.remove()
@@ -216,9 +218,10 @@ motionBtn.onclick = () => {
   motionBtn.setAttribute('aria-label', paused ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion') : tr('गति रोकें', 'गती थांबवा', 'Pause motion'))
 }
 $('#invFullBtn').onclick = async () => {
-  await window.invitation.render(canvas, input.value.trim())
+  const output=document.createElement('canvas')
+  await window.invitation.render(output, input.value.trim())
   const img = $('#invFullImg')
-  img.src = canvas.toDataURL('image/png')
+  img.src = output.toDataURL('image/png')
   const dlg = $('#invFullDlg')
   if (!dlg.open) dlg.showModal()
 }

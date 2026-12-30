@@ -63,7 +63,7 @@ if (!window.sankalp && $('#kathaLink')) {
 }
 const startLabel = t('जप करें', 'जप करा', 'Start Jap')
 const ramLabel = t('जप करें', 'जप करा', 'Chant Ram')
-const historyLabel = t('मेरा जप', 'माझा जप', 'My Jap')
+const historyLabel = t('मेरी साधना', 'माझा जप', 'My Jap')
 const again = t('फिर कोशिश करें', 'पुन्हा प्रयत्न करा', 'Please try again')
 const titleJap = t('श्री राम नाम जप', 'श्री रामनाम जप', 'Shri Ram Naam Jap')
 
@@ -86,7 +86,7 @@ const setNavText = (sel, txt) => {
 setNavText('#history span', historyLabel)
 setNavText('#leaders span', t('टॉप राम भक्त', 'टॉप राम भक्त', 'Leaders'))
 setNavText('#pledge span', t('संकल्प', 'संकल्प', 'Goal'))
-setNavText('#share span', t('शेयर करें', 'शेअर करा', 'Share'))
+setNavText('#share span', t('साझा करें', 'शेअर करा', 'Share'))
 $('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
 
 // Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
@@ -94,7 +94,7 @@ const tapBtn = $('#tap')
 if (tapBtn) {
   tapBtn.innerHTML =
     '<svg class="tap-lotus" viewBox="0 0 32 32" aria-hidden="true">' +
-    '<path fill="currentColor" d="M16 4c4 5 5 11 0 18-5-7-4-13 0-18zM16 22c-6-2-10-7-10-12 4 1 8 5 10 12zm0 0c6-2 10-7 10-12-4 1 8 5-10 12zm0 0c-8 1-14-1-17-5 5-1 11 0 17 5zm0 0c8 1 14-1 17-5-5-1-11 0-17 5z"/>' +
+    '<path fill="none" stroke="currentColor" stroke-width="1.6" d="M16 22Q6 14 16 3Q26 14 16 22ZM16 25Q3 24 4 10Q10 10 12 14M16 25Q29 24 28 10Q22 10 20 14M2 17Q5 30 16 25Q27 30 30 17"/>' +
     '</svg>' +
     '<span class="tap-label">' + ramLabel + '</span>'
 }
@@ -110,6 +110,15 @@ function modal(html) {
   const dlg = $('dialog')
   if (!art || !dlg) return
   art.innerHTML = html
+  if (art.querySelector('#pfOtpForm')) {
+    const back=document.createElement('button')
+    back.type='button'
+    back.className='join-back'
+    back.setAttribute('aria-label',t('वापस','मागे','Back'))
+    back.textContent='←'
+    back.onclick=enter
+    art.prepend(back)
+  }
   if (!dlg.open) dlg.showModal()
   dlg.scrollTop = 0
 }
@@ -150,7 +159,7 @@ function spawnFloatingRam(x, y) {
   setTimeout(() => el.remove(), reduced ? 420 : 1200)
 }
 
-function spawnMalaCelebration() {
+function spawnMalaCelebration(onFinish) {
   const reduced = matchMedia('(prefers-reduced-motion:reduce)').matches
   const existing = document.querySelector('.mala-celebration')
   if (existing) existing.remove()
@@ -196,13 +205,17 @@ function spawnMalaCelebration() {
     }
   }
 
-  const banner = document.createElement('div')
-  banner.className = 'cel-banner'
-  banner.textContent = t('॥ एक माला पूर्ण · जय श्री राम ॥', '॥ एक माळ पूर्ण · जय श्री राम ॥', '॥ One Mala Complete · Jai Shri Ram ॥')
-  wrap.append(banner)
-
   document.body.append(wrap)
-  setTimeout(() => wrap.remove(), reduced ? 1800 : 3250)
+  const finish = () => {
+    wrap.remove()
+    const dlg = $('dialog')
+    if (dlg.open) dlg.addEventListener('close', onFinish, {once:true})
+    else onFinish()
+  }
+  const animations = [...wrap.querySelectorAll('.cel-ram')].flatMap(el=>el.getAnimations())
+  if (!reduced && animations.length) {
+    Promise.race([Promise.allSettled(animations.map(a=>a.finished)),new Promise(resolve=>setTimeout(resolve,4100))]).then(finish)
+  } else setTimeout(finish,reduced?150:3300)
 }
 
 function my() {
@@ -287,9 +300,9 @@ function paint() {
     }
   }
 
-  const modePrefix = local ? t('अभ्यास', 'सराव', 'Practice') : person?.guest ? guestName : person?.name || ''
+  
   if ($('#roundLabel')) {
-    $('#roundLabel').textContent = (modePrefix ? modePrefix + ' · ' : '') + t('इस माला में', 'या माळेत', 'This round')
+    $('#roundLabel').textContent = t('इस माला में', 'या माळेत', 'This round')
   }
   setTapLabel(person ? ramLabel : startLabel)
   if ($('#note')) {
@@ -299,7 +312,7 @@ function paint() {
         ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
         : sum && sum % 108 === 0
           ? t('माला पूरी · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
-          : t('एक टच · एक जप', 'एक टच · एक जप', 'One tap · One Jap'))
+          : t('कहीं भी स्पर्श करें · एक जप', 'एक टच · एक जप', 'One tap · One Jap'))
   }
 
   if (!local && typeof shared.event === 'number') {
@@ -441,18 +454,18 @@ function enter() {
   const diyaHead = '<div class="v17-dlg-head" aria-hidden="true"><svg viewBox="0 0 220 56"><path d="M10 48Q110 6 210 48" fill="none" stroke="#cf9640" stroke-width="1" stroke-dasharray="3 4"/><path d="M84 40Q110 52 136 40Q122 33 110 35Q98 33 84 40Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="1.2"/><path d="M110 34Q102 22 110 10Q118 22 110 34Z" fill="#fff6be"/></svg></div>'
   modal(
     diyaHead +
-    '<h2>' + t('राम नाम जप में जुड़ें', 'रामनाम जपात सहभागी व्हा', 'Join Ram Naam Jap') + '</h2>' +
-    '<p class="v17-dlg-sub">' + t('अपना जप सेव करने के लिए नीचे से एक ऑप्शन चुनें।', 'तुमचा जप सेव्ह करण्यासाठी खालीलपैकी एक निवडा.', 'Choose an option below to start chanting.') + '</p>' +
+    '<h2>' + t('श्री राम नाम जप से जुड़ें', 'रामनाम जपात सहभागी व्हा', 'Join Ram Naam Jap') + '</h2>' +
+    '<p class="v17-dlg-sub">' + t('आप कैसे जुड़ना चाहेंगे?', 'तुमचा जप सेव्ह करण्यासाठी खालीलपैकी एक निवडा.', 'Choose an option below to start chanting.') + '</p>' +
     '<div class="v17-join-stack">' +
-      '<button type="button" id="member" class="v17-join-card is-gold"><strong>' + t('मोबाइल नंबर से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number') + '</strong><small>' + t('OTP से आपका जप हर फोन पर सुरक्षित रहेगा', 'OTP ने तुमचा जप प्रत्येक फोनवर सुरक्षित राहील', 'Save verified history & certificates via OTP') + '</small></button>' +
-      '<button type="button" id="guest" class="v17-join-card"><strong>' + t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Chant without name') + '</strong><small>' + t('नाम या नंबर नहीं चाहिए — तुरंत शुरू करें', 'नाव किंवा नंबर नको — लगेच सुरू करा', 'No name or phone needed — start instantly') + '</small></button>' +
-      '<button type="button" id="practice" class="v17-join-card"><strong>' + t('सिर्फ इस फोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this phone only') + '</strong><small>' + t('सिर्फ अभ्यास · मुख्य जप में नहीं जुड़ता', 'फक्त सराव · मुख्य जपात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
+      '<button type="button" id="member" class="v17-join-card is-gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M4 21v-2a8 7 0 0 1 16 0v2ZM16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><strong>' + t('नाम और मोबाइल से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number') + '</strong><small>' + t('OTP से आपका जप हर फोन पर सुरक्षित रहेगा', 'OTP ने तुमचा जप प्रत्येक फोनवर सुरक्षित राहील', 'Save verified history & certificates via OTP') + '</small></button>' +
+      '<button type="button" id="guest" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M5 21a7 7 0 0 1 14 0M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M1 19q0-5 5-6M23 19q0-5-5-6M6 6a3 3 0 1 0 0 5M18 6a3 3 0 1 1 0 5"/></svg><strong>' + t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Chant without name') + '</strong><small>' + t('नाम या नंबर नहीं चाहिए — तुरंत शुरू करें', 'नाव किंवा नंबर नको — लगेच सुरू करा', 'No name or phone needed — start instantly') + '</small></button>' +
+      '<button type="button" id="practice" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M10 19h4"/></svg><strong>' + t('सिर्फ इस फोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this phone only') + '</strong><small>' + t('सिर्फ अभ्यास · मुख्य जप में नहीं जुड़ता', 'फक्त सराव · मुख्य जपात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
     '</div>' +
     '<p id="warn" role="status"></p>'
   )
   const warnEl = $('#warn')
   const warn = () => {
-    if (warnEl) warnEl.textContent = t('लाइव डेटाबेस कनेक्शन तैयार हो रहा है। कृपया एक क्षण प्रतीक्षा करें या नीचे से अभ्यास चुनें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
+    if (warnEl) warnEl.textContent = t('कनेक्शन नहीं हुआ। फिर कोशिश करें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
   }
   if (!canSign && !local && warnEl) {
     warn()
@@ -460,7 +473,7 @@ function enter() {
     retry.type = 'button'
     retry.id = 'retryJap'
     retry.dataset.testid = 'retry-connect'
-    retry.textContent = t('पुनः कनेक्ट करें', 'पुन्हा जोडा', 'Retry connection')
+    retry.textContent = t('फिर प्रयास करें', 'पुन्हा जोडा', 'Retry connection')
     retry.onclick = async () => {
       retry.disabled = true
       await reconnect()
@@ -605,8 +618,7 @@ function count(evtOrX, maybeY) {
   paint()
   spawnFloatingRam(fx, fy)
   if (nextSum > 0 && nextSum % 108 === 0) {
-    spawnMalaCelebration()
-    setTimeout(() => showMalaCompleteModal(Math.floor(nextSum / 108)), 650)
+    spawnMalaCelebration(() => showMalaCompleteModal(Math.floor(nextSum / 108)))
   }
   navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
   if (sound) {
@@ -877,7 +889,7 @@ if ($('#share')) {
     modal(
       diyaHead +
       '<h2>' + titleJap + '</h2>' +
-      '<p class="v17-dlg-sub">' + t('स्कैन करें और एक करोड़ राम नाम जप संकल्प में जुड़ें', 'स्कॅन करून एक कोटी रामनाम जप संकल्पात सहभागी व्हा', 'Scan to join the 1 Crore Ram Naam Jap pledge') + '</p>' +
+      '<p class="v17-dlg-sub">' + t('जुड़ने के लिए स्कैन करें', 'स्कॅन करून एक कोटी रामनाम जप संकल्पात सहभागी व्हा', 'Scan to join the 1 Crore Ram Naam Jap pledge') + '</p>' +
       '<div class="v17-qr-frame v19-qr-corners"><span class="qc tl"></span><span class="qc tr"></span><span class="qc bl"></span><span class="qc br"></span>' + qr(targetUrl) + '</div>' +
       '<p id="qrUrlText" class="v17-share-url"></p>' +
       '<div class="v17-share-btns">' +

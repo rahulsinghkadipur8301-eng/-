@@ -82,7 +82,15 @@ async function runHttpChecks() {
     assert.equal(swRes.status, 200)
     assert.match(swRes.headers.get('cache-control') || '', /no-cache/)
     const swText = await swRes.text()
-    assert.ok(swText.includes("amit-dube-v19"), 'SW cache version not bumped to v19')
+    assert.match(swText,/amit-dube-v20-[a-f0-9]{12}/)
+    const cached=JSON.parse(swText.match(/const files = (.*);/)[1])
+    for(const file of ['darshan.css','ui-04-home.png','ui-01-jap.png','ui-ram-darbar.png','ui-diya.png','ui-05B-poster.png']){
+      assert.ok(cached.includes(file),file+' must be cached')
+      const res=await fetch(base+'/'+file)
+      assert.equal(res.status,200)
+      assert.match(res.headers.get('content-type'),file.endsWith('.png')?/image\/png/:/text\/css/)
+      await res.arrayBuffer()
+    }
     assert.ok(swText.includes("startsWith('/api/')"), 'SW must bypass /api/')
     assert.ok(swText.includes("/firebase-applet-config.json"), 'SW must bypass firebase-applet-config.json')
     assert.ok(swText.includes("/Kit/"), 'SW must bypass /Kit/')

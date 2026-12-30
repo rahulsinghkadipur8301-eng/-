@@ -2,16 +2,16 @@
  const ring=document.querySelector('#ring'),main=ring.closest('main')
  const oldCanvas=ring.querySelector('canvas');if(oldCanvas)oldCanvas.remove()
  const reduced=matchMedia('(prefers-reduced-motion: reduce)')
- // Authoritative Kit twin-ring alternating layout: 54 outer + 54 inner = 108 beads
+ // Authoritative Kit twin-ring sequential layout: 54 outer + 54 inner = 108 beads
  const OUTER=54,INNER=54,TOTAL=OUTER+INNER
  const beadPos=idx=>{
-   const inner=idx%2
-   const pair=Math.floor(idx/2)
+   const inner=idx>=OUTER
+   const pair=idx%OUTER
    const theta=pair*Math.PI/27
    const r=inner?225:261.5
    return {
      x:50+r*Math.sin(theta)/5.7,
-     y:50-(r-6)*Math.cos(theta)/5.7,
+     y:50-r*Math.cos(theta)/5.7,
      theta,
      outer:!inner,
      width:inner?4.28:4.98
@@ -53,7 +53,7 @@
      const isLit=i<n
      el.classList.toggle('done',isLit)
      el.classList.toggle('last',i===n-1)
-     if(isLit){if(i%2===0)litOuter++;else litInner++}
+     if(isLit){if(i<OUTER)litOuter++;else litInner++}
    })
    ring.dataset.litCount=String(n)
    ring.dataset.litOuter=String(litOuter)

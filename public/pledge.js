@@ -8,12 +8,12 @@ window.sankalp=(()=>{
  const text=(s,v)=>{const el=q(s);if(el)el.textContent=v}
  const heading=t('एक करोड़ राम नाम जप','एक कोटी रामनाम जप','One crore Ram Naam Jap')
  const kathaDates=t('२२–३० जनवरी २०२७','२२–३० जानेवारी २०२७','22–30 Jan 2027')
- const totalLabel=t('कथा जप','कथा जप','Event Jap')
- const leftLabel=t('बाकी जप','बाकी जप','Jap left')
+ const totalLabel=t('सामूहिक जप','कथा जप','Event Jap')
+ const leftLabel=t('शेष जप','बाकी जप','Jap left')
  const goalLabel=t('संकल्प','संकल्प','Goal')
  const remaining=t('बाकी','बाकी','Left')
  const full=t('संकल्प पूरा','संकल्प पूर्ण','Goal reached')
- const connecting=t('कनेक्ट हो रहा है','जोडले जात आहे','Connecting')
+ const connecting=t('पुष्टि बाकी','जोडले जात आहे','Connecting')
  const root=q('main')
  const raj=t('पूज्य राजन जी महाराज','पूज्य राजन जी महाराज','Pujya Rajan Ji Maharaj')
  const invitation=t('श्री रामकथा','श्रीरामकथा','Shri Ramkatha')
@@ -37,7 +37,7 @@ window.sankalp=(()=>{
  const tapEl=q('#tap')
  if(tapEl)ctaSlot.append(tapEl)
  if(noteEl)ctaSlot.append(noteEl)
- ctaRow.append(signature,ctaSlot)
+ ctaSlot.prepend(signature.querySelector('.v19-sign-meta')); ctaRow.append(signature,ctaSlot)
  root.insertBefore(ctaRow,q('nav'))
 
  const section=q('main section')
@@ -110,7 +110,7 @@ window.sankalp=(()=>{
      ?t('इंटरनेट के बिना अभ्यास','इंटरनेटशिवाय सराव','No sync needed')
      :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):phase==='practice'?t('अभी अभ्यास चल रहा है। 22 जनवरी से मुख्य जप शुरू होगा।','सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.','Practice active. Main count begins 22 Jan.'):t('श्री रामकथा महासंकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
    const mode=status+' · '+extra
-   if(mode!==lastMode && sync){sync.textContent=mode;lastMode=mode}
+   if(mode!==lastMode && sync){sync.textContent=data.local?status:connected?mode:t('पुष्टि बाकी','पुष्टी बाकी','Awaiting confirmation');lastMode=mode}
 
    if(mine&&mine!==prior&&prior!==-1){
      const bloom=mine%108===0
@@ -123,8 +123,8 @@ window.sankalp=(()=>{
  function detail(){
    const row=(a,b)=>'<div class="statLine"><span>'+a+'</span><b>'+b+'</b></div>'
    return '<div class="statList"><small>'+lastMode+'</small>'+
-     row(goalLabel, f(goal)+t(' जप',' जप',' Jap'))+
-     row(t('माला लक्ष्य','माळांचे लक्ष्य','Mala goal'),split(goal))+
+     
+     
      row(totalLabel,total==null?connecting:split(total))+
      row(remaining,total==null?connecting:split(Math.max(0,goal-total)))+
      row(t('सभी का अभ्यास','सर्वांचा सराव','All practice'),practiceSeen==null?connecting:split(practiceSeen))+

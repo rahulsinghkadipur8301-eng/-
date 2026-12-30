@@ -72,7 +72,12 @@ window.challenge=(()=>{
      q('#goalDetail').textContent=n>=goal?done+'  ✦  '+f(n)+' '+suffix:f(goal-n)+' '+remaining
      q('#challengeProgress').max=goal;q('#challengeProgress').value=Math.min(n,goal)
      const ringHost=q('#v17GoalRingHost')
-     if(ringHost)ringHost.innerHTML=lotusRingSvg(n/goal)
+     if(ringHost){
+       const detail=q('#goalDetail'); ringHost.innerHTML=lotusRingSvg(n/goal)
+       const value=ringHost.querySelector('.v17-goal-pct')
+       value.textContent=f(n)+' / '+f(goal)
+       value.append(detail)
+     }
      document.querySelectorAll('[data-goal]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.goal)===choice))
      const share=t('आज मेरे साथ राम नाम जप करें','आज माझ्यासोबत रामनाम जप करा','Join my Ram Naam Jap today')+' • '+f(choice)+' '+roundWord+' ('+f(goal)+' '+suffix+')'
      const link=location.protocol==='https:'?new URL('jap.html?malas='+choice,location.href).href:'https://amit-dube.vercel.app/jap.html?malas='+choice
@@ -101,7 +106,7 @@ window.challenge=(()=>{
    const delta=best&&n<=best?f(best+1-n)+' '+t('जप में नया रिकॉर्ड','जपांत नवा रेकॉर्ड','Jap to a new best'):best?beat:hint
    const c=options.includes(incoming)?'<button id="acceptGoal">'+t('दोस्त का लक्ष्य चुनें','मित्राचे लक्ष्य निवडा','Accept challenge')+' · '+incoming+' '+roundWord+'</button>':''
    const goal=choice*108
-   modal(diyaHeader+'<div class="challenge"><h2>'+title+'</h2><p>'+t('हर दिन • भारतीय समय (IST)','दररोज • भारतीय वेळ','Resets at midnight IST')+'</p><div id="v17GoalRingHost">'+lotusRingSvg(n/goal)+'</div>'+c+'<div class="choices">'+options.map(i=>'<button data-goal="'+i+'">'+i+'</button>').join('')+'</div><small>'+t('माला चुनें • 1 माला = 108 जप','माळा निवडा • 1 माळ = 108 जप','Choose Malas • 108 Jap each')+'</small><h3 id="goalDetail"></h3><progress id="challengeProgress" aria-label="'+title+'"></progress><div class="records"><span>'+t('आज','आज','Today')+'<b>'+f(n)+'</b></span><span>'+bestTitle+'<b>'+f(best)+'</b></span><span>'+t('लगातार दिन','सलग दिवस','Day streak')+'<b>'+streak+'</b></span></div><p>'+delta+'</p><a id="inviteGoal" class="v17-wa-btn" target="_blank" rel="noopener noreferrer">'+t('दोस्त को भेजें','मित्राला पाठवा','Share challenge')+' ↗</a></div>')
+   modal(diyaHeader+'<div class="challenge"><h2>'+title+'</h2><p>'+t('हर दिन • भारतीय समय (IST)','दररोज • भारतीय वेळ','Resets at midnight IST')+'</p><div id="v17GoalRingHost">'+lotusRingSvg(n/goal)+'</div>'+c+'<div class="choices">'+options.map(i=>'<button data-goal="'+i+'">'+i+'</button>').join('')+'</div><small>'+t('माला चुनें • 1 माला = 108 जप','माळा निवडा • 1 माळ = 108 जप','Choose Malas • 108 Jap each')+'</small><h3 id="goalDetail"></h3><progress id="challengeProgress" aria-label="'+title+'"></progress><div class="records"><span>'+t('आज','आज','Today')+'<b>'+f(n)+'</b></span><span>'+bestTitle+'<b>'+f(best)+'</b></span><span>'+t('लगातार दिन','सलग दिवस','Day streak')+'<b>'+streak+'</b></span></div><p>'+delta+'</p><a id="inviteGoal" class="v17-wa-btn" target="_blank" rel="noopener noreferrer">'+t('मित्र को आमंत्रित करें','मित्राला पाठवा','Share challenge')+' ↗</a></div>')
    const choose=x=>{choice=x;if(key.endsWith(':visitor'))sessionStorage.pendingGoal=x;localStorage.setItem(key,x);draw()}
    document.querySelectorAll('[data-goal]').forEach(el=>el.onclick=()=>choose(+el.dataset.goal))
    if(q('#acceptGoal'))q('#acceptGoal').onclick=()=>choose(incoming)

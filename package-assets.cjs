@@ -16,13 +16,24 @@ Object.assign(manifest, {
   display: 'standalone',
 });
 w(p + 'manifest.webmanifest', JSON.stringify(manifest, null, 2));
+const art=['amit-home','amit-organiser','bead-1','bead-2','bead-4','diya','event-top','ghat','kalash','lamp','modal-backdrop','nav-mala','poster-art','ram-darbar','temple-contact','temple-lotus'].map(x=>'Kit/assets/'+x+'.png')
+art.push('Kit/screens/05B-poster.png','Kit/screens/04-home.png','Kit/screens/01-jap.png')
+// Serve only the selected art from the same root on Vercel and Node.
+for (const file of art) {
+  const target=p+'ui-'+file.split('/').pop()
+  if (fs.existsSync(p+file)) fs.copyFileSync(p+file,target)
+  else if (!fs.existsSync(target)) throw Error('Missing art '+file)
+}
 const assets = fs
   .readdirSync(p)
   .filter(s => s !== 'firebase-applet-config.json' && s !== 'sw.js' && fs.statSync(p + s).isFile())
   .sort();
+const hash=require('node:crypto').createHash('sha256')
+for(const file of assets)hash.update(file).update(fs.readFileSync(p+file))
+const rev=hash.digest('hex').slice(0,12)
 w(
   p + 'sw.js',
-  `const name = 'amit-dube-v19';
+  `const name = 'amit-dube-v20-${rev}';
 const files = ${JSON.stringify(assets)};
 const isHtmlFile = f => f.endsWith('.html');
 self.addEventListener('install', e => e.waitUntil(caches.open(name).then(c => c.addAll(files)).then(() => self.skipWaiting())));

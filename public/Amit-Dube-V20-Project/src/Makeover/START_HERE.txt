@@ -1,0 +1,7 @@
+Open the existing website project and preserve a backup. Attach or add the extracted kit under a temporary design-reference folder. Paste AI_Studio_Mobile_Home.md as a single message. If ZIP input is unavailable, extract first and use the individual files. Prioritise the prompt, proof/hi.png, proof/Standalone.png, proof/Opening.png and proof/Mobile_Home_Motion.mp4. Reuse identical assets already in the project.
+
+This kit is a mobile homepage design handoff. Do not replace the entire website. It intentionally excludes Jap, login, server and database code. The supplied original recording shows the older site. The included eight-second silent clip illustrates the updated homepage, including the user closing the poster at two seconds.
+
+To inspect the isolated mobile reference, open reference/index.html at 390 x 844 in a mobile browser or responsive preview. Its example buttons emit home-action events with route identifiers. It does not include destinations, sharing or a production backend. The separate downloadable HTML preview demonstrates the wider site with local sample data only. Do not deploy either demo.
+
+The proof screenshots and test log refer to the updated local reference, not the live website. The test script used Chromium browser and simulated standalone profiles across seven widths and three languages. Real iPhone/Android installation, production deployment and live API access are outside this kit. Confirm the final diff in your own project.
