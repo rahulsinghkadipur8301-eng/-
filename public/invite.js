@@ -56,26 +56,26 @@ window.invitation = (() => {
     // Subtle double golden frame ornament inside middle band
     g.strokeStyle = 'rgba(255,226,156,0.22)'
     g.lineWidth = 2
-    g.strokeRect(36, 738, 1293, 578)
+    
 
     // Header banner text
     line('जय ॐ सेवा संस्था   •   दुबे एस्टेट, नालासोपारा (पूर्व)', 682, 74, 49, gold, 1280)
 
     // Ceremonial invitation copy
     const guest = String(guestRaw || '').replace(/\s+/g, ' ').trim().slice(0, 50)
-    line('✦   सादर आमंत्रण   ✦', 682, 782, 76, gold)
+    line('✦   आपका स्वागत है   ✦', 682, 782, 76, gold)
     if (guest) {
       const greeting = 'प्रिय ' + guest + ' जी,'
       const greetSize = guest.length > 26 ? 42 : guest.length > 16 ? 48 : 54
       line(greeting, 682, 850, greetSize, ivory, 1240, 'Jai')
-      line('आप एवं आपका समस्त परिवार श्री रामकथा में सादर आमंत्रित हैं।', 682, 902, 36, ivory, 1240, 'Jai')
+      line('आप और आपके परिवार का श्री रामकथा में स्वागत है।', 682, 902, 36, ivory, 1240, 'Jai')
     } else {
-      line('आप एवं आपका समस्त परिवार श्री रामकथा में सादर आमंत्रित हैं।', 682, 868, 42, ivory, 1240, 'Jai')
+      line('आप और आपके परिवार का श्री रामकथा में स्वागत है।', 682, 868, 42, ivory, 1240, 'Jai')
     }
 
-    line('॥ संगीतमय ॥', 682, 962, 56, gold)
-    line('श्री रामकथा', 682, 1118, 170, grad(974, 144, '#fff7ca', '#ffae29'))
-    line('पूज्य श्री राजन जी महाराज के श्रीमुख से', 682, 1206, 62)
+
+    line('श्री रामकथा', 682, 1090, 170, grad(974, 144, '#fff7ca', '#ffae29'))
+    line('पूज्य श्री राजन जी महाराज के साथ', 682, 1190, 62)
     line('21–31 जनवरी 2027 · दुबे एस्टेट, नालासोपारा पूर्व · आयोजक अमित ओमप्रकाश दुबे', 682, 1280, 34, gold, 1260, 'Jai')
 
     // Original lower section with Amit Omprakash Dube portrait on right + original footer contact strip
@@ -92,8 +92,8 @@ window.invitation = (() => {
 
     const dates = [
       ['२१ जनवरी', 'कलश यात्रा', 'शाम ४ बजे से'],
-      ['२२–३० जनवरी', 'श्री रामकथा', 'नौ दिवसीय आयोजन'],
-      ['३१ जनवरी', 'महाप्रसाद', 'एवं भजन संध्या'],
+      ['२२–३० जनवरी', 'श्री रामकथा', '9 दिन की कथा'],
+      ['३१ जनवरी', 'महाप्रसाद', 'और भजन संध्या'],
     ]
     dates.forEach(([d, a, b], i) => {
       const x = 161 + i * 282
@@ -104,8 +104,8 @@ window.invitation = (() => {
     })
 
     line('कलश यात्रा में आपका स्वागत है', 400, 1592, 48, red, 704)
-    line('भाग लेने के लिए संस्था के नालासोपारा', 400, 1655, 34, red, 690, 'Jai')
-    line('कार्यालय से संपर्क करें।', 400, 1704, 34, red, 680, 'Jai')
+    line('जुड़ने के लिए हमारे नालासोपारा', 400, 1655, 34, red, 690, 'Jai')
+    line('ऑफिस में बात करें।', 400, 1704, 34, red, 680, 'Jai')
     rect(186, 1748, 430, 2, '#ac672a')
     line('इंद्रकुमार दुबे', 400, 1817, 47, red)
     line('सामाजिक कार्यकर्ता', 400, 1864, 34, red, 700, 'Jai')
@@ -114,7 +114,7 @@ window.invitation = (() => {
     rect(15, 1894, 1335, 139, grad(1894, 139, '#4c0211', '#2b0008'))
     rect(15, 1894, 1335, 3, 'rgba(255,226,156,0.52)')
     rect(15, 1901, 1335, 1, 'rgba(255,226,156,0.22)')
-    line('आइए, सपरिवार इस दिव्य अवसर पर पधारें', 682, 1953, 38, ivory, 1200, 'Jai')
+    line('अपने परिवार के साथ ज़रूर आएँ', 682, 1953, 38, ivory, 1200, 'Jai')
     line('✦   ॥ जय श्री राम ॥   ✦', 682, 2004, 34, gold, 1180, 'Eczar')
 
     // Outer antique gold frame border
@@ -136,7 +136,7 @@ window.invitation = (() => {
   // Render the supplied devotional artwork with live type. The preview and PNG use different aspect ratios.
   const cardArt = new Image(), organiser = new Image()
   cardArt.src = 'ui-poster-art.png'
-  organiser.src = 'ui-amit-organiser.png'
+  organiser.src = 'portrait.webp'
   const decoded = Promise.all([cardArt,organiser].map(img=>img.decode().catch(()=>null)))
   function personalCard(canvas,name,compact){
     const g=canvas.getContext('2d')
@@ -165,7 +165,7 @@ window.invitation = (() => {
     g.fillRect(0,artH*.74,w,artH*.26+1)
     const y=compact?660:886
     const guest=String(name||'').trim().slice(0,50)
-    text(guest?'प्रिय '+guest+' जी':'—  सादर आमंत्रण  —',682,y,compact?74:85,cream)
+    text(guest?'प्रिय '+guest+' जी':'—  आपका स्वागत है  —',682,y,compact?74:85,cream)
     text('श्री रामकथा',682,y+(compact?168:224),compact?171:205,gold)
     text('21–31 जनवरी 2027',494,y+(compact?288:363),compact?82:93,cream,866,'Jai')
     const venueY=y+(compact?372:471)
@@ -177,7 +177,7 @@ window.invitation = (() => {
     g.fillStyle=gradient(base,H,'#fff9e8','#ffe1a3')
     g.beginPath();g.moveTo(0,base);g.quadraticCurveTo(620,base+110,w,base-223);g.lineTo(w,H);g.lineTo(0,H);g.closePath();g.fill();g.stroke()
     const size=compact?592:790
-    g.drawImage(organiser,w-size+16,H-size*.89,size,size*.89)
+    g.drawImage(organiser,w-size*.89,H-size*.89,size*.89,size*.89)
     text('अमित ओमप्रकाश दुबे',397,H-(compact?146:246),72,red,680)
     text('जय ॐ सेवा संस्था',397,H-(compact?66:147),48,'#47220b',634,'Jai')
     g.lineWidth=9;g.strokeStyle='#dda746';g.strokeRect(5,5,w-10,H-10)

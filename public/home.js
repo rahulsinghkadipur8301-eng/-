@@ -123,7 +123,7 @@ function openPosterInvitation() {
     'https://wa.me/?text=' +
     encodeURIComponent(
       tr(
-        '॥ श्री रामकथा 2027 · सादर आमंत्रण ॥ पूज्य श्री राजन जी महाराज के श्रीमुख से। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद व भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। ',
+        '॥ श्री रामकथा 2027 · आपका स्वागत है ॥ पूज्य श्री राजन जी महाराज के साथ। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद व भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। ',
         '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ पूज्य श्री राजन जी महाराज यांच्या मुखातून. 21 जानेवारी कलश यात्रा (सायं. 4), 22–30 जानेवारी श्रीरामकथा, 31 जानेवारी महाप्रसाद व भजन संध्या. जय ॐ सेवा संस्था, नालासोपारा पूर्व. ',
         'Shri Ramkatha 2027 · Cordial Invitation by Pujya Shri Rajan Ji Maharaj. 21 Jan Kalash Yatra (4 PM IST), 22–30 Jan Shri Ramkatha, 31 Jan Mahaprasad & Bhajan Sandhya. Jai Om Seva Sanstha, Nalasopara East. '
       ) +
@@ -133,25 +133,25 @@ function openPosterInvitation() {
   show(
     '<div class="poster-frame">' +
     '<button type="button" class="poster-btn" id="zoomPoster" aria-label="' +
-    tr('पत्रक बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') +
+    tr('कार्ड बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') +
     '"><span class="patra' + (reduced ? ' paused' : '') + '" id="openPatraWrap"><canvas id="openPatra"></canvas></span></button>' +
     posterTextSummary +
     '<div class="nimantran-bar">' +
     '<button type="button" class="n-btn" id="mEnterHome">' +
-    tr('होमपेज देखें', 'मुख्यपृष्ठ पहा', 'View homepage') +
+    tr('होम पर जाएँ', 'मुख्यपृष्ठ पहा', 'View homepage') +
     '</button>' +
     '<a class="n-btn primary" href="jap.html">' +
     tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap') +
     '</a>' +
     '<button type="button" class="n-btn" id="shareInviteBtn">' +
-    tr('आमंत्रण शेयर करें', 'आमंत्रण शेअर करा', 'Share invite') +
+    tr('कार्ड शेयर करें', 'आमंत्रण शेअर करा', 'Share invite') +
     '</button>' +
     '</div>' +
     '<div class="nimantran-tools">' +
     '<button type="button" class="n-mini" id="pauseOpenPatra" aria-pressed="' + String(reduced) + '">' +
     (reduced
-      ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion')
-      : tr('गति रोकें', 'गती थांबवा', 'Pause motion')) +
+      ? tr('एनिमेशन चलाएँ', 'गती सुरू करा', 'Play motion')
+      : tr('एनिमेशन रोकें', 'गती थांबवा', 'Pause motion')) +
     '</button>' +
     '<button type="button" class="n-mini" id="see">' +
     tr('कार्यक्रम की जानकारी', 'कार्यक्रम तपशील', 'Schedule') +
@@ -166,9 +166,9 @@ function openPosterInvitation() {
   const wrap = q('#openPatraWrap')
   const getZoomSrc = () => {
     try {
-      return ic && ic.width >= 1365 ? ic.toDataURL('image/png') : 'poster.webp'
+      return ic && ic.width >= 1365 ? ic.toDataURL('image/png') : 'card22.webp'
     } catch {
-      return 'poster.webp'
+      return 'card22.webp'
     }
   }
   if (window.invitation && ic && wrap) {
@@ -178,10 +178,10 @@ function openPosterInvitation() {
         window.invitation.animate(wrap)
       })
       .catch(() => {
-        wrap.innerHTML = '<img src="poster.webp" alt="' + posterAlt + '">'
+        wrap.innerHTML = '<img src="card22.webp" alt="' + posterAlt + '">'
       })
   } else if (wrap) {
-    wrap.innerHTML = '<img src="poster.webp" alt="' + posterAlt + '">'
+    wrap.innerHTML = '<img src="card22.webp" alt="' + posterAlt + '">'
   }
 
   const pausePatraBtn = q('#pauseOpenPatra')
@@ -190,8 +190,8 @@ function openPosterInvitation() {
       const paused = wrap.classList.toggle('paused')
       pausePatraBtn.setAttribute('aria-pressed', String(paused))
       pausePatraBtn.textContent = paused
-        ? tr('गति चलाएँ', 'गती सुरू करा', 'Play motion')
-        : tr('गति रोकें', 'गती थांबवा', 'Pause motion')
+        ? tr('एनिमेशन चलाएँ', 'गती सुरू करा', 'Play motion')
+        : tr('एनिमेशन रोकें', 'गती थांबवा', 'Pause motion')
     }
   }
 
@@ -207,7 +207,7 @@ function openPosterInvitation() {
     q('#shareInviteBtn').onclick = async () => {
       const shareUrl = location.origin + '/invite.html'
       const shareText = tr(
-        '॥ श्री रामकथा 2027 · सादर आमंत्रण ॥ 21–31 जनवरी 2027, नालासोपारा पूर्व। जय ॐ सेवा संस्था।',
+        '॥ श्री रामकथा 2027 · आपका स्वागत है ॥ 21–31 जनवरी 2027, नालासोपारा पूर्व। जय ॐ सेवा संस्था।',
         '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ 21–31 जानेवारी 2027, नालासोपारा पूर्व. जय ॐ सेवा संस्था.',
         'Shri Ramkatha 2027 · Cordial Invitation. 21–31 January 2027, Nalasopara East. Jai Om Seva Sanstha.'
       )
@@ -364,7 +364,7 @@ function eventInfo() {
     '<h2>' + katha + ' · 2027</h2>' +
     '<p>' +
     tr(
-      'पूज्य श्री राजन जी महाराज के श्रीमुख से। आयोजक अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था, नालासोपारा पूर्व।',
+      'पूज्य श्री राजन जी महाराज के साथ। आयोजक अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था, नालासोपारा पूर्व।',
       'पूज्य श्री राजन जी महाराज यांच्या मुखातून. आयोजक अमित ओमप्रकाश दुबे, जय ॐ सेवा संस्था, नालासोपारा पूर्व.',
       'Featuring Pujya Shri Rajan Ji Maharaj. Organised by Amit Omprakash Dube, Jai Om Seva Sanstha, Nalasopara East.'
     ) +
@@ -372,29 +372,29 @@ function eventInfo() {
     '<ul class="fact-list">' +
     '<li><strong>' + tr('21 जनवरी 2027', '21 जानेवारी 2027', '21 January 2027') + ':</strong> ' + tr('कलश यात्रा (शाम 4:00 बजे IST से)', 'कलश यात्रा (सायंकाळी 4:00 पासून)', 'Kalash Yatra (from 4:00 PM IST)') + '</li>' +
     '<li><strong>' + tr('22–30 जनवरी 2027', '22–30 जानेवारी 2027', '22–30 January 2027') + ':</strong> ' + tr('नौ दिवसीय श्री रामकथा', 'नऊ दिवसीय श्रीरामकथा', 'Nine-day Shri Ramkatha') + '</li>' +
-    '<li><strong>' + tr('31 जनवरी 2027', '31 जानेवारी 2027', '31 January 2027') + ':</strong> ' + tr('महाप्रसाद एवं भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya') + '</li>' +
+    '<li><strong>' + tr('31 जनवरी 2027', '31 जानेवारी 2027', '31 January 2027') + ':</strong> ' + tr('महाप्रसाद और भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya') + '</li>' +
     '</ul>' +
     '<p class="notice-muted">' +
     tr(
-      'दैनिक कथा समय, कथा स्थल पिन और शोभायात्रा मार्ग आयोजकों द्वारा पुष्टि के बाद यहाँ जोड़े जाएंगे।',
+      'कथा का समय, लोकेशन और यात्रा का रास्ता तय होते ही यहाँ दिखेंगे।',
       'दैनिक कथेची वेळ, स्थळ पिन आणि मिरवणुकीचा मार्ग आयोजकांच्या पुष्टीनंतर येथे जोडला जाईल.',
       'Daily Katha timings, exact venue pin, and procession route will be published once confirmed by the organisers.'
     ) +
     '</p>' +
     '<div class="btn-row">' +
     cta +
-    '<button type="button" class="act act-secondary" id="reopenPoster">' + tr('आमंत्रण पत्रक देखें', 'आमंत्रण पत्रक पहा', 'View poster') + '</button>' +
-    '<button type="button" class="act act-secondary" id="saveCal">' + tr('कैलेंडर में जोड़ें (.ics)', 'कॅलेंडरमध्ये जोडा (.ics)', 'Save to Calendar (.ics)') + '</button>' +
+    '<button type="button" class="act act-secondary" id="reopenPoster">' + tr('कार्ड देखें', 'आमंत्रण पत्रक पहा', 'View poster') + '</button>' +
+    '<button type="button" class="act act-secondary" id="saveCal">' + tr('कैलेंडर में जोड़ें (.ics)', 'कॅलेंडरमध्ये जोडा (.ics)', 'Save to Calendar') + '</button>' +
     '<button type="button" class="act act-secondary" id="shareProg">' + tr('शेयर करें', 'शेअर करा', 'Share') + '</button>' +
     '</div>' +
     '<p id="shareFeedback" role="status" style="margin:4px 0;font-size:14px;text-align:center;color:#6e160a"></p>' +
     contactPhones +
-    '<button type="button" class="poster-btn" id="eventPosterZoom" aria-label="' + tr('पत्रक बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') + '" style="width:100%;padding:0;border:0;background:transparent;cursor:zoom-in"><img src="poster.webp" alt="' + posterAlt + '"></button>'
+    '<button type="button" class="poster-btn" id="eventPosterZoom" aria-label="' + tr('कार्ड बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') + '" style="width:100%;padding:0;border:0;background:transparent;cursor:zoom-in"><img src="card22.webp" alt="' + posterAlt + '"></button>'
   )
   if (q('#reopenPoster')) q('#reopenPoster').onclick = openPosterInvitation
   if (q('#saveCal')) q('#saveCal').onclick = downloadCalendar
   if (q('#shareProg')) q('#shareProg').onclick = shareProgramme
-  if (q('#eventPosterZoom')) q('#eventPosterZoom').onclick = () => openZoom('poster.webp', posterAlt, eventInfo)
+  if (q('#eventPosterZoom')) q('#eventPosterZoom').onclick = () => openZoom('card22.webp', posterAlt, eventInfo)
 }
 
 function openAbout() {

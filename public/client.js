@@ -59,7 +59,7 @@ const phaseLabel = p =>
 
 const guestName = t('बिना नाम के जप', 'नावाशिवाय जप', 'Anonymous Jap')
 if (!window.sankalp && $('#kathaLink')) {
-  $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + '  ↗'
+  $('#kathaLink').textContent = t('श्री रामकथा  •  २२–३० जनवरी २०२७', 'श्रीरामकथा  •  २२–३० जानेवारी २०२७', 'Ramkatha  •  22–30 Jan 2027') + ' '
 }
 const startLabel = t('जप करें', 'जप करा', 'Start Jap')
 const ramLabel = t('जप करें', 'जप करा', 'Chant Ram')
@@ -86,7 +86,7 @@ const setNavText = (sel, txt) => {
 setNavText('#history span', historyLabel)
 setNavText('#leaders span', t('टॉप राम भक्त', 'टॉप राम भक्त', 'Leaders'))
 setNavText('#pledge span', t('संकल्प', 'संकल्प', 'Goal'))
-setNavText('#share span', t('साझा करें', 'शेअर करा', 'Share'))
+setNavText('#share span', t('शेयर करें', 'शेअर करा', 'Share'))
 $('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
 
 // Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
@@ -240,7 +240,7 @@ function maybeCelebrateGoal(eventTotal) {
   if (!led && !$('dialog')?.open) {
     message(
       t(
-        'एक करोड़ राम नाम जप का सामूहिक संकल्प पूर्ण हुआ। सभी आगे के जाप सहेजे जा रहे हैं। जय श्री राम।',
+        'एक करोड़ राम नाम जप का सामूहिक संकल्प पूर्ण हुआ। सभी आगे के जाप सेव हो रहे हैं। जय श्री राम।',
         'एक कोटी रामनाम जप संकल्प पूर्ण झाला. पुढील सर्व जप जतन केले जात आहेत. जय श्री राम.',
         'The collective one crore Ram Naam Jap goal has been reached. All further contributions continue to be saved. Jai Shri Ram.'
       ),
@@ -266,12 +266,12 @@ function paint() {
     if ($('#target')) $('#target').hidden = n == null
     if ($('.meter')) $('.meter').hidden = n == null
     const state = local ? t('ऑफलाइन', 'ऑफलाइन', 'Offline') : online ? t('● लाइव', '● थेट', '● Live') : navigator.onLine ? t('● कनेक्शन हो रहा है', '● जोडणी सुरू आहे', 'Connecting') : t('ऑफलाइन', 'ऑफलाइन', 'Offline')
-    if ($('#status')) $('#status').textContent = state + (local ? '' : ' · ' + t('श्री रामकथा महासंकल्प', 'श्रीरामकथा महासंकल्प', 'Collective Sankalp'))
+    if ($('#status')) $('#status').textContent = state + (local ? '' : ' · ' + t('एक करोड़ जप का संकल्प', 'श्रीरामकथा महासंकल्प', 'Collective Sankalp'))
     if ($('#refresh')) {
       $('#refresh').textContent = local
         ? t('स्थानीय जाप • संकल्प में नहीं जुड़ता', 'स्थानिक जप • संकल्पात मोजला जात नाही', 'Local Jap • excluded from goal')
         : !online
-          ? t('सर्वर की पुष्टि बाकी है', 'सर्व्हरची पुष्टी बाकी', 'Server confirmation pending')
+          ? t('सर्वर की अपडेट बाकी है', 'सर्व्हरची पुष्टी बाकी', 'Server confirmation pending')
           : t('आपका योगदान', 'तुमचे योगदान', 'Your contribution') + ' · ' + fmt(Object.entries(person?.days || {}).reduce((v, [, x]) => v + Number(x || 0), 0))
     }
     const pct = n == null ? 0 : Math.min((n / goal) * 100, 100)
@@ -312,7 +312,7 @@ function paint() {
         ? t('सिंक बाकी', 'सिंक बाकी', 'Pending sync') + ' · ' + fmt(pending)
         : sum && sum % 108 === 0
           ? t('माला पूरी · जय श्री राम', 'माळ पूर्ण · जय श्री राम', 'Mala complete · Jai Shri Ram')
-          : t('कहीं भी स्पर्श करें · एक जप', 'एक टच · एक जप', 'One tap · One Jap'))
+          : t('कहीं भी टैप करें · एक जप', 'एक टच · एक जप', 'One tap · One Jap'))
   }
 
   if (!local && typeof shared.event === 'number') {
@@ -473,7 +473,7 @@ function enter() {
     retry.type = 'button'
     retry.id = 'retryJap'
     retry.dataset.testid = 'retry-connect'
-    retry.textContent = t('फिर प्रयास करें', 'पुन्हा जोडा', 'Retry connection')
+    retry.textContent = t('फिर कोशिश करें', 'पुन्हा जोडा', 'Retry connection')
     retry.onclick = async () => {
       retry.disabled = true
       await reconnect()
@@ -675,7 +675,7 @@ if ($('#sound')) {
 
 function confirmSignOut(pending) {
   modal(
-    '<h2>' + t('लॉग आउट की पुष्टि', 'बाहेर पडण्याची खात्री', 'Confirm sign out') + '</h2>' +
+    '<h2>' + t('लॉग आउट करें?', 'बाहेर पडण्याची खात्री', 'Confirm sign out') + '</h2>' +
     '<p>' +
     t(
       'कुछ जाप (' + fmt(pending) + ') अभी सर्वर पर सिंक नहीं हुए हैं। लॉग आउट करने से पहले उन्हें सिंक होने दें या फिर जारी रखें।',
@@ -816,7 +816,7 @@ if ($('#history')) {
         g.fillStyle = '#fff8eb'; g.font = '700 40px Jai, sans-serif'
         g.fillText(fmt(verifiedSum) + ' ' + t('जाप', 'जप', 'Jap') + '  ·  ' + fmt(verifiedMalas) + ' ' + t('पूर्ण माला', 'पूर्ण माळा', 'Completed Malas'), 600, 515)
         g.fillStyle = '#e7eef8'; g.font = '500 24px Jai, sans-serif'
-        g.fillText(t('संगीतमय श्री रामकथा 2027 · पूज्य श्री राजन जी महाराज', 'संगीतमय श्रीरामकथा 2027 · पूज्य श्री राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Shri Rajan Ji Maharaj'), 600, 625)
+        g.fillText(t('श्री रामकथा 2027 · पूज्य श्री राजन जी महाराज', 'श्रीरामकथा 2027 · पूज्य श्री राजन जी महाराज', 'Shri Ramkatha 2027 · Pujya Shri Rajan Ji Maharaj'), 600, 625)
         g.fillStyle = '#ffd68a'; g.font = '600 22px Jai, sans-serif'
         g.fillText(day() + ' IST  ·  ' + t('आयोजक: अमित ओमप्रकाश दुबे', 'आयोजक: अमित ओमप्रकाश दुबे', 'Organiser: Amit Omprakash Dube'), 600, 710)
         const a = document.createElement('a')

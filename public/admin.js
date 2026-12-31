@@ -195,7 +195,7 @@
     body.replaceChildren()
     if (!currentLb.length) {
       const tr = el('tr')
-      tr.append(el('td', { colSpan: 6, style: { textAlign: 'center', padding: '16px' } }, 'अभी लीडरबोर्ड पर कोई सहमति वाली प्रविष्टि नहीं है।'))
+      tr.append(el('td', { colSpan: 6, style: { textAlign: 'center', padding: '16px' } }, 'अभी किसी ने लिस्ट में नाम दिखाने की अनुमति नहीं दी है।'))
       body.append(tr)
       return
     }

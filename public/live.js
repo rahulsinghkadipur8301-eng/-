@@ -43,7 +43,7 @@
     if (!lbRows.length) {
       const empty = document.createElement('div')
       empty.style.cssText = 'text-align:center;font-size:12.5px;color:#dcc0a2'
-      empty.textContent = 'अभी कोई सहमति वाली प्रविष्टि नहीं।'
+      empty.textContent = 'अभी किसी ने नाम दिखाने की अनुमति नहीं दी है।'
       box.append(empty)
       return
     }
@@ -77,7 +77,7 @@
     fb.subscribeGlobals(
       data => paintTotals(data.event, data.practice),
       () => {
-        if ($('ledStatus')) $('ledStatus').textContent = 'कनेक्शन पुनः जुड़ रहा है…'
+        if ($('ledStatus')) $('ledStatus').textContent = 'फिर से कनेक्ट हो रहा है…'
       }
     )
 

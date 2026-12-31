@@ -23,7 +23,7 @@ const photoCatalog = [
 const order=[2,3,5,6,7]
 const rank=i=>order.indexOf(+i.src.match(/\d+/)[0])
 photoCatalog.sort((a,b)=>(rank(a)<0?99:rank(a))-(rank(b)<0?99:rank(b)))
-const gTitle = tr('छायाचित्र दीर्घा', 'फोटो गॅलरी', 'Photo Gallery')
+const gTitle = tr('फोटो गैलरी', 'फोटो गॅलरी', 'Photo Gallery')
 const gKicker = tr('जय ॐ सेवा संस्था · नालासोपारा', 'जय ॐ सेवा संस्था', 'Jai Om Seva Sanstha')
 const gSub = tr(
   'नालासोपारा में जनसेवा और आस्था के असली फोटो। पूरा देखने या ज़ूम करने के लिए टैप करें।',

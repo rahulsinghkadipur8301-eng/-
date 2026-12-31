@@ -13,7 +13,7 @@ window.sankalp=(()=>{
  const goalLabel=t('संकल्प','संकल्प','Goal')
  const remaining=t('बाकी','बाकी','Left')
  const full=t('संकल्प पूरा','संकल्प पूर्ण','Goal reached')
- const connecting=t('पुष्टि बाकी','जोडले जात आहे','Connecting')
+ const connecting=t('अपडेट बाकी','जोडले जात आहे','Connecting')
  const root=q('main')
  const raj=t('पूज्य राजन जी महाराज','पूज्य राजन जी महाराज','Pujya Rajan Ji Maharaj')
  const invitation=t('श्री रामकथा','श्रीरामकथा','Shri Ramkatha')
@@ -56,7 +56,7 @@ window.sankalp=(()=>{
  const filigree='<svg class="wheel" aria-hidden="true" viewBox="0 0 400 400">'+rays+'</svg>'
  const pillars='<svg class="arch" aria-hidden="true" viewBox="0 0 400 350" preserveAspectRatio="none"><defs><g id="halfArch"><path d="M14 350V178Q-6 157 24 133Q11 94 55 81Q56 50 100 46Q145 37 200 3" fill="none"/><path d="M19 350V178Q0 156 30 134Q16 99 60 85Q60 55 100 51Q145 42 200 9" fill="none"/><path d="M0 181H27V186H0M0 198H21V201H0M8 205V350M0 310H28V317H0"/><path d="M12 8H108Q55 19 26 65Q12 45 12 8Z" fill="none"/><path d="M24 19Q49 24 27 48Q14 25 67 19Q39 40 24 19Z" fill="none"/></g></defs><use href="#halfArch"/><use href="#halfArch" transform="translate(400 0) scale(-1 1)"/></svg>'
  const diya='<svg viewBox="0 0 80 160" class="deep" aria-hidden="true"><path d="M40 0V60M40 46L9 104M40 46L71 104" stroke="#f4cd85" stroke-dasharray="1 4" stroke-linecap="round" stroke-width="2"/><path fill="#ecae4c" d="M40 34L46 43L40 51L34 43ZM5 103Q40 113 75 103Q40 147 5 103M30 126H50L55 131H25ZM40 133L44 141L40 148L36 141Z"/><path class="wick" fill="#fff5ba" d="M40 103Q25 100 40 69Q56 100 40 103Z"/></svg>'
- shrine.insertAdjacentHTML('afterbegin','<div class="sanctum-rays" aria-hidden="true"></div><div class="ring-aura" aria-hidden="true"></div>'+pillars+diya+diya+filigree+Array.from({length:24},(_,j)=>'<i aria-hidden="true" style="left:'+(j*37%100)+'%;top:'+(j*29%100)+'%;animation-delay:-'+(j*.43)+'s"></i>').join(''))
+ shrine.insertAdjacentHTML('afterbegin','<div class="ghat22" aria-hidden="true"></div><div class="sanctum-rays" aria-hidden="true"></div><div class="ring-aura" aria-hidden="true"></div>'+pillars+diya+diya+filigree+Array.from({length:24},(_,j)=>'<i aria-hidden="true" style="left:'+(j*37%100)+'%;top:'+(j*29%100)+'%;animation-delay:-'+(j*.43)+'s"></i>').join(''))
 
  const aura=q('.wheel')
  const board=q('#board'),pct=q('#percent'),bar=q('.meter'),sync=q('#syncLine'),prLine=q('#practiceLine')
@@ -95,7 +95,7 @@ window.sankalp=(()=>{
        pct.textContent=n>=goal?'100%':(Math.floor(percent*100)/100).toFixed(2)+'%'
        bar.setAttribute('aria-valuenow',Math.min(goal,n))
        bar.querySelector('i').style.width=percent+'%'
-     }else{pct.textContent='✦';text('#total','—');text('#left','—');bar.removeAttribute('aria-valuenow');bar.querySelector('i').style.width='0%'}
+     }else{pct.textContent='';text('#total','—');text('#left','—');bar.removeAttribute('aria-valuenow');bar.querySelector('i').style.width='0%'}
      total=n
    }
    const prText = data.local
@@ -108,9 +108,9 @@ window.sankalp=(()=>{
    const status=data.local?t('ऑफलाइन अभ्यास','ऑफलाइन सराव','Offline practice'):connected?t('● लाइव','● थेट','● Live'):n===null?connecting:t('आखिरी अपडेट','शेवटची नोंद','Last known')
    const extra=data.local
      ?t('इंटरनेट के बिना अभ्यास','इंटरनेटशिवाय सराव','No sync needed')
-     :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):phase==='practice'?t('अभी अभ्यास चल रहा है। 22 जनवरी से मुख्य जप शुरू होगा।','सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.','Practice active. Main count begins 22 Jan.'):t('श्री रामकथा महासंकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
+     :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):phase==='practice'?t('अभी अभ्यास चल रहा है। 22 जनवरी से मुख्य जप शुरू होगा।','सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.','Practice active. Main count begins 22 Jan.'):t('एक करोड़ जप का संकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
    const mode=status+' · '+extra
-   if(mode!==lastMode && sync){sync.textContent=data.local?status:connected?mode:t('पुष्टि बाकी','पुष्टी बाकी','Awaiting confirmation');lastMode=mode}
+   if(mode!==lastMode && sync){sync.textContent=data.local?status:connected?mode:t('अपडेट बाकी','पुष्टी बाकी','Awaiting confirmation');lastMode=mode}
 
    if(mine&&mine!==prior&&prior!==-1){
      const bloom=mine%108===0

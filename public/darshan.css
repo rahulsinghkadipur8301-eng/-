@@ -18,16 +18,7 @@
 #m-menu svg,.s-header #sMenuBtn svg{width:6.5vw!important;height:6.5vw!important;stroke:currentColor!important;stroke-width:2!important}
 #mOpening,#m-home,#mShell .m-hero{display:block!important;position:relative!important;inset:auto!important;width:100%!important;height:100%!important;min-height:0!important;padding:0!important;margin:0!important;overflow:hidden!important;background:transparent!important;transform:none!important}
 #mOpening:before,#mOpening:after,#m-home:before,#m-home:after,#mShell .m-hero:before,#mShell .m-hero:after,#mSlogan,#mJapBtn{display:none!important}
-#mShell .m-stage{position:absolute!important;inset:27.4% 0 auto!important;height:56%!important;width:100%!important;mask-image:linear-gradient(black 81%,transparent)!important}
-#mPortrait{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;object-fit:fill!important;max-width:none!important;transform:none!important;animation:none!important}
-#mShell .m-title{position:absolute!important;inset:9% 0 auto!important;display:block!important;text-align:center!important;color:#fff3d8!important}
-#mDisplayName{font:700 13vw/1.25 Eczar!important}
-#mSmall,#mSubtitle{font:500 4vw/1.3 Jai!important}
-#mWall{height:85%!important;opacity:.55!important;mask-image:linear-gradient(black 65%,transparent)!important}
-/* Hindi title and portrait plate, bounded above the live date and action row. */
-html:lang(hi) #mShell .m-title,html:lang(hi) #mShell .m-stage{clip-path:inset(100%)!important}
-html:lang(hi) #mWall{display:none!important}
-html:lang(hi) #mShell .m-hero:before{content:""!important;display:block!important;position:absolute!important;inset:0 0 18.3%!important;background:url(ui-04-home.png) center 20.5% / 100% 153.1% no-repeat!important;mask-image:linear-gradient(black 91%,transparent)!important}
+/* V21 homepage */
 #mShell .m-foot{position:absolute!important;inset:auto 5% 4.35%!important;display:grid!important;grid-template-columns:71.5% 25.5%!important;grid-template-rows:37% 53%!important;gap:10% 3%!important;align-items:center!important;width:auto!important;height:14%!important;padding:0!important;background:none!important;transform:none!important}
 #mShell .m-foot:before{display:none!important}
 .service-date{grid-column:1/-1!important;display:flex!important;justify-content:center!important;align-items:center!important;gap:3vw!important;color:#fff5da!important;font:500 4.5vw/1 Jai!important}
@@ -310,9 +301,6 @@ html:lang(hi) .v17-rk-poster-frame{background:linear-gradient(transparent 85%,#f
 #mShell .m-hwrap{margin:0!important}
 #mInviteBtn{border-radius:4.7vw!important}
 #mShell .m-foot{grid-template-rows:37% 49%!important;row-gap:12%!important}
-#mShell .m-title{padding:0 1vw!important;width:100%!important}
-html:lang(en) #mSubtitle,html:lang(en) #mSmall{font-size:3.6vw!important}
-html:not(:lang(hi)) #mShell .m-stage{mask-image:linear-gradient(black 74%,transparent 97%)!important}
 #invName{font-size:16px!important}
 #invGenBtn{font:700 5vw/1.25 Eczar!important}
 html:lang(en) #invGenBtn{font-size:4.4vw!important}
@@ -357,11 +345,203 @@ html:lang(en) .devotion #tap span{font-size:calc(5.5*var(--u))!important}
 html.v19-large-text .devotion dialog article p,html.v19-large-text .devotion dialog article small,html.v19-large-text .v17-join-card small,html.v19-large-text .v17-stat-lbl{font-size:max(16px,calc(4*var(--u)))!important}
 @media(max-height:680px) and (orientation:portrait){
 #mShell .m-foot{inset:auto 5% 3%!important}
-#mShell .m-stage{height:53%!important}
-#mShell .m-title{top:5%!important}
 #kathaHero .v17-rk-hero-top{min-height:165px!important}
 .devotion .v17-stat-lbl,.devotion .v19-sign-meta small,.devotion #note{font-size:10px!important}
 .devotion .v17-stat-val,.devotion .v17-stat-val b{font-size:15px!important}
+}
+
+/* The original scene belts scroll independently behind the title and source photograph. */
+@media(max-width:820px) and (orientation:portrait){
+#mShell{--unit:min(1vw,calc(var(--vh)*.00535))!important;--topbar:clamp(48px,calc(var(--vh)*.0705),76px)!important;grid-template-rows:var(--topbar) minmax(0,1fr) clamp(78px,calc(var(--vh)*.1295),140px)!important}
+#mShell .m-hwrap{width:100%!important;padding:0 4.3%!important;gap:2vw!important}
+#mShell .m-hcontrols{gap:3.2vw!important}
+#mBrand{font-size:calc(5.65*var(--unit))!important;gap:1.65vw!important}
+#mOpening{isolation:isolate!important;background:#051a33!important}
+#mWall{position:absolute!important;inset:0 0 auto!important;z-index:0!important;display:grid!important;width:100%!important;height:75%!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:36fr 25fr 39fr!important;gap:clamp(3px,1.15vw,6px)!important;background:#0b2341!important;opacity:1!important;mask-image:linear-gradient(black 69%,transparent 100%)!important;overflow:hidden!important;pointer-events:none!important}
+#mWall .m-row{width:100%!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#mWall .m-belt{display:flex!important;flex-wrap:nowrap!important;gap:0!important;animation:fixedRail var(--m-time,60s) linear var(--m-start,0s) infinite!important;will-change:transform!important}
+#mWall .m-row:nth-child(2) .m-belt{animation-direction:reverse!important}
+#mWall.hold .m-belt,#mOpening.paused .m-belt{animation-play-state:paused!important}
+#mWall .m-belt img{flex-shrink:0!important;object-fit:cover!important;box-sizing:border-box!important;border-right:clamp(3px,1.15vw,6px) solid #0b2341!important}
+#mOpening:after{content:""!important;display:block!important;position:absolute!important;inset:0!important;pointer-events:none!important;z-index:1!important;background:radial-gradient(ellipse 48% 14% at 50% 18%,rgba(1,14,34,.84),transparent),linear-gradient(180deg,rgba(4,24,52,.65),rgba(5,24,50,.52) 22%,rgba(5,24,50,.27) 32%,rgba(5,24,50,.47) 55%,#051a33 74%,#03182e 100%)!important}
+#m-home{z-index:2!important}
+#mShell .m-hero{isolation:isolate!important}
+#mShell .m-title{position:absolute!important;inset:5% 0 auto!important;display:flex!important;flex-direction:column!important;justify-content:flex-end!important;align-items:center!important;height:21.8%!important;width:100%!important;padding:0!important;margin:0!important;text-align:center!important;color:#fff3d8!important;z-index:2!important;gap:calc(.65*var(--unit))!important;text-shadow:0 2px 6px #020e21,0 1px 16px #05172f!important}
+#mSmall{display:flex!important;justify-content:center!important;align-items:center!important;gap:3.5vw!important;letter-spacing:0!important;font:500 calc(4.05*var(--unit))/1.32 Jai!important;color:#fff2d2!important}
+#mSmall:before,#mSmall:after{width:9vw!important;flex:0 0 9vw!important;height:1px!important}
+#mDisplayName{font:700 calc(14.65*var(--unit))/1.13 Eczar,serif!important;letter-spacing:-.025em!important;color:#fff1d8!important;text-shadow:0 2px 1px #09152b,0 6px 14px #061228!important}
+#mSubtitle{font:500 calc(4.85*var(--unit))/1.36 Jai!important;color:#fff1dc!important;white-space:nowrap!important}
+#mSubtitle em:first-child{color:inherit!important}
+#mSubtitle em:last-child{color:#ffb242!important;font-weight:700!important}
+html:lang(en) #mDisplayName{font-size:calc(12.2*var(--unit))!important}
+html:lang(en) #mSubtitle,html:lang(en) #mSmall{font-size:calc(3.75*var(--unit))!important}
+#mShell .m-stage{display:block!important;position:absolute!important;inset:25.8% 0 auto!important;width:100%!important;height:58%!important;overflow:hidden!important;container-type:size!important;padding:0!important;mask-image:linear-gradient(black 78%,transparent 98%)!important;pointer-events:none!important}
+#mPortrait{position:absolute!important;inset:0 auto auto 50%!important;width:min(110cqw,124cqh)!important;height:auto!important;aspect-ratio:auto!important;max-width:none!important;max-height:none!important;object-fit:contain!important;object-position:center top!important;transform:translateX(-50%)!important;filter:none!important;animation:none!important}
+#mShell .m-foot{position:absolute!important;inset:81.5% 5% 4.35%!important;width:90%!important;height:auto!important;grid-template-columns:minmax(0,1fr) 25.5%!important;grid-template-rows:36% 53%!important;column-gap:3%!important;row-gap:11%!important;align-items:center!important;z-index:3!important}
+#mShell .service-date{font-size:calc(4.65*var(--unit))!important;line-height:1.35!important}
+#mShell .service-date svg{width:calc(5.9*var(--unit))!important;height:calc(5.9*var(--unit))!important}
+#mShell .m-home-ctas,#mInviteBtn{height:100%!important;min-height:0!important;min-width:0!important}
+#mInviteBtn{box-sizing:border-box!important;align-self:stretch!important;gap:2.3vw!important;animation:none!important}
+#mInviteBtn span{font:700 calc(5.15*var(--unit))/1.28 Eczar!important;white-space:nowrap!important}
+#mInviteBtn span:last-child{font:500 calc(5.7*var(--unit))/1 Jai!important}
+#mInviteBtn svg{animation:none!important;transform:none!important;width:13vw!important;height:65%!important;padding-right:2.15vw!important}
+#mShell .m-quick{height:100%!important;display:flex!important;align-items:center!important;justify-content:space-between!important}
+#mInsta,#m-send{box-sizing:border-box!important;width:10.45vw!important;height:auto!important;aspect-ratio:1!important;min-height:0!important;min-width:0!important;max-height:100%!important;padding:0!important}
+#mDock.m-dock{bottom:calc(var(--sb) + var(--vh)*.025)!important;height:clamp(56px,calc(var(--vh)*.085),96px)!important}
+#mDock.m-dock>*{font-size:clamp(11px,3.34vw,19px)!important}
+#mDock.m-dock>a:nth-child(3) svg{margin-top:calc(-4.6*var(--unit))!important}
+#m-links.v17-menu-sheet{top:calc(var(--st) + var(--topbar))!important;max-height:calc(var(--vh) - var(--topbar) - max(78px,var(--vh)*.1295))!important}
+#mShell .m-header{z-index:102!important}
+@media(prefers-reduced-motion:reduce){
+#mWall .m-belt{animation:none!important;transform:none!important;will-change:auto!important}
+}
+}
+@media(max-width:820px) and (orientation:portrait){
+#mShell .m-foot{min-height:0!important;inset:81.4% 5% 4.2%!important;grid-template-rows:35% 52%!important;row-gap:13%!important}
+#mShell .m-home-ctas{max-width:none!important}
+#mShell .m-title{height:23%!important;top:3.6%!important;gap:calc(1.22*var(--unit))!important}
+#mDisplayName{line-height:1.18!important}
+#mSmall{font-size:calc(3.95*var(--unit))!important}
+#mSubtitle{font-size:calc(4.75*var(--unit))!important}
+#mWall:after{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(transparent 25%,#030e2240 34%,transparent 40%)!important;pointer-events:none!important}
+#mShell .m-stage{mask-image:linear-gradient(black 71%,transparent 99%)!important}
+#mShell .m-hcontrols .v17-lang-seg button{height:min(6.1vw,34px)!important;padding:0 min(2.8vw,17px)!important}
+#mShell .m-hcontrols .v17-lang-seg{padding:3px!important}
+#m-menu{height:100%!important;display:grid!important;align-items:center!important}
+#mShell .m-quick>*{aspect-ratio:1!important;width:min(10.5vw,calc(var(--vh)*.057))!important;height:auto!important}
+#mShell .m-quick svg{width:min(5.7vw,3.25dvh)!important;height:min(5.7vw,3.25dvh)!important}
+#mShell .m-quick{justify-content:space-between!important}
+#mShell .m-hwrap,#mShell .m-hcontrols,#mBrand{min-height:0!important}
+#kathaHero .v17-rk-hero-top{flex-shrink:0!important}
+html:lang(hi) #kathaHero .v17-rk-hero-top{aspect-ratio:510/340!important;height:auto!important;min-height:0!important;background-size:cover!important}
+body[data-page=invite] .s-dock a[href="ramkatha.html"]{background:var(--gold)!important;border-radius:3.4vw!important}
+.s-header .s-hwrap{height:var(--head-h,58px)!important}
+#sDrawer.v17-menu-sheet{top:calc(var(--head-h,58px) + var(--st))!important}
+html:not(:lang(hi)) #patraWrap{aspect-ratio:2/3!important}
+#patra{object-fit:contain!important}
+html:lang(hi) body.devotion main{grid-template-rows:min(36vw,198px) 11.5% minmax(0,1fr) 6.5% 19.2% 10.3%!important}
+.devotion .sign.v19-sign-left .amit{background:url(portrait.webp) center bottom/contain no-repeat!important}
+@media(max-aspect-ratio:3/5){
+#mShell .m-stage{height:58.5%!important}
+}
+@media(min-aspect-ratio:2/3){
+#mShell .m-hcontrols .v17-lang-seg button{font-size:min(3vw,19px)!important}
+#mShell .m-quick{justify-content:space-around!important}
+#mShell .m-title{gap:0!important}
+html:lang(hi) body.devotion main{grid-template-rows:min(32vw,185px) 11.5% minmax(0,1fr) 6.5% 19.2% 10.3%!important}
+html:lang(hi) .devotion #kathaLink{background-size:auto 555.55%!important}
+}
+}
+@media(max-width:820px) and (orientation:portrait){
+#mSmall{margin-bottom:calc(1.65*var(--unit))!important}
+#mDisplayName{font-size:calc(14.05*var(--unit))!important}
+#mInviteBtn{min-height:42px!important}
+#mShell .m-quick{min-height:42px!important}
+#mShell .m-quick>*{min-width:36px!important;min-height:36px!important}
+#mShell .m-stage{top:26%!important;height:57.5%!important}
+#mShell .m-foot{grid-template-columns:minmax(0,1fr) max(25.5%,78px)!important}
+#mShell .m-home-ctas{align-self:center!important}
+#mShell .m-quick svg{stroke:currentColor!important}
+#mShell .m-hcontrols button{position:relative!important}
+#mShell .m-hcontrols button:after,#mShell .m-quick>*:after{content:""!important;position:absolute!important;inset:50% auto auto 50%!important;width:100%!important;min-width:36px!important;height:44px!important;transform:translate(-50%,-50%)!important}
+#mShell .m-header .m-hcontrols #m-menu:after{display:none!important}
+#mDock.m-dock>a:nth-child(3) svg{animation:none!important}
+}
+
+@media(max-width:820px) and (orientation:portrait){
+html:lang(hi) .devotion #kathaLink{background-size:100% auto!important}
+html:lang(hi) .devotion header a:not(#kathaLink),html:lang(hi) .devotion #sound{background:none!important;height:max(44px,27%)!important;width:18%!important}
+html:lang(hi) .devotion header a:not(#kathaLink) svg,html:lang(hi) .devotion #sound svg{opacity:0!important}
+html:lang(hi) .devotion #sound:not([aria-pressed=true]):after{content:""!important;display:block!important;position:absolute!important;width:31%!important;height:2px!important;top:min(4.9vw,27px)!important;left:34%!important;transform:rotate(-48deg)!important;background:#ffe8af!important;box-shadow:0 1px #340019!important}
+.devotion main section{width:100%!important;max-width:none!important;box-sizing:border-box!important;overflow:visible!important;background:transparent!important}
+.devotion .eyebrow{font-size:calc(6.25*var(--u))!important;text-shadow:none!important}
+.devotion .eyebrow:before,.devotion .eyebrow:after{content:""!important;display:inline-block!important;padding:0!important;width:9vw!important;height:1px!important;margin:0 2vw!important;background:linear-gradient(90deg,transparent,#ffcf68)!important}
+.devotion .eyebrow:after{transform:rotate(180deg)!important}
+.devotion #board{width:78%!important;max-width:none!important;margin:0!important;box-shadow:none!important}
+.devotion #board span{min-width:26%!important}
+.devotion #board #percent:empty{visibility:hidden!important}
+.devotion .meter{box-shadow:none!important}
+.devotion .sanctum{overflow:visible!important;background:radial-gradient(circle closest-side,#501024 0 89%,transparent 100%),linear-gradient(#2b0019,transparent 30% 90%,#2b0019),url(ui-01-jap.png) center 44.58%/100% 290.82% no-repeat!important}
+.devotion .sanctum:before,.devotion .sanctum:after{height:52%!important;width:9%!important;top:-27%!important;background:url(ui-lamp.png) center bottom/contain no-repeat!important;mask-image:linear-gradient(transparent,#000 34%)!important;mix-blend-mode:lighten!important}
+.devotion .sanctum #ring{width:min(95cqh,65cqw)!important;background-color:#390702!important}
+.devotion .sanctum .wheel{opacity:.35!important}
+.devotion .v17-jap-stats{box-shadow:none!important;padding-inline:6%!important}
+.devotion .v17-stat-val,.devotion .v17-stat-val b{font-weight:500!important}
+.devotion .v19-organiser-cta{grid-template-columns:41% 59%!important;border:0!important;background:linear-gradient(90deg,transparent,#edca84 9% 91%,transparent) top/100% 1px no-repeat,linear-gradient(90deg,transparent,#edca84 9% 91%,transparent) bottom/100% 1px no-repeat,radial-gradient(ellipse at 22% 60%,#ae492a,transparent 40%),var(--night)!important}
+.devotion .v19-cta-right{padding:2% 9% 2% 3%!important;gap:calc(1.7*var(--u))!important}
+.devotion .sign.v19-sign-left .amit{background-size:contain!important;background-position:center bottom!important}
+.devotion #tap{height:35%!important}
+.devotion .v17-jap-nav3{box-shadow:none!important}
+body:has(#kathaHero){padding-top:calc(var(--head-h) + var(--st))!important}
+body:has(#kathaHero) .s-header{padding-top:var(--st)!important;height:calc(var(--head-h) + var(--st))!important}
+body:has(#kathaHero) main.s-wrap{padding-top:0!important;margin-top:0!important}
+#kathaHero{padding-bottom:calc(max(102px,12dvh) + var(--sb))!important;min-height:calc(100dvh - var(--head-h) - var(--st))!important;gap:1.5vw!important}
+html:lang(hi) #kathaHero .v17-rk-hero-top{position:relative!important;background-size:100% 100%!important;isolation:isolate!important;margin-bottom:-1.5vw!important}
+html:lang(hi) #kathaHero .v17-rk-hero-top:before{content:""!important;position:absolute!important;inset:0!important;background:linear-gradient(154deg,#44000f,#841421 55%,#be4224)!important;mask-image:linear-gradient(90deg,black 54%,transparent 65%),linear-gradient(black 62%,transparent 72%)!important;mask-composite:intersect!important;z-index:1!important}
+html:lang(hi) #kathaHero .v17-rk-hero-top .v17-rk-mast{clip-path:none!important;position:absolute!important;inset:0 auto auto 0!important;transform:none!important;display:flex!important;justify-content:center!important;flex-direction:column!important;align-items:center!important;width:56%!important;height:63%!important;padding:0!important;gap:1.1vw!important;z-index:2!important;background:none!important;color:#ffe7a0!important;text-align:center!important}
+#kathaHero #rkTitle{font:700 9vw/1.2 Eczar!important;margin:0!important;color:#ffebad!important}
+#kathaHero #rkKicker,#kathaHero #rkSub{font:600 3.7vw/1.3 Jai!important;margin:0!important;color:#fff2cf!important}
+#kathaHero .v17-rk-year{font:700 8vw/1 Eczar!important;margin:0!important}
+#kathaHero .v17-rk-sankalp-box{border:1px solid #e9bc6a!important;box-shadow:none!important}
+#kathaHero .v17-rk-cta-pair{margin:0!important}
+html:lang(hi) .v17-rk-poster-frame{background:none!important;padding:0!important;border:0!important;box-shadow:none!important;display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important}
+html:lang(hi) #rkPosterImg{opacity:1!important;aspect-ratio:2/3!important;object-fit:contain!important}
+html:lang(hi) #rkPosterOpenBtn{position:static!important;transform:none!important;margin:0!important}
+#info.poster{overflow:visible!important;border:0!important;box-shadow:none!important;background:none!important}
+#info.poster article{max-height:calc(var(--vh) - 72px)!important;overflow-y:auto!important;border:none!important;box-shadow:none!important;padding:0!important}
+#info.poster form{position:absolute!important;top:-42px!important;right:0!important;inset-inline-end:0!important;width:44px!important;height:44px!important;z-index:10!important}
+#info.poster form button{position:static!important;transform:none!important;box-shadow:none!important;border:0!important;background:none!important;color:#ffdf98!important;width:44px!important;height:44px!important;font-size:30px!important;padding:0!important}
+#info.poster .poster-frame,#info.poster .poster-btn,#info.poster .patra,#info.poster .n-mini{border:none!important;box-shadow:none!important;outline:none!important}
+#info.poster .nimantran-bar{margin-top:10px!important;gap:6px!important}
+#info.poster .nimantran-tools{margin-top:6px!important}
+#info.poster .n-btn{padding:6px 2px!important;min-height:42px!important;font-size:clamp(12px,3.25vw,16px)!important}
+}
+@media(max-width:820px) and (orientation:portrait){
+.devotion .sanctum{background:linear-gradient(#2b0019,transparent 53%,#2b0019),url(ui-ghat.png) center/cover!important}
+.devotion .ghat22{pointer-events:none!important;position:absolute!important;top:50%!important;left:50%!important;transform:translate(-50%,-50%)!important;width:min(100cqw,146cqh)!important;aspect-ratio:866/610!important;background:linear-gradient(#2b0019,transparent 24% 92%,#2b0019),url(ui-01-jap.png) left 43.73%/102.425% auto no-repeat!important;mask-image:radial-gradient(circle at center,transparent 33.6cqw,black 36.8cqw),linear-gradient(90deg,transparent,black 10% 90%,transparent)!important;mask-composite:intersect!important}
+.devotion .sanctum:before,.devotion .sanctum:after{z-index:2!important;pointer-events:none!important}
+.devotion main section{background:var(--night)!important}
+.devotion .sanctum:before,.devotion .sanctum:after{z-index:8!important}
+#kathaHero{gap:1.6vw!important;padding-bottom:calc(11dvh + var(--sb) + 21px)!important}
+#kathaHero #rkCountdown,#kathaHero .v17-rk-sankalp-box,#kathaHero #rkDirectInviteBtn{margin-block:0!important}
+#kathaHero .v17-rk-dates{margin:0 auto!important}
+#kathaHero .v17-rk-venue-pill{margin:-7.5vw auto 0!important;position:relative!important;background:#560318!important;z-index:3!important}
+#kathaHero #rkSkSub{margin:0 0 1vw!important;line-height:1.25!important}
+#kathaHero #rkSkProgress:not([hidden]){height:4px!important;margin:2px 0!important;display:block!important}
+#kathaHero .v17-rk-sankalp-box{padding:1.6vw!important}
+#kathaHero #rkCountdown .s-cd-box{padding:1vw 0!important}
+#kathaHero .v17-rk-hero-top{align-self:stretch!important}
+}
+@media(max-width:820px) and (min-aspect-ratio: 53/100) and (orientation:portrait){
+#kathaHero{gap:1vw!important}
+#kathaHero #rkCountdown b{font-size:6vw!important;line-height:1.1!important}
+#kathaHero #rkCountdown span{font-size:3.45vw!important;line-height:1.1!important}
+#kathaHero #rkCountdown .s-cd-box{padding:.65vw 0!important}
+#kathaHero .v17-rk-sankalp-box{padding:1vw!important}
+#kathaHero #rkJapCta{min-height:32px!important;padding:3px 14px!important}
+#kathaHero .v17-rk-venue-pill{margin-top:-9.5vw!important}
+#kathaHero #rkSkTitle{line-height:1.2!important}
+}
+@media(max-height:620px) and (orientation:portrait){
+body:has(#kathaHero){--head-h:46px!important}
+#kathaHero .v17-rk-venue-pill{padding:.35vw 3vw!important}
+#kathaHero .v17-rk-dates strong{font-size:5vw!important}
+#kathaHero #rkSkSub{font-size:3.4vw!important}
+#kathaHero .v17-rk-sankalp-box{padding:.65vw!important}
+}
+@media(max-width:820px) and (orientation:portrait){
+.devotion .ghat22{background:linear-gradient(#2b0019 0%,#2b0019 25%,transparent 38% 93%,#2b0019),url(ui-01-jap.png) left 43.73%/102.425% auto no-repeat!important}
+.devotion .sanctum{background:linear-gradient(#2b0019 18%,transparent 55%,#2b0019),url(ui-ghat.png) center/cover!important}
+.devotion main section{background:none!important}
+.devotion main section .eyebrow{white-space:nowrap!important}
+.devotion .sanctum:before,.devotion .sanctum:after{width:9.5%!important;height:55%!important;top:-31%!important;mask-image:linear-gradient(transparent,black 32%)!important}
+.devotion .v19-organiser-cta .sign.v19-sign-left .amit{background-image:url(ui-01-jap.png)!important;mask-image:linear-gradient(90deg,black 92%,transparent 100%)!important;clip-path:inset(1% 0 0 0)!important}
+.devotion .v19-organiser-cta .sign{overflow:hidden!important}
+.devotion .v19-organiser-cta .sign.v19-sign-left .amit{inset:auto auto 0 0!important;height:100%!important;aspect-ratio:350/335!important;width:auto!important;max-width:none!important;background-size:auto 529.55%!important;background-position:left 87.14%!important;mask-image:linear-gradient(90deg,black 96%,transparent)!important}
+.devotion .v19-cta-right #tap{gap:6%!important}
+.devotion .v19-cta-right #tap svg{width:29%!important;height:66%!important}
+.devotion nav.v17-jap-nav3 button svg{width:calc(7.7*var(--u))!important;height:calc(7.7*var(--u))!important}
+html:lang(hi) .devotion nav.v17-jap-nav3 button{font-size:calc(3.6*var(--u))!important}
 }
 
 }

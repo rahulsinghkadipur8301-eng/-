@@ -1,0 +1,17 @@
+Integrate the attached V22 cumulative frontend repair into my existing Amit Dube V20 or V21 project. Use the files exactly. Keep V22/ next to package.json outside public/. Do not install V20 or V21 again. Do not redesign, regenerate faces or artwork, flatten the website into screenshots, or modify Firebase, authentication, OTP logic, Firestore rules, API, server, user records, deploy configuration or secrets. The fifth photo is the Jap visual reference. Keep the original Kit assets. Keep all real values dynamic.
+
+Use the existing project root. If dependencies are missing run npm ci. Then run these commands in order and stop on a failure.
+
+node V22/apply.mjs check
+node V22/apply.mjs apply
+npm run build
+node V22/apply.mjs verify
+npm run lint
+npm test
+node test-api.mjs
+
+If a hash differs, identify the conflicting paths, compare with current production code, preserve newer changes and report the conflict. Do not force an overwrite or disable verification. Let the existing build generate the service worker and cache hash. Do not serve the patch folder.
+
+Inspect actual rendered mobile pages at 320×568, 393×680, 390×844 with and without safe areas, and 430×932. Verify all three home photo rows move in alternating directions behind a steady undistorted portrait. Respect reduced motion. Test the menu, contact, language switcher, event, gallery, /?poster and invitation download. Confirm the date, countdown, calendar and WhatsApp buttons clear the dock. Check the Hindi event title, popup, image download and OTP copy for plain language. Confirm the event date with the owner if the reference art differs from configured counting dates. Do not change counting dates.
+
+Compare /jap.html to public/Kit/screens/01-jap.png. Inspect the original top artwork and organizer crop, centered progress and circular rings. In isolated local practice test one count per tap, 54 outer then 54 inner, floating राम fading before the next-mala prompt and tap 109 returning to outer bead 1. Verify guest, offline practice and OTP screens separately. Never seed production counts or send SMS to real users for a visual test. Verify an existing PWA refreshes to the new build and reopens offline without lost data. Report what actually passed, remaining visual differences, changed files, screenshots, and cache revision. Do not claim production deployment from preview tests.
