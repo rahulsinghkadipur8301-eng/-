@@ -64,121 +64,6 @@
     }
   })
 
-  function cleanDisplayName(raw) {
-    return String(raw || '')
-      .replace(/\s+/g, ' ')
-      .trim()
-      .replace(/(?:\s+(?:जी|ji))+$/i, '')
-      .trim()
-  }
-
-  function formatBhaktGreeting(rawName, isVerified, copy) {
-    const cleaned = cleanDisplayName(rawName)
-    if (isVerified && cleaned) {
-      return {
-        short: esc(cleaned),
-        line: copy(
-          `जय श्री राम, राम भक्त ${esc(cleaned)} जी!`,
-          `जय श्री राम, राम भक्त ${esc(cleaned)} जी!`,
-          `Jai Shri Ram, Ram Bhakt ${esc(cleaned)} Ji!`
-        ),
-        sub: copy(
-          'प्रभु श्रीराम की कृपा आप और आपके परिवार पर सदैव बनी रहे।',
-          'प्रभू श्रीरामांची कृपा तुमच्यावर आणि तुमच्या कुटुंबावर सदैव राहो.',
-          'May Lord Shri Ram bless you and your family always.'
-        ),
-      }
-    }
-    return {
-      short: copy('राम भक्त', 'राम भक्त', 'Ram Bhakt'),
-      line: copy(
-        'जय श्री राम, प्रिय राम भक्त!',
-        'जय श्री राम, प्रिय राम भक्त!',
-        'Jai Shri Ram, dear Ram Bhakt!'
-      ),
-      sub: copy(
-        'सादर प्रणाम! अपना नाम और मोबाइल नंबर जोड़कर अपनी साधना सुरक्षित करें।',
-        'सादर प्रणाम! तुमचे नाव आणि मोबाईल नंबर जोडून साधना सुरक्षित करा.',
-        'Warm greetings! Sign in with your name and mobile number to save your Sadhana.'
-      ),
-    }
-  }
-
-  function photoStorageKey() {
-    const key = typeof memberId === 'string' && memberId ? memberId : 'local'
-    return 'jaiProfilePhoto:' + key
-  }
-
-  function getSavedPhoto() {
-    try {
-      const val = localStorage.getItem(photoStorageKey()) || localStorage.getItem('jaiProfilePhoto:local') || ''
-      return val.startsWith('data:image/') ? val : ''
-    } catch {
-      return ''
-    }
-  }
-
-  function savePhoto(dataUrl) {
-    try {
-      localStorage.setItem(photoStorageKey(), dataUrl)
-      return true
-    } catch {
-      return false
-    }
-  }
-
-  function removePhoto() {
-    try {
-      localStorage.removeItem(photoStorageKey())
-      localStorage.removeItem('jaiProfilePhoto:local')
-    } catch {}
-  }
-
-  function resizeImageToAvatarDataUrl(file) {
-    return new Promise((resolve, reject) => {
-      if (!file || !/^image\//.test(file.type)) return reject(Error('invalid-image'))
-      const reader = new FileReader()
-      reader.onerror = () => reject(Error('read-failed'))
-      reader.onload = () => {
-        const img = new Image()
-        img.onerror = () => reject(Error('decode-failed'))
-        img.onload = () => {
-          const size = 256
-          const canvas = document.createElement('canvas')
-          canvas.width = size
-          canvas.height = size
-          const ctx = canvas.getContext('2d')
-          const srcSize = Math.min(img.width, img.height)
-          const sx = (img.width - srcSize) / 2
-          const sy = (img.height - srcSize) / 2
-          ctx.drawImage(img, sx, sy, srcSize, srcSize, 0, 0, size, size)
-          let out = ''
-          try {
-            out = canvas.toDataURL('image/webp', 0.82)
-          } catch {}
-          if (!out.startsWith('data:image/webp')) out = canvas.toDataURL('image/jpeg', 0.82)
-          resolve(out)
-        }
-        img.src = reader.result
-      }
-      reader.readAsDataURL(file)
-    })
-  }
-
-  function otpSendAnimMarkup(labelText) {
-    return (
-      `<div class="otp-send-anim" role="status" aria-live="polite">` +
-      `<div class="otp-send-stage" aria-hidden="true">` +
-      `<span class="otp-node otp-diya-node"><svg viewBox="0 0 24 24"><path d="M12 3q4 4 0 8-4-4 0-8Z"/><path d="M4 14h16q-1 6-8 6t-8-6Z"/></svg></span>` +
-      `<span class="otp-wave-track"><i class="otp-pulse-dot d1"></i><i class="otp-pulse-dot d2"></i><i class="otp-pulse-dot d3"></i></span>` +
-      `<span class="otp-node otp-phone-node"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>` +
-      `</div>` +
-      `<div class="otp-shimmer-bar" aria-hidden="true"><i></i></div>` +
-      `<p class="otp-send-copy">${labelText}</p>` +
-      `</div>`
-    )
-  }
-
   window.openSadhana = function openSadhana(month, settings = false, showLogout = false) {
     if (typeof person === 'undefined' || !person) return enter()
     const targetMonth = month || day().slice(0, 7)
@@ -218,18 +103,12 @@
       return `<button type="button" data-date="${d}" class="${cls}" aria-label="${d} · ${fmt(dc)} ${copy('जप', 'जप', 'Jap')}">${i + 1}</button>`
     }).join('')
 
-    const greeting = formatBhaktGreeting(record.name, verified, copy)
-    const savedPhoto = getSavedPhoto()
-    const avatarSrc = savedPhoto || 'parivar.webp'
-    const avatarAlt = savedPhoto
-      ? copy(`${greeting.short} का प्रोफ़ाइल चित्र`, `${greeting.short} यांचा फोटो`, `${greeting.short}'s profile photo`)
-      : copy('श्री सीताराम दरबार', 'श्री सीताराम दरबार', 'Shri Sita Ram Darbar')
-
+    const human = verified ? esc(record.name) : copy('राम भक्त', 'रामभक्त', 'Devotee')
     const safeLabel = verified
       ? copy('आपका अकाउंट सुरक्षित है', 'तुमचे खाते सुरक्षित आहे', 'Your account is verified')
       : local
-        ? copy('इस फ़ोन पर सुरक्षित साधना', 'या फोनवर सुरक्षित साधना', 'Saved locally on this phone')
-        : copy('अतिथि साधना', 'अतिथी साधना', 'Guest Sadhana')
+        ? copy('इस फ़ोन पर सुरक्षित अभ्यास', 'या फोनवर सुरक्षित सराव', 'Saved locally on this phone')
+        : copy('अतिथि साधना', 'अतिथी साधना', 'Guest practice')
     const phoneDigits = String(record.phone || '').replace(/\D/g, '')
     const phoneMasked = verified && phoneDigits.length >= 4 ? '+91 •••••• ' + phoneDigits.slice(-4) : ''
 
@@ -246,26 +125,13 @@
       `<button type="button" id="sd-options" aria-label="${settings ? copy('बंद करें', 'बंद करा', 'Close') : settingsLabel}">${settings ? ICONS.close : ICONS.gear}</button>` +
       `</div>`
 
-    const camSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2Z"/><circle cx="12" cy="14" r="3.5"/></svg>'
-    const avatarHtml =
-      `<div class="sd-avatar-wrap">` +
-      `<div class="sd-om-ring" aria-hidden="true"></div>` +
-      `<img id="sd-avatar-img" class="sd-avatar${savedPhoto ? ' is-custom' : ''}" src="${avatarSrc}" alt="${avatarAlt}">` +
-      `<button type="button" id="sd-photo-btn" class="sd-photo-btn" aria-label="${copy('प्रोफ़ाइल फोटो चुनें', 'प्रोफाइल फोटो निवडा', 'Upload profile photo')}" title="${copy('फोटो बदलें', 'फोटो बदला', 'Change photo')}">${camSvg}</button>` +
-      `<input type="file" id="sd-photo-input" accept="image/*" hidden>` +
-      `</div>` +
-      (savedPhoto
-        ? `<button type="button" id="sd-photo-reset" class="sd-photo-reset">${copy('सीताराम दरबार फोटो रखें', 'सीताराम दरबार फोटो ठेवा', 'Use Sita Ram photo')}</button>`
-        : `<p class="sd-photo-hint">${copy('फोटो न चुनने पर श्री सीताराम दरबार की छवि रहेगी', 'फोटो न निवडल्यास श्री सीताराम दरबार प्रतिमा राहील', 'Shows Shri Sita Ram Darbar by default')}</p>`)
-
     const hero =
       `<div class="sd-hero">` +
       `<div class="sd-particles" aria-hidden="true"></div>` +
       `<div class="sd-lamp" aria-hidden="true"></div>` +
       `<div class="sd-lamp right" aria-hidden="true"></div>` +
-      avatarHtml +
-      `<h2>${greeting.line}</h2>` +
-      `<p class="sd-greet-sub">${greeting.sub}</p>` +
+      `<div class="sd-om-wrap"><div class="sd-om-ring" aria-hidden="true"></div><div class="sd-sun">${ICONS.om}</div></div>` +
+      `<h2>${copy('जय श्री राम, ', 'जय श्रीराम, ', 'Jai Shri Ram, ')}${human}${verified ? copy(' जी', ' जी', '') : ''}</h2>` +
       `<div class="sd-safe">${verified ? ICONS.check : ICONS.lotus}<span>${safeLabel}</span></div>` +
       (phoneMasked ? `<div class="sd-number">${ICONS.lock}<span>${copy('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile')}: ${phoneMasked}</span></div>` : '') +
       `</div>`
@@ -307,45 +173,6 @@
       `<small>${labelDate(new Date(Date.UTC(2024, 0, 7 + i)), { weekday: lang === 'en' ? 'short' : 'narrow' })}</small>`
     ).join('')
 
-    const logoutConfirmHtml = showLogout
-      ? `<div class="sd-confirm-box" role="alertdialog" aria-labelledby="sd-lo-title">` +
-        `<strong id="sd-lo-title">${copy('क्या आप लॉग आउट करना चाहते हैं?', 'तुम्हाला लॉग आउट करायचे आहे का?', 'Do you want to log out?')}</strong>` +
-        `<p>${copy('आदरणीय राम भक्त, आपकी साधना और जप का इतिहास सुरक्षित रहेगा।', 'आदरणीय राम भक्त, तुमची साधना आणि जपाचा इतिहास सुरक्षित राहील.', 'Dear Ram Bhakt, your Sadhana and Jap history will remain safe.')}</p>` +
-        `<div class="sd-confirm-actions">` +
-        `<button type="button" id="sd-lo-cancel">${copy('रद्द करें', 'रद्द करा', 'Cancel')}</button>` +
-        `<button type="button" id="sd-lo-yes" class="sd-danger">${copy('लॉग आउट करें', 'लॉग आउट करा', 'Log out')}</button>` +
-        `</div></div>`
-      : ''
-
-    // Inline personalized login card when signed out / guest
-    const loginCardHtml = !verified
-      ? `<div class="sd-box sd-auth-card" id="sdAuthCard">` +
-        `<div class="sd-title">${ICONS.lock}<span>${copy('राम भक्त लॉगिन प्रोफ़ाइल', 'राम भक्त लॉगिन प्रोफाइल', 'Devotee Login Profile')}</span></div>` +
-        `<p class="sd-auth-sub">${copy('अपना शुभ नाम और मोबाइल नंबर डालकर OTP से जुड़ें — आपकी साधना हर फ़ोन पर सुरक्षित रहेगी।', 'तुमचे शुभ नाव आणि मोबाईल नंबर टाकून OTP ने जोडा.', 'Enter your name and mobile number to sign in with SMS OTP and sync your Sadhana everywhere.')}</p>` +
-        `<form id="sdLoginForm" class="sd-login-form" novalidate>` +
-        `<label class="sd-field-lbl">${copy('आपका शुभ नाम', 'तुमचे शुभ नाव', 'Your auspicious name')}` +
-        `<input type="text" id="sdLoginName" maxlength="70" autocomplete="name" placeholder="${copy('उदा. राहुल सिंह', 'उदा. राहुल सिंह', 'e.g. Rahul Singh')}"></label>` +
-        `<label class="sd-field-lbl">${copy('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile number')}` +
-        `<div class="sd-phone-wrap"><span>+91</span><input type="tel" id="sdLoginPhone" inputmode="numeric" maxlength="14" autocomplete="tel-national" placeholder="${copy('10 अंकों का नंबर', '10 अंकी नंबर', '10-digit number')}"></div></label>` +
-        `<label class="sd-consent-row"><input type="checkbox" id="sdLoginConsent"><span>${copy('मेरा नंबर कभी पब्लिक नहीं दिखेगा। मैं सहमत हूँ।', 'माझा नंबर कधीही सार्वजनिक दिसणार नाही.', 'My phone number will never be shown publicly.')}</span></label>` +
-        `<div id="sdLoginCaptcha"></div>` +
-        `<div id="sdLoginAnim" hidden></div>` +
-        `<div id="sdLoginOtpArea" hidden>` +
-        `<label class="sd-field-lbl">${copy('6 अंकों का OTP लिखें', '6 अंकी OTP लिहा', 'Enter 6-digit OTP')}` +
-        `<input type="text" id="sdLoginOtp" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" placeholder="• • • • • •" class="sd-otp-input"></label>` +
-        `<button type="button" class="sd-gold sd-full-btn" id="sdLoginVerify">${copy('OTP सत्यापित करें', 'OTP पडताळा', 'Verify OTP')}</button>` +
-        `</div>` +
-        `<div id="sdLoginErr" class="sd-auth-err" role="alert"></div>` +
-        `<button type="submit" class="sd-gold sd-full-btn" id="sdLoginSend">${copy('OTP भेजें', 'OTP पाठवा', 'Send OTP')}</button>` +
-        `</form></div>`
-      : `<div class="sd-box sd-profile-card">` +
-        `<div class="sd-profile-row">` +
-        `<div class="sd-profile-info"><strong>${greeting.short}${copy(' जी', ' जी', ' Ji')}</strong><span>${phoneMasked || safeLabel}</span></div>` +
-        `<button type="button" id="sd-main-logout" class="sd-logout-pill">${ICONS.lock}<span>${copy('लॉग आउट', 'लॉग आउट', 'Log out')}</span></button>` +
-        `</div>` +
-        (showLogout ? logoutConfirmHtml : '') +
-        `</div>`
-
     const mainHtml =
       hero +
       `<div class="sd-box sd-progress">` +
@@ -360,13 +187,13 @@
       `</div>` +
       `</div></div>` +
       goalDoneBanner +
-      loginCardHtml +
       `<div class="sd-trio">` +
       `<div><b>${fmt(sum)}</b><span>${copy('कुल राम नाम जप', 'एकूण रामनाम जप', 'Lifetime Jap')}</span></div>` +
       `<div><b>${fmt(malas)}</b><span>${copy('पूरी माला', 'पूर्ण माळा', 'Full Malas')}</span></div>` +
       `<div><b>${fmt(streak)}</b><span>${copy('लगातार दिन', 'सलग दिवस', 'Day Streak')}</span></div>` +
       `</div>` +
       (pending && !local ? `<div style="font-size:12.5px;color:#ffdca3;margin:4px 14px">${fmt(pending)} ${copy('जप सिंक होना बाकी', 'जप सिंक होणे बाकी', 'Jap pending sync')}</div>` : '') +
+      (!verified ? `<button type="button" class="sd-gold" id="sd-join">${ICONS.lock}<span>${copy('अपना जप हमेशा के लिए सेव करें', 'तुमचा जप कायमचा जतन करा', 'Save my Jap permanently')}</span></button>` : '') +
       `<div class="sd-box">` +
       `<div class="sd-title">${ICONS.diya}<span>${copy('मेरा जप कैलेंडर', 'माझे जप दिनदर्शक', 'Jap Calendar')}</span></div>` +
       `<div class="sd-month">` +
@@ -388,17 +215,27 @@
       `<progress max="${targetMalas * 108}" value="${Math.min(targetMalas * 108, sankalpProgress)}"></progress>` +
       `<div style="font-size:12.5px;color:#f5d58a">${fmt(sankalpProgress)} / ${fmt(targetMalas * 108)} ${japWord}</div>` +
       `<div class="sd-split">` +
-      `<div class="sd-pill-stat"><b>${fmt(practiceTotal)}</b>${copy('दैनिक साधना जप', 'दैनिक साधना जप', 'Daily Sadhana Jap')}</div>` +
+      `<div class="sd-pill-stat"><b>${fmt(practiceTotal)}</b>${copy('अभ्यास जप', 'सराव जप', 'Practice Jap')}</div>` +
       `<div class="sd-pill-stat"><b>${fmt(eventTotal)}</b>${copy('आयोजन जप', 'कथा जप', 'Event Jap')}</div>` +
       `</div>` +
       `</div>` +
       `<button type="button" class="sd-gold" id="sd-return">${ICONS.mala}<span>${copy('जप जारी रखें', 'जप सुरू ठेवा', 'Continue chanting')}</span></button>`
 
+    const logoutConfirmHtml = showLogout
+      ? `<div class="sd-confirm-box" role="alertdialog" aria-labelledby="sd-lo-title">` +
+        `<strong id="sd-lo-title">${copy('क्या आप लॉग आउट करना चाहते हैं?', 'तुम्हाला लॉग आउट करायचे आहे का?', 'Do you want to log out?')}</strong>` +
+        `<p>${copy('आपकी साधना और जप का इतिहास सुरक्षित रहेगा।', 'तुमची साधना आणि जपाचा इतिहास सुरक्षित राहील.', 'Your Sadhana and Jap history will remain safe.')}</p>` +
+        `<div class="sd-confirm-actions">` +
+        `<button type="button" id="sd-lo-cancel">${copy('रद्द करें', 'रद्द करा', 'Cancel')}</button>` +
+        `<button type="button" id="sd-lo-yes" class="sd-danger">${copy('लॉग आउट करें', 'लॉग आउट करा', 'Log out')}</button>` +
+        `</div></div>`
+      : ''
+
     const settingsHtml =
       `<div class="sd-box sd-form">` +
       `<div class="sd-title">${ICONS.lock}<span>${copy('व्यक्तिगत जानकारी', 'वैयक्तिक माहिती', 'Personal Info')}</span></div>` +
       (verified
-        ? `<p class="sd-lock-row">${ICONS.lock}<span>${greeting.short}${copy(' जी', ' जी', ' Ji')}</span></p><p class="sd-lock-row">${ICONS.lock}<span>${phoneMasked}</span></p>`
+        ? `<p class="sd-lock-row">${ICONS.lock}<span>${human}</span></p><p class="sd-lock-row">${ICONS.lock}<span>${phoneMasked}</span></p>`
         : `<p style="font-size:13px;color:#ebd3b5">${safeLabel}</p>`) +
       `</div>` +
       `<div class="sd-box sd-form">` +
@@ -448,58 +285,6 @@
     $('#sd-back').onclick = () => (settings ? openSadhana(targetMonth, false) : closeWithHistory(dlg))
     $('#sd-options').onclick = () => (settings ? closeWithHistory(dlg) : openSadhana(targetMonth, true))
 
-    // Bind profile photo upload & reset to Sita Ram Darbar default
-    const photoBtn = $('#sd-photo-btn')
-    const photoInput = $('#sd-photo-input')
-    const photoReset = $('#sd-photo-reset')
-    if (photoBtn && photoInput) {
-      photoBtn.onclick = () => photoInput.click()
-      photoInput.onchange = async () => {
-        const file = photoInput.files?.[0]
-        if (!file) return
-        try {
-          const dataUrl = await resizeImageToAvatarDataUrl(file)
-          if (savePhoto(dataUrl)) {
-            note(copy('आपका प्रोफ़ाइल चित्र सुरक्षित हो गया, राम भक्त जी!', 'तुमचा प्रोफाइल फोटो जतन झाला!', 'Your profile photo has been saved!'))
-            openSadhana(targetMonth, false)
-          } else {
-            note(copy('फ़ोन मेमोरी भरी है। कृपया छोटी फ़ोटो चुनें।', 'कृपया छोटा फोटो निवडा.', 'Storage full. Please pick a smaller photo.'))
-          }
-        } catch {
-          note(copy('यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी चुनें।', 'फोटो वाचता आला नाही.', 'Could not read image. Please try another.'))
-        }
-      }
-    }
-    if (photoReset) {
-      photoReset.onclick = () => {
-        removePhoto()
-        note(copy('श्री सीताराम दरबार छवि पुनः लगा दी गई है।', 'श्री सीताराम दरबार प्रतिमा पुन्हा लावली आहे.', 'Restored Shri Sita Ram Darbar avatar.'))
-        openSadhana(targetMonth, false)
-      }
-    }
-
-    const bindLogoutButtons = () => {
-      if ($('#sd-exit')) $('#sd-exit').onclick = () => openSadhana(targetMonth, settings, true)
-      if ($('#sd-main-logout')) $('#sd-main-logout').onclick = () => openSadhana(targetMonth, false, true)
-      if ($('#sd-lo-cancel')) $('#sd-lo-cancel').onclick = () => openSadhana(targetMonth, settings, false)
-      if ($('#sd-lo-yes')) {
-        $('#sd-lo-yes').onclick = async () => {
-          try {
-            await window.japPendingChanges?.()
-            await auth?.leave?.()
-            localStorage.removeItem('jaiMemberId')
-            localStorage.removeItem('jaiLastProfileMeta')
-            localStorage.removeItem('jaiLocalMode')
-            sessionStorage.removeItem('japTransfer')
-            location.reload()
-          } catch {
-            fail()
-          }
-        }
-      }
-    }
-    bindLogoutButtons()
-
     if (!settings) {
       $('#sd-return').onclick = () => closeWithHistory(dlg)
       $('#sd-prev').onclick = () => openSadhana(shift(-1), false)
@@ -513,130 +298,17 @@
           $('#sd-day').textContent = `${labelDate(new Date(d + 'T00:00:00Z'), { day: 'numeric', month: 'short', year: 'numeric' })} · ${fmt(dc)} ${japWord} · ${Math.floor(dc / 108)} ${malaWord}`
         }
       })
-
-      // Inline Real Firebase Phone OTP login card
-      const loginForm = $('#sdLoginForm')
-      if (loginForm) {
-        let confirmation = null
-        let pendingName = ''
-        let pendingPhone10 = ''
-        const nameEl = $('#sdLoginName')
-        const phoneEl = $('#sdLoginPhone')
-        const consentEl = $('#sdLoginConsent')
-        const errEl = $('#sdLoginErr')
-        const animEl = $('#sdLoginAnim')
-        const otpArea = $('#sdLoginOtpArea')
-        const otpInput = $('#sdLoginOtp')
-        const sendBtn = $('#sdLoginSend')
-        const verifyBtn = $('#sdLoginVerify')
-
-        phoneEl.oninput = e => {
-          e.target.value = e.target.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').replace(/^0(?=\d{10}$)/, '').slice(0, 10)
-        }
-
-        const verifyInline = async () => {
-          if (!confirmation) return
-          const code = String(otpInput.value || '').replace(/\D/g, '').slice(0, 6)
-          if (code.length !== 6) {
-            errEl.textContent = copy('कृपया 6 अंकों का OTP दर्ज करें।', 'कृपया 6 अंकी OTP टाका.', 'Please enter the 6-digit OTP.')
-            return
+      if ($('#sd-join')) {
+        $('#sd-join').onclick = async () => {
+          if (local) {
+            return note(copy('स्थानीय अभ्यास इसी डिवाइस पर रहता है। ऑनलाइन साइट खोलकर OTP से जुड़ें।', 'स्थानिक सराव याच उपकरणावर राहतो. ऑनलाइन साइटवरून OTP ने जोडा.', 'Local practice stays on this device. Open online site to save with OTP.'))
           }
-          verifyBtn.disabled = true
-          errEl.textContent = ''
-          animEl.hidden = false
-          animEl.innerHTML = otpSendAnimMarkup(copy('आपका OTP सत्यापित किया जा रहा है…', 'तुमचा OTP तपासत आहोत…', 'Verifying your OTP…'))
           try {
-            const res = await auth.confirmPhoneOtp(confirmation, code)
-            const u = res.user
-            if (!u?.uid || auth.identity() !== u.uid) throw { code: 'auth/session-expired' }
-            const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
-            await window.cacheJapProfile?.(mem)
-            // Keep any uploaded guest photo linked to verified UID
-            const existingPhoto = localStorage.getItem('jaiProfilePhoto:local')
-            if (existingPhoto && !localStorage.getItem('jaiProfilePhoto:' + mem.uid)) {
-              localStorage.setItem('jaiProfilePhoto:' + mem.uid, existingPhoto)
-            }
-            if (typeof adopt === 'function') await adopt(mem)
-            animEl.hidden = true
-            openSadhana(targetMonth, false)
-          } catch (e) {
-            animEl.hidden = true
-            errEl.textContent =
-              auth?.mapAuthError?.(e, lang) ||
-              copy('OTP सत्यापित नहीं हो सका। कृपया फिर जाँचें।', 'OTP चुकीचा आहे. पुन्हा तपासा.', 'Could not verify OTP. Please check and retry.')
-          } finally {
-            verifyBtn.disabled = false
-          }
-        }
-
-        otpInput.oninput = () => {
-          otpInput.value = otpInput.value.replace(/\D/g, '').slice(0, 6)
-          if (otpInput.value.length === 6 && confirmation) verifyInline()
-        }
-        otpInput.onpaste = e => {
-          const val = e.clipboardData?.getData('text')?.replace(/\D/g, '')
-          if (val?.length === 6) {
-            e.preventDefault()
-            otpInput.value = val
-            if (confirmation) verifyInline()
-          }
-        }
-        verifyBtn.onclick = verifyInline
-
-        loginForm.onsubmit = async e => {
-          e.preventDefault()
-          errEl.textContent = ''
-          pendingName = cleanDisplayName(nameEl.value)
-          pendingPhone10 = normalizePhone10(phoneEl.value)
-          if (pendingName.length < 2) {
-            errEl.textContent = copy('कृपया अपना शुभ पूरा नाम लिखें।', 'कृपया तुमचे पूर्ण नाव लिहा.', 'Please enter your full name.')
-            return nameEl.focus()
-          }
-          if (!pendingPhone10) {
-            errEl.textContent = copy('कृपया सही 10 अंकों का मोबाइल नंबर डालें।', 'कृपया योग्य 10 अंकी नंबर टाका.', 'Please enter a valid 10-digit mobile number.')
-            return phoneEl.focus()
-          }
-          if (!consentEl.checked) {
-            errEl.textContent = copy('आगे बढ़ने के लिए सहमति बॉक्स टिक करें।', 'कृपया संमती बॉक्स टिक करा.', 'Please tick the privacy consent box.')
-            return consentEl.focus()
-          }
-          if (!navigator.onLine) {
-            errEl.textContent = copy('अभी इंटरनेट बंद है। कृपया ऑनलाइन होने पर OTP मँगाएँ — तब तक आपका जप इस फ़ोन पर सुरक्षित रहेगा।', 'सध्या इंटरनेट बंद आहे. ऑनलाइन झाल्यावर OTP मागवा.', 'You are currently offline. Please connect to the internet to request SMS OTP — your Jap stays safe on this device.')
-            return
-          }
-          if (local || !auth?.sendPhoneOtp) {
-            errEl.textContent = copy('ऑनलाइन सर्वर से जुड़ने में समय लग रहा है। कृपया कुछ क्षण बाद पुनः प्रयास करें।', 'ऑनलाइन सर्व्हरशी जोडत आहे. कृपया पुन्हा प्रयत्न करा.', 'Connecting to the live OTP service. Please try again in a moment.')
-            return
-          }
-          const left = window.japPlatform?.getOtpResendRemainingSec?.() || 0
-          if (left > 0) {
-            errEl.textContent = copy(`कृपया ${left} सेकंड बाद पुनः OTP मँगाएँ।`, `कृपया ${left} सेकंदांनी पुन्हा प्रयत्न करा.`, `Please wait ${left}s before requesting another OTP.`)
-            return
-          }
-          sendBtn.disabled = true
-          animEl.hidden = false
-          animEl.innerHTML = otpSendAnimMarkup(
-            copy(
-              `प्रतीक्षा करें, राम भक्त ${esc(pendingName)} जी… आपका OTP भेजा जा रहा है`,
-              `कृपया थांबा, राम भक्त ${esc(pendingName)} जी… तुमचा OTP पाठवला जात आहे`,
-              `Please wait, Ram Bhakt ${esc(pendingName)} Ji… sending your OTP`
-            )
-          )
-          try {
-            await window.flushGuest?.().catch(() => {})
-            confirmation = await auth.sendPhoneOtp(pendingPhone10, $('#sdLoginCaptcha'))
-            window.japPlatform?.startOtpResendCooldown?.()
-            animEl.hidden = true
-            otpArea.hidden = false
-            sendBtn.textContent = copy('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')
-            otpInput.focus()
-          } catch (e) {
-            animEl.hidden = true
-            errEl.textContent =
-              auth?.mapAuthError?.(e, lang) ||
-              copy('OTP नहीं भेजा जा सका। कृपया नंबर व नेटवर्क जाँचें।', 'OTP पाठवता आला नाही. नंबर व नेटवर्क तपासा.', 'Could not send OTP. Please check your number and connection.')
-          } finally {
-            sendBtn.disabled = false
+            await window.flushGuest?.()
+            closeWithHistory(dlg)
+            registration()
+          } catch {
+            fail()
           }
         }
       }
@@ -678,49 +350,57 @@
 
     if (!verified) return
 
+    if ($('#sd-exit')) {
+      $('#sd-exit').onclick = () => openSadhana(targetMonth, true, true)
+    }
+    if ($('#sd-lo-cancel')) {
+      $('#sd-lo-cancel').onclick = () => openSadhana(targetMonth, true, false)
+    }
+    if ($('#sd-lo-yes')) {
+      $('#sd-lo-yes').onclick = async () => {
+        try {
+          await window.japPendingChanges?.()
+          await auth.leave()
+          localStorage.removeItem('jaiMemberId')
+          sessionStorage.removeItem('japTransfer')
+          location.reload()
+        } catch {
+          fail()
+        }
+      }
+    }
+
     if ($('#sd-request')) {
       $('#sd-request').onclick = async () => {
-        const left=window.japPlatform.getOtpResendRemainingSec()
-        if(left)return note(copy('फिर कोशिश करें','पुन्हा प्रयत्न करा','Retry in')+' · '+left+'s')
-        const request=$('#sd-request')
-        const uid=auth.identity()
         const review = $('#sd-review').checked
         const name = $('#sd-name').value.trim()
         if (!review && name.length < 2) {
           return note(copy('सही पूरा नाम लिखें', 'योग्य पूर्ण नाव लिहा', 'Enter your corrected full name'))
         }
         try {
-          request.disabled=true
           const challenge = await auth.recheck($('#sd-captcha'))
-          window.japPlatform.startOtpResendCooldown()
-          if(!request.isConnected || uid!==auth.identity())return
-          let confirmed=false
           $('#sd-confirm').innerHTML =
             `<input autocomplete="one-time-code" inputmode="numeric" placeholder="6-digit OTP" maxlength="6">` +
             `<button type="button" style="width:100%;margin-top:8px;min-height:42px">${copy('पुष्टि करें', 'पुष्टी करा', 'Confirm')}</button>`
           $('#sd-confirm button').onclick = async () => {
-            const submit=$('#sd-confirm button')
             try {
-              submit.disabled=true
               const input = $('#sd-confirm input')
               const value = input.value
               input.value = ''
-              if(!confirmed){await challenge.confirm(value);confirmed=true}
-              if(uid!==auth.identity() || !submit.isConnected)return
+              await challenge.confirm(value)
               await auth.currentUser().getIdToken(true)
               const updated = await auth.profile('correct', { name, requestPhoneReview: review })
-              if(uid!==auth.identity() || !submit.isConnected)return
               person = updated
               await window.cacheJapProfile?.(updated)
               if (review) note(copy('समीक्षा अनुरोध भेजा गया।', 'विनंती पाठवली.', 'Review request submitted.'))
               else openSadhana(targetMonth, false)
             } catch {
-              if(submit.isConnected)fail()
-            } finally {submit.disabled=false}
+              fail()
+            }
           }
         } catch {
-          if(request.isConnected)fail()
-        } finally {request.disabled=false}
+          fail()
+        }
       }
     }
   }

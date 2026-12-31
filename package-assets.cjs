@@ -3,8 +3,6 @@ const fs = require('fs');
 const p = 'public/';
 const w = fs.writeFileSync;
 w(p+'firebase-applet-config.json',JSON.stringify(web))
-// Only the same public, whitelisted web settings as the browser bootstrap.
-w(p+'jap-auth.js',"export * from './auth.js'\nexport const offlineConfig="+JSON.stringify(web)+"\n")
 const r = f => fs.readFileSync(p + f, 'utf8');
 const manifest = JSON.parse(r('manifest.webmanifest'));
 Object.assign(manifest, {
@@ -23,7 +21,7 @@ art.push('Kit/screens/05B-poster.png','Kit/screens/04-home.png','Kit/screens/01-
 // Serve only the selected art from the same root on Vercel and Node.
 for (const file of art) {
   const target=p+'ui-'+file.split('/').pop()
-  if (fs.existsSync('design/'+file)) fs.copyFileSync('design/'+file,target)
+  if (fs.existsSync(p+file)) fs.copyFileSync(p+file,target)
   else if (!fs.existsSync(target)) throw Error('Missing art '+file)
 }
 const assets = fs
@@ -31,7 +29,6 @@ const assets = fs
   .filter(s => s !== 'firebase-applet-config.json' && s !== 'sw.js' && fs.statSync(p + s).isFile())
   .sort();
 const hash=require('node:crypto').createHash('sha256')
-hash.update('offline-navigation-3')
 for(const file of assets)hash.update(file).update(fs.readFileSync(p+file))
 const rev=hash.digest('hex').slice(0,12)
 w(
@@ -49,20 +46,22 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate' || isHtmlFile(file)) {
     const htmlKey = files.includes(file) ? file : (files.includes(file + '.html') ? file + '.html' : '');
     if (htmlKey) {
-      e.respondWith((async () => {
-        const cache = await caches.open(name);
-        const cached = await cache.match(htmlKey);
-        const fresh = fetch(e.request).then(res => {
-          if (res && res.ok && !u.search) cache.put(htmlKey, res.clone()).catch(() => {});
-          return res;
-        }).catch(() => cached);
-        return cached || fresh;
-      })());
+      e.respondWith(
+        fetch(e.request)
+          .then(res => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(name).then(c => c.put(htmlKey, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => caches.open(name).then(c => c.match(htmlKey)))
+      );
     }
     return;
   }
   if (files.includes(file)) {
-    e.respondWith(caches.match(file,{cacheName:name}).then(r => r || fetch(e.request)));
+    e.respondWith(caches.open(name).then(c => c.match(file)).then(r => r || fetch(e.request)));
   }
 });
 `

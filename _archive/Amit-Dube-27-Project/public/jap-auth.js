@@ -1,2 +1,0 @@
-export * from './auth.js'
-export const offlineConfig={"apiKey":"AIzaSyB8b1ak00_PnabB67tfsIu6SLZ8nev8nX8","projectId":"gen-lang-client-0902016057","appId":"1:44058706665:web:f576e8aac917728f912678","authDomain":"gen-lang-client-0902016057.firebaseapp.com","firestoreDatabaseId":"ai-studio-b0448c73-0ffa-421e-baaf-f24d3b06a5c9","messagingSenderId":"44058706665","storageBucket":"gen-lang-client-0902016057.firebasestorage.app"}

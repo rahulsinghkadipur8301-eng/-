@@ -1,9 +1,0 @@
-Fix my CURRENT Amit Dube project in place. The old Aarti24 installer required V24 but this project has V22. Use only the attached Amit-Dube-V22-Rescue25.zip. Extract Rescue25/ beside package.json. Move it out of public/ if necessary. Do not serve patches, backups or ZIPs. Leave old installers untouched and do not run them. Make a private source checkpoint. Use an isolated local preview with production credentials disconnected, ADMIN_PANEL_ENABLED unset and no real SMS or database writes.
-
-Run this one command from the project root now, not just a plan:
-
-node Rescue25/run.mjs
-
-It runs the guarded UI installation, build, verification, lint and tests first, then the separate admin stage. Save both private rollback paths. On failure stop, quote the failing command, exact conflicts and completed stages. Do not overwrite unknown files, change checksums, edit sw.js or discard a successful UI stage. If interrupted by quota, resume with the same command. Never deploy rules, change production settings or enable admin. Read Rescue25/OWNER-SETUP.md for later owner approval.
-
-Restart Preview, reopen it online and verify the browser is serving the new build. Confirm /jap.html loads aarti24.css and has four .aartiLights i elements. Verify २२–३० जनवरी २०२७, 27 local taps against Preview/Aarti-27-reference.webp, 54+54, tap 109, sound initially off, female राम when on and all three original dialogs. Click अपने नाम का कार्ड बनाएँ on /ramkatha.html. Require /invite.html with #goHome, no duplicate #inviteCardSection on Ramkatha, a personalized 2000×3000 PNG and working Home. Confirm Restricted Access and a locked admin API. Test 320×568, 393×680, 390×780, 390×844 with/without safe insets, 430×932, reduced motion, Marathi, English and offline upgrade without clearing user data. Show actual screenshots, changed paths, generated revision and remaining gaps. Do not claim deployment.

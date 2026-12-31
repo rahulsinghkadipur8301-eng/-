@@ -1,9 +1,0 @@
-download (2000, 3000)
-invite clearance 57.71875
-home २१–३१ जनवरी २०२७
-motion [-117, -505, -345, -19] [-140, -486, -371, -19]
-inert True
-restored True
-gallery gap 16.65625
-gallery open/close
-invite route

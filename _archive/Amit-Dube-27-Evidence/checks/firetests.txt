@@ -1,4 +1,0 @@
-Unchanged restore rewrote profile: false
-Firestore emulator concurrent join, replay and cross-device restore PASS
-guest private client reads/writes denied; public counter read only PASS
-phone private client reads/writes denied; public counter read only PASS

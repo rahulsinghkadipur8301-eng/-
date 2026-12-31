@@ -1,6 +1,5 @@
 import { initializeApp, getApps, cert } from 'firebase-admin/app'
 import { getFirestore } from 'firebase-admin/firestore'
-import { isDeepStrictEqual } from 'node:util'
 import { randomUUID } from 'node:crypto'
 
 const requireValue = (ok, status = 400) => {
@@ -50,9 +49,8 @@ function getProfileDb(web) {
   let app = getApps().find(a => a.name === 'profile')
   if (!app) {
     const options = { projectId: web.projectId }
-    const key = process.env.PROFILE_SERVICE_ACCOUNT || process.env.PANEL_SERVICE_ACCOUNT
-    if (key) {
-      options.credential = cert(JSON.parse(key))
+    if (process.env.PANEL_SERVICE_ACCOUNT) {
+      options.credential = cert(JSON.parse(process.env.PANEL_SERVICE_ACCOUNT))
     }
     app = initializeApp(options, 'profile')
   }
@@ -87,7 +85,6 @@ export async function profileTxn(db, user, b, now = Date.now()) {
   return db.runTransaction(async tx => {
     const read = async r => (await tx.get(r)).data()
     let p = await read(ref)
-    const prior = p && structuredClone(p)
     const ack = (await read(cursor))?.acks || {}
     const key = guest ? null : db.doc('japPhones/' + phone.slice(1))
     const binding = key ? await read(key) : null
@@ -241,8 +238,7 @@ export async function profileTxn(db, user, b, now = Date.now()) {
     milestones(p, today)
 
     const rankRef = db.doc('publicRanks/' + p.rankId)
-    const changed = !isDeepStrictEqual(p,prior)
-    if (changed && p.prefs?.rank) {
+    if (p.prefs?.rank) {
       writes.push([
         rankRef,
         {
@@ -261,7 +257,7 @@ export async function profileTxn(db, user, b, now = Date.now()) {
     }
 
     for (const [r, v] of writes) tx.set(r, v)
-    if (changed) tx.set(ref, p)
+    tx.set(ref, p)
     return {
       ...p,
       memberId: uid,
@@ -276,27 +272,11 @@ export async function profileRoute(req, out, web, admin, body) {
     requireValue(req.method === 'POST', 405)
     const token = /^Bearer (\S+)$/.exec(req.headers.authorization || '')?.[1]
     requireValue(token, 401)
-    let user
-    try {
-      user = await admin.verifyIdToken(token, true)
-    } catch (err) {
-      const invalid = ['auth/id-token-expired','auth/id-token-revoked','auth/invalid-id-token',
-        'auth/argument-error','auth/user-disabled','auth/user-not-found'].includes(err?.code)
-      if (invalid) return out(401, {error:'session_invalid'})
-      throw err
-    }
+    const user = await admin.verifyIdToken(token, true).catch(() => null)
     requireValue(user, 401)
-    let input
-    try { input = await body(req) }
-    catch (err) { if (err instanceof SyntaxError) return out(400,{error:'invalid_request'}); throw err }
-    const data = await profileTxn(getProfileDb(web), user, input)
+    const data = await profileTxn(getProfileDb(web), user, await body(req))
     return out(200, data)
   } catch (e) {
-    const status = [400,401,403,405,409,413,429].includes(e?.status) ? e.status : 503
-    const reason = ({400:'invalid_request',401:'session_invalid',403:'access_denied',
-      405:'method',409:'identity_conflict',413:'payload_size',429:'busy'})[status] ||
-      (e?.code===7 || e?.code===16 || e?.code==='app/invalid-credential' ? 'server_access' : 'profile_unavailable')
-    if (status===503) console.warn('Profile service',reason,typeof e?.code==='number'?e.code:'setup-or-transport')
-    return out(status,{error:reason})
+    return out(e?.status || 503, { error: 'profile_unavailable' })
   }
 }

@@ -139,7 +139,7 @@ export function mapAuthError(err, lang = 'hi') {
       en: 'OTP is not authorised on this domain yet. Please try again later.',
     },
   }
-  const hit = msgs[code==='auth/session-expired'?'auth/code-expired':code]
+  const hit = msgs[code]
   if (hit) return hit[lang] || hit.hi
   if (lang === 'en') return 'Could not verify right now. Please try again or chant without a number.'
   if (lang === 'mr') return 'वेरिफिकेशन पूर्ण झाले नाही. पुन्हा प्रयत्न करा किंवा नंबरशिवाय जप करा.'
@@ -159,21 +159,21 @@ export function login(config, cb, language) {
   function identity(){
     return auth.currentUser?.uid || ''
   }
+  async function rankKey(create=false){
+    const user=auth.currentUser
+    if(!user)return ''
+    const ref=doc(db,'rankKeys',user.uid)
+    if(!create)return (await getDoc(ref)).data()?.key||''
+    return runTransaction(db,async tx=>{
+      const old=await tx.get(ref)
+      if(old.exists())return old.data().key
+      const key=crypto.randomUUID()
+      tx.set(ref,{key})
+      tx.set(doc(db,'rankOwners',key),{uid:user.uid})
+      return key
+    })
+  }
   if (typeof cb === 'function') onAuthStateChanged(auth, cb)
-  const logoutKey = 'japLogout:'+config.projectId
-  const onLogout = event => {
-    if (event.key===logoutKey && event.newValue && identity()) {
-      sessionStorage.removeItem('japTransfer')
-      signOut(auth).catch(()=>console.warn('Session cleanup failed'))
-    }
-  }
-  window.addEventListener('storage',onLogout)
-  async function leave() {
-    clearRecaptcha()
-    await signOut(auth)
-    sessionStorage.removeItem('japTransfer')
-    localStorage.setItem(logoutKey, crypto.randomUUID())
-  }
 
   let activeRecaptcha = null
 
@@ -217,7 +217,6 @@ export function login(config, cb, language) {
       }
       return await signInWithPhoneNumber(auth, '+91' + clean, verifier)
     } finally {
-      clearRecaptcha()
       sendingOtp = false
     }
   }
@@ -303,16 +302,11 @@ export function login(config, cb, language) {
     }
   }
 
-  async function profile(op, fields = {}, refreshed = false) {
+  async function profile(op, fields = {}) {
     const u = auth.currentUser
     if (!u) throw Error('Signed out')
-    const token = await u.getIdToken(refreshed)
-    if (u.uid !== identity()) throw Error('Session changed')
-    const controller = new AbortController()
-    const timeout = setTimeout(()=>controller.abort(),15000)
-    try {
+    const token = await u.getIdToken()
     const result = await fetch('/api/profile', {
-      signal:controller.signal,
       method: 'POST',
       cache: 'no-store',
       headers: {
@@ -322,21 +316,19 @@ export function login(config, cb, language) {
       body: JSON.stringify({ ...fields, op, device: localStorage.jaiDevice }),
     })
     if (u.uid !== identity()) throw Error('Session changed')
-    const data = await result.json().catch(()=>null)
-    if (u.uid !== identity()) throw Error('Session changed')
-    if (result.status === 401 && data?.error==='session_invalid') {
-      if (!refreshed) return profile(op, fields, true)
+    if (result.status === 401) {
       await signOut(auth)
+      throw Error('Session expired')
     }
-    if (!result.ok || !data || (!data.uid && !(data.needsName && op==='restore'))) {
-      throw Object.assign(Error('Profile unavailable'), { status: result.status, code:'profile/request' })
+    if (!result.ok) {
+      throw Object.assign(Error('Profile unavailable'), { status: result.status })
     }
+    const data = await result.json()
     if (data.uid && data.uid !== u.uid) throw Error('Profile mismatch')
     if (data.uid && !data.guest && ['join', 'restore'].includes(op)) {
       sessionStorage.removeItem('japTransfer')
     }
     return data
-    } finally {clearTimeout(timeout)}
   }
 
   async function getMember(id) {
@@ -366,10 +358,7 @@ export function login(config, cb, language) {
   async function recheck(container) {
     const u = auth.currentUser
     if (!u?.phoneNumber) throw Error('Phone required')
-    if(sendingOtp) throw Object.assign(Error('Busy'),{code:'auth/too-many-requests'})
-    sendingOtp=true
-    try {return await reauthenticateWithPhoneNumber(u, u.phoneNumber, setupRecaptcha(container))}
-    finally {clearRecaptcha();sendingOtp=false}
+    return reauthenticateWithPhoneNumber(u, u.phoneNumber, setupRecaptcha(container))
   }
 
   const updateMemberName = async () => {
@@ -384,9 +373,7 @@ export function login(config, cb, language) {
     try {
       const field = period === 'today' ? 'todayJap' : 'totalJap'
       const snap = await getDocs(
-        query(collection(db, 'publicRanks'),
-          ...(period==='today' ? [where('day','==',new Date(Date.now()+19800000).toISOString().slice(0,10))] : []),
-          orderBy(field, 'desc'), limit(Math.min(50,maxItems)))
+        query(collection(db, 'publicRanks'), orderBy(field, 'desc'), limit(maxItems))
       )
       const rows = []
       snap.forEach(d => {
@@ -406,6 +393,39 @@ export function login(config, cb, language) {
     } catch {
       return []
     }
+  }
+
+  async function upsertLeaderboardEntry(entryId, { displayName, totalJap, todayJap, day, verified = false, consent = true }) {
+    if (!entryId || !/^[a-zA-Z0-9_-]{6,64}$/.test(entryId)) return
+    if(entryId!==identity())throw Error('Account changed')
+    entryId=await rankKey(true)
+    const ref = doc(db, 'publicRanks', entryId)
+    if (!consent) {
+      await deleteDoc(ref).catch(() => {})
+      return
+    }
+    const cleanTotal = Math.max(0, Math.min(10000000, Math.floor(Number(totalJap || 0))))
+    const cleanToday = Math.max(0, Math.min(600000, Math.floor(Number(todayJap || 0))))
+    await setDoc(
+      ref,
+      {
+        displayName: cleanName(displayName, 'राम भक्त'),
+        totalJap: cleanTotal,
+        completedMalas: Math.floor(cleanTotal / 108),
+        todayJap: cleanToday,
+        day: String(day || ''),
+        verified: !!verified,
+        consent: true,
+        updatedAt: serverTimestamp(),
+      },
+      { merge: false }
+    )
+  }
+
+  async function withdrawLeaderboardConsent(entryId) {
+    if (!entryId) return
+    const key=entryId===identity()?await rankKey():entryId
+    if(key)await deleteDoc(doc(db,'publicRanks',key))
   }
 
   async function saveCertificateRecord({ certId, displayName, totalJap, completedMalas, milestoneMalas, issuedDate, verified = false }) {
@@ -608,8 +628,8 @@ export function login(config, cb, language) {
   }
 
   return {
-    signInGoogle, ready, identity,
-    leave,
+    signInGoogle, ready, identity, rankKey,
+    leave: () => signOut(auth),
     clear: () => {},
     currentUser: () => auth.currentUser,
     hasFirestore: true,
@@ -629,6 +649,8 @@ export function login(config, cb, language) {
     recordMemberCount,
     deleteGuestMember,
     getPublicLeaderboard,
+    upsertLeaderboardEntry,
+    withdrawLeaderboardConsent,
     recordActivityMilestone,
     getRecentActivity,
     saveCertificateRecord,

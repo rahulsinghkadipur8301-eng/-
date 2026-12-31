@@ -62,22 +62,15 @@ txt('rkVolP', tr(
 ))
 txt('rkFaqH', tr('अक्सर पूछे जाने वाले प्रश्न (FAQ)', 'नेहमीचे प्रश्न (FAQ)', 'Frequently asked questions'))
 
-txt('rkSchedKicker', tr('21–31 जनवरी 2027 · नालासोपारा पूर्व', '21–31 जानेवारी 2027 · नालासोपारा पूर्व', '21–31 Jan 2027 · Nalasopara East'))
-txt('rkVenueKicker', tr('पता, मार्ग और सहायता', 'पत्ता, मार्ग व सहाय्य', 'Address, routes & helpdesk'))
-txt('rkKalashKicker', tr('21 जनवरी 2027 · शाम 4:00 बजे', '21 जानेवारी 2027 · सायं. 4:00 वाजता', '21 Jan 2027 · 4:00 PM IST'))
-txt('rkVolKicker', tr('जय ॐ सेवा संस्था · निस्वार्थ सेवा', 'जय ॐ सेवा संस्था · निस्वार्थ सेवा', 'Jai Om Seva Sanstha · Selfless seva'))
-txt('rkFaqKicker', tr('श्रद्धालुओं के सामान्य सवाल', 'भक्तांचे सामान्य प्रश्न', 'Common devotee questions'))
-txt('rkFaqHelpTxt', tr('अन्य किसी जानकारी के लिए हमसे सीधे संपर्क करें।', 'इतर माहितीसाठी कृपया थेट संपर्क साधा.', 'For any other enquiries, call our team directly.'))
-
 txt('kfNameL', tr('पूरा नाम', 'पूर्ण नाव', 'Full name'))
-txt('kfPhoneL', tr('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile number'))
+txt('kfPhoneL', tr('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Mobile number (+91)'))
 txt('kfMembersL', tr('परिवार के सदस्य', 'कुटुंबातील सदस्य', 'Family members'))
 txt('kfAreaL', tr('क्षेत्र / पता (वैकल्पिक)', 'परिसर / पत्ता (ऐच्छिक)', 'Locality / area (optional)'))
 txt('kfConsentL', tr('मेरा नाम और नंबर केवल आयोजकों द्वारा संपर्क के लिए सुरक्षित रखा जाए।', 'माझे नाव आणि क्रमांक फक्त आयोजकांशी संपर्कासाठी वापरले जावेत.', 'Use my name and phone solely for organiser coordination.'))
 txt('kfSubmit', tr('जुड़ें / भेजें', 'नोंदणी पाठवा', 'Submit registration'))
 
 txt('vfNameL', tr('पूरा नाम', 'पूर्ण नाव', 'Full name'))
-txt('vfPhoneL', tr('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile number'))
+txt('vfPhoneL', tr('मोबाइल नंबर (+91)', 'मोबाईल क्रमांक (+91)', 'Mobile number (+91)'))
 txt('vfRoleL', tr('सेवा का काम', 'सेवेचे क्षेत्र', 'Preferred seva area'))
 txt('vfNotesL', tr('कब आ सकते हैं / नोट (जरूरी नहीं)', 'उपलब्धता / टीप (ऐच्छिक)', 'Availability / notes (optional)'))
 txt('vfConsentL', tr('सेवा के लिए संपर्क करने हेतु मेरा नाम-नंबर सुरक्षित रखा जाए।', 'मी सेवा समन्वयासाठी तपशील देण्यास सहमत आहे.', 'I consent to sharing my details for volunteer coordination.'))
@@ -97,54 +90,6 @@ roleSelect.replaceChildren(...roleOpts.map(([v, label]) => {
   o.textContent = label
   return o
 }))
-
-// Interactive stepper synced to #kfMembers
-const kfStepper = $id('kfStepper')
-const kfMembers = $id('kfMembers')
-if (kfStepper && kfMembers) {
-  const syncStepper = val => {
-    kfMembers.value = String(val)
-    ;[...kfStepper.children].forEach(btn => btn.classList.toggle('is-on', btn.dataset.val === String(val)))
-  }
-  ;[...kfStepper.children].forEach(btn => {
-    btn.onclick = () => syncStepper(btn.dataset.val)
-  })
-  $id('kalashForm')?.addEventListener('reset', () => setTimeout(() => syncStepper('1'), 0))
-}
-
-// Interactive seva role grid synced to #vfRole
-const vfRoleGrid = $id('vfRoleGrid')
-if (vfRoleGrid && roleSelect) {
-  const syncRole = val => {
-    roleSelect.value = val
-    ;[...vfRoleGrid.children].forEach(btn => btn.classList.toggle('is-on', btn.dataset.val === val))
-  }
-  vfRoleGrid.replaceChildren(...roleOpts.map(([v, label], i) => {
-    const btn = document.createElement('button')
-    btn.type = 'button'
-    btn.className = 'rkx-role-btn' + (i === 0 ? ' is-on' : '')
-    btn.dataset.val = v
-    btn.textContent = label
-    btn.onclick = () => syncRole(v)
-    return btn
-  }))
-  $id('volForm')?.addEventListener('reset', () => setTimeout(() => syncRole('general'), 0))
-}
-
-// Copy-to-clipboard helpline handlers
-const copyToast = $id('rkxCopyToast')
-document.querySelectorAll('[data-rkx-copy]').forEach(btn => {
-  btn.onclick = async () => {
-    const num = btn.dataset.rkxCopy
-    try {
-      await navigator.clipboard.writeText(num)
-      if (copyToast) copyToast.textContent = tr('नंबर कॉपी हो गया: ', 'क्रमांक कॉपी झाला: ', 'Copied: ') + num
-    } catch {
-      if (copyToast) copyToast.textContent = num
-    }
-    setTimeout(() => { if (copyToast) copyToast.textContent = '' }, 2600)
-  }
-})
 
 const waText = tr(
   'श्री रामकथा 2027 · नालासोपारा पूर्व | 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था।',
@@ -196,7 +141,7 @@ function updateCountdown() {
 
   const today = todayISTString()
   if (today < '2027-01-21') {
-    txt('rkNowText', tr('अभी आप राम नाम जप कर सकते हैं।', 'कार्यक्रम सुरू होण्यापूर्वी रामनाम जप सुरू आहे.', 'Daily Ram Naam Jap is open and active.'))
+    txt('rkNowText', tr('अभी आप राम नाम जप की प्रैक्टिस कर सकते हैं।', 'कार्यक्रम सुरू होण्यापूर्वी रामनाम जप सराव सुरू आहे.', 'Pre-event preparation and daily Ram Naam Jap practice are active.'))
     txt('rkNextText', tr('अगला कार्यक्रम: 21 जनवरी 2027, शाम 4:00 बजे (IST) — भव्य कलश यात्रा।', 'पुढील मुख्य सोहळा: 21 जानेवारी 2027, सायं. 4:00 वाजता — भव्य कलश यात्रा.', 'Next major event: 21 January 2027, 4:00 PM IST — Kalash Yatra.'))
   } else if (today === '2027-01-21') {
     txt('rkNowText', tr('आज: भव्य कलश यात्रा (शाम 4:00 बजे IST से), नालासोपारा पूर्व।', 'आज: भव्य कलश यात्रा (सायं. 4:00 पासून), नालासोपारा पूर्व.', 'Today: Kalash Yatra (from 4:00 PM IST), Nalasopara East.'))
@@ -221,117 +166,34 @@ const daySeed = Number(todayISTString().replace(/-/g, '')) % messages.length
 txt('rkMsgText', messages[daySeed][lang])
 txt('rkMsgMeta', tr('जय ॐ सेवा संस्था · ', 'जय ॐ सेवा संस्था · ', 'Jai Om Seva Sanstha · ') + todayISTString() + ' IST')
 
-// Interactive Daily Schedule with SVG Emblems, Phase Kicker & Step Tracker
-const schedSvgs = {
-  kalash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9h8M7 11c-2.5 2-2.5 7 1 9.5h8c3.5-2.5 3.5-7.5 1-9.5"/><path d="M12 3c2 1.5 2.5 3.5 0 6-2.5-2.5-2-4.5 0-6z"/><path d="M7.5 7.5 10 9M16.5 7.5 14 9"/></svg>',
-  book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><path d="M9 7h7M9 11h5"/></svg>',
-  diya: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 2.4 2.5 4.4 0 7-2.5-2.6-2-4.6 0-7z"/><path d="M4 14h16c0 4-3.6 6-8 6s-8-2-8-6z"/><path d="M12 10v4"/></svg>',
-  lotus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4c2.8 3.2 3 7.2 0 11-3-3.8-2.8-7.8 0-11z"/><path d="M12 15c-4-1.2-6.5-4.4-6.5-8 2.8.8 5.2 3.2 6.5 8zm0 0c4-1.2 6.5-4.4 6.5-8-2.8.8-5.2 3.2-6.5 8z"/><path d="M3 15c2.2 3.5 5.8 5 9 5s6.8-1.5 9-5"/></svg>',
-  prasad: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3M5 14h14M6 14a6 6 0 0 1 12 0"/><path d="M3 18h18M7 18l1 3h8l1-3"/></svg>',
-}
+// Interactive Daily Schedule
 const schedule = [
-  {
-    id: '21', icon: 'kalash',
-    label: tr('21 जन', '21 जाने', '21 Jan'),
-    sub: tr('शुभारंभ', 'प्रारंभ', 'Launch'),
-    phase: tr('पहला चरण · कलश यात्रा', 'पहिला टप्पा · कलश यात्रा', 'Phase 1 · Procession'),
-    time: tr('शाम 4:00 बजे IST से', 'सायं. 4:00 पासून', 'From 4:00 PM IST'),
-    title: tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Grand Kalash Yatra'),
-    desc: tr('शाम 4:00 बजे IST से शुरू। नालासोपारा पूर्व।', 'सायंकाळी 4:00 वाजल्यापासून. नालासोपारा पूर्व.', 'Starts from 4:00 PM IST in Nalasopara East.'),
-  },
-  {
-    id: '22-24', icon: 'book',
-    label: tr('22–24 जन', '22–24 जाने', '22–24 Jan'),
-    sub: tr('दिन 1–3', 'दिवस 1–3', 'Days 1–3'),
-    phase: tr('कथा प्रारंभ · बालकांड', 'कथा प्रारंभ', 'Katha Days 1–3'),
-    time: tr('समय जल्द घोषित होगा', 'वेळ लवकरच जाहीर', 'Timing TBA'),
-    title: tr('श्री रामकथा · दिन 1 से 3', 'श्रीरामकथा · दिवस 1 ते 3', 'Shri Ramkatha · Days 1–3'),
-    desc: tr('पूज्य श्री राजन जी महाराज के साथ श्री रामकथा। समय तय होने पर यहाँ बताया जाएगा।', 'पूज्य श्री राजन जी महाराज यांच्या मुखातून श्रीरामकथा.', 'Nine-day Shri Ramkatha by Pujya Shri Rajan Ji Maharaj. Daily timings to be announced.'),
-  },
-  {
-    id: '25-27', icon: 'diya',
-    label: tr('25–27 जन', '25–27 जाने', '25–27 Jan'),
-    sub: tr('दिन 4–6', 'दिवस 4–6', 'Days 4–6'),
-    phase: tr('मध्य चरण · भक्ति एवं भजन', 'मध्य टप्पा · भजन संकीर्तन', 'Katha Days 4–6'),
-    time: tr('समय जल्द घोषित होगा', 'वेळ लवकरच जाहीर', 'Timing TBA'),
-    title: tr('श्री रामकथा · दिन 4 से 6', 'श्रीरामकथा · दिवस 4 ते 6', 'Shri Ramkatha · Days 4–6'),
-    desc: tr('कथा और भजन। टीम बुज़ुर्गों और परिवारों के लिए बैठने का इंतज़ाम करने की कोशिश कर रही है।', 'कथा प्रसंग आणि संकीर्तन.', 'Sacred Katha narration and devotional bhajans.'),
-  },
-  {
-    id: '28-30', icon: 'lotus',
-    label: tr('28–30 जन', '28–30 जाने', '28–30 Jan'),
-    sub: tr('दिन 7–9', 'दिवस 7–9', 'Days 7–9'),
-    phase: tr('समापन चरण · संकीर्तन', 'कथा समारोपाकडे', 'Katha Days 7–9'),
-    time: tr('समय जल्द घोषित होगा', 'वेळ लवकरच जाहीर', 'Timing TBA'),
-    title: tr('श्री रामकथा · दिन 7 से 9', 'श्रीरामकथा · दिवस 7 ते 9', 'Shri Ramkatha · Days 7–9'),
-    desc: tr('कथा के आखिरी तीन दिन। समय और बाकी जानकारी जल्द बताएँगे।', 'कथा समारोपाकडे वाटचाल.', 'Concluding days of the nine-day musical Katha.'),
-  },
-  {
-    id: '31', icon: 'prasad',
-    label: tr('31 जन', '31 जाने', '31 Jan'),
-    sub: tr('समापन', 'समारोप', 'Closing'),
-    phase: tr('महाप्रसाद और भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Closing Day'),
-    time: tr('समय जल्द घोषित होगा', 'वेळ लवकरच जाहीर', 'Timing TBA'),
-    title: tr('महाप्रसाद और भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya'),
-    desc: tr('आखिरी दिन: महाप्रसाद और भजन संध्या। समय जल्द बताएँगे।', 'समारोप दिवस: महाप्रसाद व भजन संध्या.', 'Closing day: Mahaprasad & Bhajan Sandhya. Timing to be confirmed by organisers.'),
-  },
+  { id: '21', label: tr('21 जन', '21 जाने', '21 Jan'), title: tr('भव्य कलश यात्रा', 'भव्य कलश यात्रा', 'Kalash Yatra'), desc: tr('शाम 4:00 बजे IST से शुरू। नालासोपारा पूर्व।', 'सायंकाळी 4:00 वाजल्यापासून. नालासोपारा पूर्व.', 'Starts from 4:00 PM IST in Nalasopara East.') },
+  { id: '22-24', label: tr('22–24 जन', '22–24 जाने', '22–24 Jan'), title: tr('श्री रामकथा · दिन 1 से 3', 'श्रीरामकथा · दिवस 1 ते 3', 'Shri Ramkatha · Days 1–3'), desc: tr('पूज्य श्री राजन जी महाराज के साथ श्री रामकथा। समय तय होने पर यहाँ बताया जाएगा।', 'पूज्य श्री राजन जी महाराज यांच्या मुखातून श्रीरामकथा.', 'Nine-day Shri Ramkatha by Pujya Shri Rajan Ji Maharaj. Daily timings to be announced.') },
+  { id: '25-27', label: tr('25–27 जन', '25–27 जाने', '25–27 Jan'), title: tr('श्री रामकथा · दिन 4 से 6', 'श्रीरामकथा · दिवस 4 ते 6', 'Shri Ramkatha · Days 4–6'), desc: tr('कथा और भजन। टीम बुज़ुर्गों और परिवारों के लिए बैठने का इंतज़ाम करने की कोशिश कर रही है।', 'कथा प्रसंग आणि संकीर्तन.', 'Sacred Katha narration and devotional bhajans.') },
+  { id: '28-30', label: tr('28–30 जन', '28–30 जाने', '28–30 Jan'), title: tr('श्री रामकथा · दिन 7 से 9', 'श्रीरामकथा · दिवस 7 ते 9', 'Shri Ramkatha · Days 7–9'), desc: tr('कथा के आखिरी तीन दिन। समय और बाकी जानकारी जल्द बताएँगे।', 'कथा समारोपाकडे वाटचाल.', 'Concluding days of the nine-day musical Katha.') },
+  { id: '31', label: tr('31 जन', '31 जाने', '31 Jan'), title: tr('महाप्रसाद और भजन संध्या', 'महाप्रसाद व भजन संध्या', 'Mahaprasad & Bhajan Sandhya'), desc: tr('आखिरी दिन: महाप्रसाद और भजन संध्या। समय जल्द बताएँगे।', 'समारोप दिवस: महाप्रसाद व भजन संध्या.', 'Closing day: Mahaprasad & Bhajan Sandhya. Timing to be confirmed by organisers.') },
 ]
 const tabsEl = $id('rkSchedTabs')
 const panelEl = $id('rkSchedPanel')
 function selectSched(idx) {
   [...tabsEl.children].forEach((b, i) => b.setAttribute('aria-selected', String(i === idx)))
   const item = schedule[idx]
-  panelEl.replaceChildren()
-  const card = document.createElement('div')
-  card.className = 'rkx-panel-card'
-  const art = document.createElement('div')
-  art.className = 'rkx-phase-art'
-  art.setAttribute('aria-hidden', 'true')
-  art.innerHTML = schedSvgs[item.icon] || schedSvgs.book
-  const body = document.createElement('div')
-  const meta = document.createElement('div')
-  meta.className = 'rkx-phase-meta'
-  meta.textContent = item.phase
+  panelEl.innerHTML = ''
   const h = document.createElement('strong')
-  h.className = 'rkx-phase-title'
+  h.style.cssText = 'display:block;color:#6e160a;font-size:17px;margin-bottom:4px'
   h.textContent = item.title
   const p = document.createElement('p')
-  p.className = 'rkx-phase-desc'
+  p.style.margin = '0'
   p.textContent = item.desc
-  body.append(meta, h, p)
-  card.append(art, body)
-
-  const foot = document.createElement('div')
-  foot.className = 'rkx-phase-foot'
-  const timeInfo = document.createElement('div')
-  timeInfo.className = 'rkx-time-info'
-  timeInfo.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
-  const timeTxt = document.createElement('span')
-  timeTxt.textContent = item.time
-  timeInfo.append(timeTxt)
-
-  const dots = document.createElement('div')
-  dots.className = 'rkx-dots'
-  dots.setAttribute('aria-hidden', 'true')
-  schedule.forEach((_, i) => {
-    const dot = document.createElement('span')
-    if (i === idx) dot.className = 'is-on'
-    dots.append(dot)
-  })
-  foot.append(timeInfo, dots)
-  panelEl.append(card, foot)
+  panelEl.append(h, p)
 }
 schedule.forEach((s, idx) => {
   const b = document.createElement('button')
   b.type = 'button'
   b.className = 's-tab'
   b.setAttribute('role', 'tab')
-  const mainSpan = document.createElement('span')
-  mainSpan.textContent = s.label
-  const subSpan = document.createElement('span')
-  subSpan.className = 'rkx-tab-sub'
-  subSpan.textContent = s.sub
-  b.append(mainSpan, subSpan)
+  b.textContent = s.label
   b.onclick = () => selectSched(idx)
   tabsEl.append(b)
 })
@@ -361,32 +223,17 @@ if ($id('rkCalBtn')) $id('rkCalBtn').onclick = () => {
 function renderEventConfig(cfg = {}, announcements = []) {
   const venueList = $id('rkVenueList')
   venueList.replaceChildren()
-  const venueIcons = {
-    pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>',
-    train: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".7" fill="currentColor"/><circle cx="15" cy="14" r=".7" fill="currentColor"/></svg>',
-    car: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 14l1.5-5h11L19 14"/><rect x="3" y="14" width="18" height="5" rx="1.5"/><circle cx="7.5" cy="19" r="1.4"/><circle cx="16.5" cy="19" r="1.4"/></svg>',
-    help: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5.5" r="2"/><path d="M9 11l3-1 3 1M12 10v5l-2.5 5M12 15l2.5 5"/></svg>',
-  }
-  const addLi = (icon, label, value) => {
+  const addLi = (label, value) => {
     const li = document.createElement('li')
-    li.className = 'rkx-venue-tile'
-    const ico = document.createElement('div')
-    ico.className = 'rkx-venue-ico'
-    ico.setAttribute('aria-hidden', 'true')
-    ico.innerHTML = venueIcons[icon] || venueIcons.pin
-    const textWrap = document.createElement('div')
     const strong = document.createElement('strong')
-    strong.textContent = label
-    const span = document.createElement('span')
-    span.textContent = value
-    textWrap.append(strong, span)
-    li.append(ico, textWrap)
+    strong.textContent = label + ': '
+    li.append(strong, document.createTextNode(value))
     venueList.append(li)
   }
-  addLi('pin', tr('स्थान', 'स्थळ', 'Venue'), cfg.venueAddress || tr('नालासोपारा पूर्व (मैप की लोकेशन जल्द आएगी)', 'नालासोपारा पूर्व (अचूक स्थळ लवकरच जाहीर होईल)', 'Nalasopara East (exact ground pin will be published once confirmed)'))
-  addLi('train', tr('स्टेशन से रास्ता', 'रेल्वे मार्गदर्शन', 'Nearest rail'), cfg.railInfo || tr('नालासोपारा स्टेशन से आने का रास्ता जल्द यहाँ दिखेगा।', 'नालासोपारा रेल्वे स्थानकावरून मार्गदर्शन पुष्टीनंतर जोडले जाईल.', 'Route guidance from Nalasopara station will be added once confirmed.'))
-  addLi('car', tr('पार्किंग', 'पार्किंग', 'Parking'), cfg.parkingInfo || tr('पार्किंग की जानकारी तय होते ही यहाँ दिखेगी।', 'पार्किंगची माहिती लवकरच अद्यतन केली जाईल.', 'Parking details will be updated once confirmed by organisers.'))
-  addLi('help', tr('बुज़ुर्गों के लिए मदद', 'ज्येष्ठ व सुलभता', 'Senior & accessibility'), cfg.accessibilityInfo || tr('बुज़ुर्गों को बैठने या चलने में मदद चाहिए तो हमारी टीम से बात करें या नीचे दिए नंबर पर कॉल करें।', 'ज्येष्ठ नागरिक सहाय्यासाठी स्वयंसेवक किंवा संपर्क क्रमांकावर संपर्क साधा.', 'For senior citizen seating or mobility assistance, please contact volunteers or call the organiser numbers below.'))
+  addLi(tr('स्थान', 'स्थळ', 'Venue'), cfg.venueAddress || tr('नालासोपारा पूर्व (मैप की लोकेशन जल्द आएगी)', 'नालासोपारा पूर्व (अचूक स्थळ लवकरच जाहीर होईल)', 'Nalasopara East (exact ground pin will be published once confirmed)'))
+  addLi(tr('स्टेशन से रास्ता', 'रेल्वे मार्गदर्शन', 'Nearest rail'), cfg.railInfo || tr('नालासोपारा स्टेशन से आने का रास्ता जल्द यहाँ दिखेगा।', 'नालासोपारा रेल्वे स्थानकावरून मार्गदर्शन पुष्टीनंतर जोडले जाईल.', 'Route guidance from Nalasopara station will be added once confirmed.'))
+  addLi(tr('पार्किंग', 'पार्किंग', 'Parking'), cfg.parkingInfo || tr('पार्किंग की जानकारी तय होते ही यहाँ दिखेगी।', 'पार्किंगची माहिती लवकरच अद्यतन केली जाईल.', 'Parking details will be updated once confirmed by organisers.'))
+  addLi(tr('बुज़ुर्गों के लिए मदद', 'ज्येष्ठ व सुलभता', 'Senior & accessibility'), cfg.accessibilityInfo || tr('बुज़ुर्गों को बैठने या चलने में मदद चाहिए तो हमारी टीम से बात करें या नीचे दिए नंबर पर कॉल करें।', 'ज्येष्ठ नागरिक सहाय्यासाठी स्वयंसेवक किंवा संपर्क क्रमांकावर संपर्क साधा.', 'For senior citizen seating or mobility assistance, please contact volunteers or call the organiser numbers below.'))
 
   txt('rkTimingNote', cfg.dailyTimings || tr('रोज़ की कथा का समय तय होते ही यहाँ दिखेगा।', 'दैनिक कथेची वेळ पुष्टीनंतर येथे दिसेल.', 'Confirmed daily Katha timings will appear here once announced.'))
 
@@ -536,21 +383,10 @@ const faqs = [
   },
 ]
 const faqList = $id('rkFaqList')
-faqs.forEach(({ q, a }, i) => {
+faqs.forEach(({ q, a }) => {
   const d = document.createElement('details')
-  if (i === 0) d.open = true
   const s = document.createElement('summary')
-  const num = document.createElement('span')
-  num.className = 'rkx-faq-num'
-  num.setAttribute('aria-hidden', 'true')
-  num.textContent = String(i + 1).padStart(2, '0')
-  const qSpan = document.createElement('span')
-  qSpan.textContent = q
-  const plus = document.createElement('span')
-  plus.className = 'rkx-faq-plus'
-  plus.setAttribute('aria-hidden', 'true')
-  plus.textContent = '+'
-  s.append(num, qSpan, plus)
+  s.textContent = q
   const p = document.createElement('p')
   p.textContent = a
   d.append(s, p)

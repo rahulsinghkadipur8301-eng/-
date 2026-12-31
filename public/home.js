@@ -504,36 +504,32 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   const rotatingSlogans =
     lang === 'mr'
       ? [
-          'जय <em>श्री राम</em> · सदा सुख धाम',
-          '<em>मंगल भवन</em> अमंगल हारी',
-          '<em>रघुकुल रीत</em> सदा चली आई',
+          'जनसेवा हीच <em>ईश्वरसेवा</em>',
+          'श्रद्धेची <em>साथ</em> · सेवेचा <em>संकल्प</em>',
           'हर मनक्यात <em>श्री राम</em> · हर कार्यात सेवा',
           'श्रीरामकथा <em>२०२७</em> · नालासोपारा',
+          'सबका साथ · <em>सबका सन्मान</em> · जनसेवा',
         ]
       : lang === 'en'
         ? [
-            'Jai <em>Shri Ram</em> · Peace & Grace',
-            'Victory to <em>Raghunandan</em> Shri Ram',
+            'Serving people, <em>serving God</em>',
+            'Rooted in <em>faith</em> · United in <em>service</em>',
             'Every bead <em>Shri Ram</em> · Every act of seva',
-            'Ram Naam is the <em>path of light</em>',
             'Shri Ramkatha <em>2027</em> · Nalasopara',
+            'Together in <em>devotion</em> & community care',
           ]
         : [
-            'जय <em>श्री राम</em> · सबका कल्याण',
-            '<em>मंगल भवन</em> अमंगल हारी',
+            'जनसेवा ही <em>प्रभु सेवा</em>',
+            'आस्था का <em>साथ</em> · सेवा का <em>संकल्प</em>',
             'हर मनके में <em>श्री राम</em> · हर कार्य में सेवा',
-            '<em>सियावर रामचंद्र</em> की जय',
             'श्री रामकथा <em>२०२७</em> · नालासोपारा',
+            'सबका साथ · <em>सबका सम्मान</em> · जनसेवा',
           ]
   let sloganIndex = 0
   mSlogan.classList.add('slogan-rotator')
   mSlogan.innerHTML = rotatingSlogans[0]
-  if (mSubtitle) {
-    mSubtitle.classList.add('slogan-rotator')
-    mSubtitle.innerHTML = rotatingSlogans[0]
-  }
   const applySlogan = html => {
-    for (const el of [mSlogan, mSubtitle, desktopSloganEl]) {
+    for (const el of [mSlogan, desktopSloganEl]) {
       if (!el) continue
       el.classList.add('is-fading')
       setTimeout(() => {
@@ -730,7 +726,7 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
       (!isStandalone
         ? '<button type="button" data-action="install">' + mIco.install + '<span>' + tr('ऐप इंस्टॉल करें', 'अॅप इंस्टॉल करा', 'Install app') + '</span>' + mIco.chev + '</button>'
         : '') +
-      '<a href="/admin.html" class="panelEntry" style="display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:44px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>' + tr('प्रबंधक लॉगिन', 'व्यवस्थापक लॉगिन', 'Admin Access') + '</span></a>' +
+      '<a href="/admin.html" class="panelEntry" style="display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:44px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>Restricted Access</span></a>' +
       '</div>' +
     '<a href="jap.html" class="v17-menu-jap">' +
       '<span class="v17-flourish" aria-hidden="true">~</span>' +

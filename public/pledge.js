@@ -103,14 +103,14 @@ window.sankalp=(()=>{
      total=n
    }
    const prText = data.local
-     ? t('इस फ़ोन पर सुरक्षित जप · ऑनलाइन जुड़कर सिंक करें','या फोनवर सुरक्षित जप · ऑनलाइन जोडून सिंक करा','Saved on this phone · sync when online')
+     ? t('सिर्फ इस फोन पर अभ्यास · मुख्य जप में नहीं जुड़ता','फक्त या फोनवर सराव · मुख्य जपात मोजला जात नाही','Device practice only · excluded from event goal')
      : pr!==null
-       ? t('कुल जप (सभी): ','एकूण जप (सर्व): ','Total Jap (all): ')+f(pr)+t(' जप • ',' जप • ',' Jap • ')+f(Math.floor(pr/108))+t(' माला',' माळा',' Malas')
-       : t('कुल जप: कनेक्ट हो रहा है…','एकूण जप: जोडले जात आहे…','Total Jap: connecting…')
+       ? t('सभी का अभ्यास: ','सर्वांचा सराव: ','All practice: ')+f(pr)+t(' जप • ',' जप • ',' Jap • ')+f(Math.floor(pr/108))+t(' माला',' माळा',' Malas')
+       : t('सभी का अभ्यास: कनेक्ट हो रहा है…','सर्वांचा सराव: जोडले जात आहे…','All practice: connecting…')
    if(prText!==lastPr && prLine){prLine.textContent=prText;lastPr=prText;practiceSeen=pr}
 
-   const status=phase==='practice'?t('सक्रिय','सुरू','Active'):phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):t('लाइव','थेट','Live')
-   const mode=data.local?t('इस फ़ोन पर सुरक्षित','या फोनवर सुरक्षित','Saved locally'):!connected?t('पुष्टि बाकी','पुष्टी बाकी','Awaiting confirmation'):status
+   const status=phase==='practice'?t('अभ्यास','सराव','Practice'):phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):t('लाइव','थेट','Live')
+   const mode=data.local?t('स्थानीय अभ्यास','स्थानिक सराव','Local practice'):!connected?t('पुष्टि बाकी','पुष्टी बाकी','Awaiting confirmation'):status
    if(mode!==lastMode && sync){sync.textContent=mode;lastMode=mode}
 
    if(mine&&mine!==prior&&prior!==-1){
@@ -128,7 +128,7 @@ window.sankalp=(()=>{
      
      row(totalLabel,total==null?connecting:split(total))+
      row(remaining,total==null?connecting:split(Math.max(0,goal-total)))+
-     row(t('कुल जप','एकूण जप','Total Jap'),practiceSeen==null?connecting:split(practiceSeen))+
+     row(t('सभी का अभ्यास','सर्वांचा सराव','All practice'),practiceSeen==null?connecting:split(practiceSeen))+
      row(t('मेरा जप','माझा जप','My Jap'),f(mine))+
    '</div>'
  }

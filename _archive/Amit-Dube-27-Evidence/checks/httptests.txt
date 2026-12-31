@@ -1,3 +1,0 @@
-HTTP local fixture: new phone restore, account isolation, bad token rejection PASS
-HTTP 100 concurrent synthetic accounts, 1000 writes, errors 0 requests/s 203 p95 ms 954
-Total 3048 PASS
