@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="noindex,nofollow,notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>प्रबंधन पैनल | जय ॐ सेवा संस्था</title>
+<meta name="theme-color" content="#320614">
+<link rel="icon" href="lotus.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="v17.css">
+<script src="language.js"></script>
+</head>
+<body data-page="admin">
+<main class="s-wrap adm-wrap">
+  <section class="s-hero lx-hero">
+    <div class="rk-aurora" aria-hidden="true"></div>
+    <div class="rk-particles" id="lxParticles" aria-hidden="true"></div>
+    <div style="position:relative;z-index:1">
+      <span class="s-kicker">जय ॐ सेवा संस्था · सुरक्षित प्रबंधन</span>
+      <h1>व्यवस्थापन पैनल</h1>
+      <p>Google खाते से सुरक्षित लॉग इन। एक करोड़ राम नाम जप, भक्त लिस्ट, सर्टिफिकेट वेरिफिकेशन, लीडरबोर्ड, घोषणाएँ और लाइव हेल्थ मॉनिटर।</p>
+    </div>
+  </section>
+
+  <section class="s-card" id="admAuthCard">
+    <h2>आयोजक साइन-इन (Google OAuth)</h2>
+    <p class="s-muted" id="admConfigNote">वेरिफिकेशन सेवा तैयार हो रही है…</p>
+    <div class="s-btn-row" style="margin-top:14px">
+      <button type="button" class="s-btn saffron" id="admGoogleBtn">Google से लॉग इन करें</button>
+    </div>
+    <div class="s-status" id="admAuthStatus" role="status"></div>
+  </section>
+
+  <div id="admPanel" hidden>
+    <section class="s-card adm-topbar">
+      <div class="adm-topbar-left">
+        <strong id="admActorEmail">व्यवस्थापक</strong>
+        <span class="s-muted" id="admLastRefresh">अंतिम ताज़ा: —</span>
+      </div>
+      <div class="s-btn-row" style="margin:0">
+        <a class="s-btn secondary adm-sm-btn" href="live.html">LED स्क्रीन ↗</a>
+        <a class="s-btn secondary adm-sm-btn" href="jap.html">माला जाप ↗</a>
+        <button type="button" class="s-btn saffron adm-sm-btn" id="admRefreshBtn">ताज़ा करें</button>
+        <button type="button" class="s-btn secondary adm-sm-btn" id="admSignOut">लॉग आउट</button>
+      </div>
+    </section>
+
+    <nav class="adm-tabs" role="tablist" aria-label="प्रबंधन अनुभाग">
+      <button type="button" class="adm-tab is-active" data-tab="overview" role="tab" aria-selected="true">सारांश</button>
+      <button type="button" class="adm-tab" data-tab="devotees" role="tab" aria-selected="false">श्रद्धालु</button>
+      <button type="button" class="adm-tab" data-tab="analytics" role="tab" aria-selected="false">विश्लेषण</button>
+      <button type="button" class="adm-tab" data-tab="leaderboard" role="tab" aria-selected="false">लीडरबोर्ड</button>
+      <button type="button" class="adm-tab" data-tab="certificates" role="tab" aria-selected="false">सर्टिफिकेट</button>
+      <button type="button" class="adm-tab" data-tab="announcements" role="tab" aria-selected="false">घोषणाएँ</button>
+      <button type="button" class="adm-tab" data-tab="registrations" role="tab" aria-selected="false">रजिस्ट्रेशन</button>
+      <button type="button" class="adm-tab" data-tab="health" role="tab" aria-selected="false">स्वास्थ्य व ऑडिट</button>
+    </nav>
+
+    <div class="s-status adm-toast" id="admToast" role="status" aria-live="polite" hidden></div>
+
+    <section class="s-card adm-pane" data-pane="overview">
+      <h2>एक करोड़ संकल्प — लाइव सारांश</h2>
+      <div class="adm-progress-box">
+        <div class="adm-progress-top">
+          <span>सामूहिक संकल्प प्रगति</span>
+          <strong id="stGoalPct">0.00%</strong>
+        </div>
+        <div class="adm-progress-track" aria-hidden="true">
+          <div class="adm-progress-fill" id="stGoalFill" style="width:0%"></div>
+        </div>
+        <div class="adm-progress-sub">
+          <span id="stGoalCombined">0 / 1,00,00,000</span>
+          <span id="stGoalRemaining">शेष: 1,00,00,000</span>
+        </div>
+      </div>
+
+      <div class="adm-stats adm-stats-4">
+        <div class="adm-stat"><b id="stEventJap">0</b><span>सामूहिक लाइव जप</span></div>
+        <div class="adm-stat"><b id="stCollectiveMalas">0</b><span>कुल पूरी माला</span></div>
+        <div class="adm-stat"><b id="stMembers">0</b><span>कुल श्रद्धालु खाते</span></div>
+        <div class="adm-stat"><b id="stActiveNow">—</b><span>सक्रिय सत्र (2 मिनट)</span></div>
+        <div class="adm-stat"><b id="stVerified">0</b><span>मोबाइल सहित श्रद्धालु</span></div>
+        <div class="adm-stat"><b id="stGuests">0</b><span>अनाम श्रद्धालु</span></div>
+        <div class="adm-stat"><b id="stMalas">0</b><span>सदस्य मालाओं का योग</span></div>
+        <div class="adm-stat"><b id="stCertCount">0</b><span>जारी सर्टिफिकेट</span></div>
+      </div>
+      <p class="adm-disclaimer">नोट: "सक्रिय सत्र (2 मिनट)" असली <code>presence</code> हार्टबीट से गिना जाता है। कुल जप सीधे Firestore <code>counters/global</code> से आता है — कोई नकली संख्या नहीं।</p>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="devotees" hidden>
+      <div class="adm-pane-head">
+        <h2 style="margin:0">श्रद्धालु जप एवं माला सूची</h2>
+        <div class="s-btn-row" style="margin:0">
+          <label class="adm-check"><input type="checkbox" id="admMaskPhones" checked><span>मोबाइल नंबर छिपाएँ</span></label>
+          <button type="button" class="s-btn saffron adm-sm-btn" id="admExportCsv">सुरक्षित CSV डाउनलोड</button>
+        </div>
+      </div>
+      <div class="adm-filters">
+        <input id="admSearch" type="search" placeholder="नाम, मोबाइल या आईडी से खोजें…">
+        <select id="admFilterType" aria-label="श्रद्धालु प्रकार">
+          <option value="all">सभी श्रद्धालु</option>
+          <option value="verified">मोबाइल सहित</option>
+          <option value="guest">अनाम श्रद्धालु</option>
+        </select>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>नाम</th><th>मोबाइल नंबर</th><th>कुल जप</th><th>पूर्ण मालाएँ</th><th>संकल्प जप</th><th>अभ्यास</th><th>अंतिम सक्रिय (IST)</th></tr></thead>
+          <tbody id="admMembersBody"></tbody>
+        </table>
+      </div>
+      <div class="adm-pager">
+        <span id="admPageInfo" class="s-muted">0 रिकॉर्ड</span>
+        <div class="s-btn-row" style="margin:0">
+          <button type="button" class="s-btn secondary adm-sm-btn" id="admPrevPage">पिछला</button>
+          <button type="button" class="s-btn secondary adm-sm-btn" id="admNextPage">अगला</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="analytics" hidden>
+      <h2>वास्तविक डेटा विश्लेषण</h2>
+      <p class="s-muted">यह ग्राफ़ केवल Firestore से लोड हुए वास्तविक <code>japMembers</code> रिकॉर्ड पर आधारित है।</p>
+      <h3 style="margin-top:16px">शीर्ष 10 श्रद्धालु (कुल जप)</h3>
+      <div id="admTopChart" class="adm-chart-box" aria-label="शीर्ष श्रद्धालु बार चार्ट"></div>
+      <h3 style="margin-top:20px">प्रमाण पत्र माइलस्टोन वितरण</h3>
+      <div id="admMilestoneGrid" class="adm-stats adm-stats-3"></div>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="leaderboard" hidden>
+      <div class="adm-pane-head">
+        <h2 style="margin:0">सार्वजनिक लीडरबोर्ड प्रबंधन</h2>
+        <span class="s-muted">केवल सहमति वाले श्रद्धालु (<code>consent: true</code>)</span>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>नाम</th><th>कुल जप</th><th>पूर्ण मालाएँ</th><th>आज का जप</th><th>स्थिति</th><th>कार्य</th></tr></thead>
+          <tbody id="admLbBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="certificates" hidden>
+      <div class="adm-pane-head">
+        <h2 style="margin:0">डिजिटल सर्टिफिकेट</h2>
+        <span class="s-muted">QR वेरिफिकेशन लिंक: <code>/verify.html?id=…</code></span>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>सर्टिफिकेट आईडी</th><th>नाम</th><th>माइलस्टोन</th><th>कुल जप</th><th>तिथि</th><th>स्थिति</th><th>कार्य</th></tr></thead>
+          <tbody id="admCertBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="announcements" hidden>
+      <h2>सार्वजनिक घोषणाएँ (CRUD)</h2>
+      <form id="admAnnForm" class="adm-form">
+        <input type="text" id="admAnnTitle" maxlength="120" required placeholder="घोषणा का शीर्षक (अधिकतम 120 अक्षर)">
+        <textarea id="admAnnBody" maxlength="500" rows="3" required placeholder="विस्तृत संदेश (अधिकतम 500 अक्षर)"></textarea>
+        <div class="s-btn-row" style="margin-top:4px"><button type="submit" class="s-btn saffron adm-sm-btn">घोषणा प्रकाशित करें</button></div>
+      </form>
+      <div id="admAnnList" style="margin-top:14px"></div>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="registrations" hidden>
+      <h2>कलश यात्रा और वॉलंटियर रजिस्ट्रेशन</h2>
+      <div class="adm-stats" style="margin-bottom:10px">
+        <div class="adm-stat"><b id="stKalash">0</b><span>कलश रजिस्ट्रेशन</span></div>
+        <div class="adm-stat"><b id="stVol">0</b><span>स्वयंसेवक</span></div>
+      </div>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>प्रकार</th><th>नाम</th><th>मोबाइल</th><th>सदस्य/भूमिका</th><th>स्थिति</th></tr></thead>
+          <tbody id="admRegBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="s-card adm-pane" data-pane="health" hidden>
+      <h2>सिस्टम स्वास्थ्य, OTP उपयोग एवं ऑडिट लॉग</h2>
+      <div id="admHealthGrid" class="adm-stats adm-stats-3"></div>
+      <div class="adm-disclaimer" style="margin-top:12px">
+        <strong>SMS OTP उपयोग सूचना:</strong> असली SMS OTP खर्च और बिलिंग केवल <em>Firebase Console → Authentication → Usage</em> एवं <em>Google Cloud Billing</em> में दिखाई देता है। यह पैनल कोई अनुमानित SMS बिल नहीं दिखाता।
+      </div>
+      <h3 style="margin-top:18px">समीक्षा योग्य असामान्य गतिविधि (उच्च जप खाते)</h3>
+      <div id="admSuspiciousBox" class="s-muted">जाँच हो रही है…</div>
+      <h3 style="margin-top:18px">प्रशासनिक ऑडिट लॉग</h3>
+      <div class="adm-table-wrap">
+        <table class="adm-table">
+          <thead><tr><th>समय (IST)</th><th>कार्य</th><th>विवरण</th><th>खाता</th></tr></thead>
+          <tbody id="admAuditBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+<script src="site-nav.js"></script>
+<script src="v17-ui.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

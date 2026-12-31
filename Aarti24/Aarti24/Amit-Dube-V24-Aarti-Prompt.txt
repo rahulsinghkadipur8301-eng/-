@@ -1,0 +1,19 @@
+Apply Amit-Dube-V24-Aarti.zip to my existing V24 project in Google AI Studio. This is a main Jap screen update for /jap.html only. Use the supplied files exactly. Unzip Aarti24/ next to package.json outside public/. Do not install an older patch, serve the patch folder, or import the standalone demo as a page. Keep a clean rollback point.
+
+Preserve the original #history, #pledge and #share buttons, their click handlers, routes, dialogs, contents and connections. Their Hindi labels are मेरी साधना, संकल्प and साझा करें. Keep Home, the Ramkatha link, sound, progress board, practice, guest, OTP, user records, sync, dates, counting, authentication and backend intact. Do not change Firebase, API, rules, deployment config, secrets, invite or other pages. Use the provided Aarti artwork and V24 female राम audio. No image regeneration, screen flattening, fake counts or second tap handler.
+
+Use the existing dependency installation or run npm ci if missing. Run in order and stop on any failure.
+
+node Aarti24/apply.mjs check
+node Aarti24/apply.mjs apply
+npm run build
+node Aarti24/apply.mjs verify
+npm run lint
+npm test
+node test-api.mjs
+
+On a mismatch list the conflicting paths and compare them against current source. Keep newer code. Never bypass checks, force a copy or edit the generated service worker. A different or customized build needs a reviewed rebase.
+
+Inspect the running mobile page against Aarti-27.webp at 390×780 in isolated local practice with 27 taps. Check 320×568, 393×680, 390×844 with and without safe areas, 430×932, Marathi, English and reduced motion. The visible Hindi Jap date must read २२–३० जनवरी २०२७. Four synchronized flames should flicker without rotating the lamps. Preserve round beads, golden-orange glow and spark effects. Confirm a single increment per accepted tap on the ring, courtyard and Jap button. Check 54 outer then 54 inner, the राम burst fading before the next-mala dialog and tap 109 restarting at outer bead 1. Verify all three original navigation dialogs open and close without counting. Test sound off initially, one female राम per accepted tap when enabled and mute. Test existing PWA upgrade, offline reopening and persisted counts. Check actual speakers on iPhone Safari and Android Chrome plus installed PWAs if devices are available. Never send a real SMS or write production counts for testing.
+
+Report actual file changes, screenshots, generated cache revision, passes, conflicts and unverified device tests. Do not claim a live deployment from a preview.

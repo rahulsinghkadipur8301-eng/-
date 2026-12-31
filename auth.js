@@ -5,6 +5,7 @@ import {
   RecaptchaVerifier,
   signInWithPhoneNumber,
   linkWithPhoneNumber,
+  reauthenticateWithPhoneNumber,
   signInAnonymously,
   signInWithPopup,
   onAuthStateChanged,
@@ -156,8 +157,7 @@ export function login(config, cb, language) {
   const ready = setPersistence(auth,browserLocalPersistence).catch(()=>console.warn('Local persistence unavailable')).then(()=>auth.authStateReady())
   const handleFirestoreError = makeFirestoreErrorHandler(auth)
   function identity(){
-    const u=auth.currentUser
-    return u?.isAnonymous?'guest_'+u.uid:normalizePhone10(u?.phoneNumber||'')
+    return auth.currentUser?.uid || ''
   }
   async function rankKey(create=false){
     const user=auth.currentUser
@@ -209,6 +209,12 @@ export function login(config, cb, language) {
     sendingOtp = true
     try {
       const verifier = setupRecaptcha(containerEl)
+      if (auth.currentUser?.isAnonymous) {
+        await window.flushGuest?.()
+        const ticket = crypto.randomUUID()
+        await profile('ticket', { ticket, destination: '+91' + clean })
+        sessionStorage.japTransfer = ticket
+      }
       return await signInWithPhoneNumber(auth, '+91' + clean, verifier)
     } finally {
       sendingOtp = false
@@ -296,162 +302,71 @@ export function login(config, cb, language) {
     }
   }
 
-  async function getMember(memberId) {
-    if (!memberId) return null
-    const path = `japMembers/${memberId}`
-    try {
-      const snap = await getDoc(doc(db, 'japMembers', memberId))
-      if (!snap.exists()) return null
-      const data = snap.data()
-      const { days, acks } = await loadMemberDays(memberId)
-      return {
-        memberId: data.memberId,
-        uid: data.memberId,
-        name: data.name,
-        phone: data.phone || '',
-        guest: !!data.isGuest,
-        totalJap: Number(data.totalJap || 0),
-        eventJap: Number(data.eventJap || 0),
-        practiceJap: Number(data.practiceJap || 0),
-        completedMalas: Number(data.completedMalas || Math.floor(Number(data.totalJap || 0) / 108)),
-        days,
-        acks,
-      }
-    } catch (err) {
-      handleFirestoreError(err, OperationType.GET, path)
+  async function profile(op, fields = {}) {
+    const u = auth.currentUser
+    if (!u) throw Error('Signed out')
+    const token = await u.getIdToken()
+    const result = await fetch('/api/profile', {
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ...fields, op, device: localStorage.jaiDevice }),
+    })
+    if (u.uid !== identity()) throw Error('Session changed')
+    if (result.status === 401) {
+      await signOut(auth)
+      throw Error('Session expired')
     }
+    if (!result.ok) {
+      throw Object.assign(Error('Profile unavailable'), { status: result.status })
+    }
+    const data = await result.json()
+    if (data.uid && data.uid !== u.uid) throw Error('Profile mismatch')
+    if (data.uid && !data.guest && ['join', 'restore'].includes(op)) {
+      sessionStorage.removeItem('japTransfer')
+    }
+    return data
   }
 
-  async function upsertMember({ name, phone = '', guestId = '' }) {
-    const phone10 = normalizePhone10(phone)
-    const isGuest = !phone10
+  async function getMember(id) {
+    if (identity() !== id) throw Error('Profile mismatch')
+    return profile('restore', { ticket: sessionStorage.japTransfer })
+  }
+
+  async function upsertMember({ name, phone }) {
     await ready
-    if(isGuest && !auth.currentUser?.isAnonymous)await signInAnonFirebase()
-    const memberId = identity()
-    if(!memberId || (!isGuest && memberId!==phone10))throw Error('Verified phone required')
-    if (isGuest && !/^guest_[a-zA-Z0-9_-]{8,48}$/.test(memberId)) {
-      throw new Error('Invalid guest ID')
+    if (!phone && !auth.currentUser) await signInAnonFirebase()
+    if (phone && normalizePhone10(auth.currentUser?.phoneNumber) !== normalizePhone10(phone)) {
+      throw Error('Phone mismatch')
     }
-    const displayName = cleanName(name, isGuest ? 'Anonymous Jap' : 'Ram Bhakt')
-    const ref = doc(db, 'japMembers', memberId)
-    const path = `japMembers/${memberId}`
-
-    try {
-      const snap = await getDoc(ref)
-      const isNew = !snap.exists()
-      if (isNew) {
-        await setDoc(ref, {
-          memberId,
-          name: displayName,
-          phone: isGuest ? '' : '+91' + phone10,
-          isGuest,
-          totalJap: 0,
-          eventJap: 0,
-          practiceJap: 0,
-          completedMalas: 0,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        })
-      }
-      // Never overwrite an existing verified member's saved name simply because
-      // a different name was typed before OTP login. Explicit renames happen
-      // inside the logged-in profile via updateMemberName().
-      const mem = await getMember(memberId)
-      if (mem) mem.isNewMember = isNew
-      return mem
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, path)
-    }
+    const result = await profile('join', {
+      name: name?.trim(),
+      ticket: sessionStorage.japTransfer,
+    })
+    if (!result.uid) throw Error('Valid name required')
+    return result
   }
 
-  async function updateMemberName(memberId, nextName) {
-    if (!memberId || memberId !== identity()) throw new Error('Account mismatch')
-    const displayName = cleanName(nextName, 'राम भक्त')
-    const ref = doc(db, 'japMembers', memberId)
-    await updateDoc(ref, { name: displayName, updatedAt: serverTimestamp() })
-    return getMember(memberId)
+  async function recordMemberCount(id, d, upto) {
+    if (id !== identity()) throw Error('Profile mismatch')
+    return profile('count', { day: d, upto })
   }
 
-  async function recordMemberCount(memberId, d, upto) {
-    const target = Number(upto)
-    if (!memberId || !Number.isSafeInteger(target) || target <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(d)) {
-      throw new Error('Invalid count payload')
-    }
-    const dayRef = doc(db, 'japMembers', memberId, 'days', d)
-    const memberRef = doc(db, 'japMembers', memberId)
-    const globalRef = doc(db, 'counters', 'global')
-    const phase = phaseForDay(d)
-
-    try {
-      await runTransaction(db, async tx => {
-        const [daySnap, memSnap, globalSnap] = await Promise.all([
-          tx.get(dayRef),
-          tx.get(memberRef),
-          tx.get(globalRef),
-        ])
-        if (!memSnap.exists()) throw new Error('Member missing')
-
-        const prevDay = daySnap.exists() ? Number(daySnap.data().count || 0) : 0
-        if (target <= prevDay) return
-        const delta = Math.min(32, target - prevDay)
-        const nextDay = prevDay + delta
-
-        if (daySnap.exists()) {
-          tx.update(dayRef, { count: nextDay, updatedAt: serverTimestamp() })
-        } else {
-          tx.set(dayRef, {
-            memberId,
-            day: d,
-            count: nextDay,
-            phase,
-            updatedAt: serverTimestamp(),
-          })
-        }
-
-        const m = memSnap.data()
-        const incEvent = phase === 'event' ? delta : 0
-        const incPractice = phase === 'practice' ? delta : 0
-        const nextTotal = Number(m.totalJap || 0) + delta
-        const nextMalas = Math.floor(nextTotal / 108)
-        tx.update(memberRef, {
-          totalJap: nextTotal,
-          eventJap: Number(m.eventJap || 0) + incEvent,
-          practiceJap: Number(m.practiceJap || 0) + incPractice,
-          completedMalas: nextMalas,
-          updatedAt: serverTimestamp(),
-        })
-
-        if (globalSnap.exists()) {
-          const g = globalSnap.data()
-          tx.update(globalRef, {
-            eventTotal: Number(g.eventTotal || 0) + incEvent,
-            practiceTotal: Number(g.practiceTotal || 0) + incPractice,
-            updatedAt: serverTimestamp(),
-          })
-        } else {
-          tx.set(globalRef, {
-            eventTotal: incEvent,
-            practiceTotal: incPractice,
-            updatedAt: serverTimestamp(),
-          })
-        }
-      })
-      return await getMember(memberId)
-    } catch (err) {
-      handleFirestoreError(err, OperationType.WRITE, `japMembers/${memberId}/days/${d}`)
-    }
+  async function recheck(container) {
+    const u = auth.currentUser
+    if (!u?.phoneNumber) throw Error('Phone required')
+    return reauthenticateWithPhoneNumber(u, u.phoneNumber, setupRecaptcha(container))
   }
 
-  async function deleteGuestMember(memberId) {
-    if (!/^guest_[a-zA-Z0-9_-]{8,48}$/.test(String(memberId || ''))) return
-    try {
-      const q = query(collection(db, 'japMembers', memberId, 'days'), where('memberId', '==', memberId), limit(365))
-      const snap = await getDocs(q)
-      await Promise.all(snap.docs.map(item => deleteDoc(item.ref)))
-      await deleteDoc(doc(db, 'japMembers', memberId))
-    } catch (err) {
-      handleFirestoreError(err, OperationType.DELETE, `japMembers/${memberId}`)
-    }
+  const updateMemberName = async () => {
+    throw Error('Reauthentication required')
+  }
+
+  const deleteGuestMember = async () => {
+    throw Error('History is protected')
   }
 
   async function getPublicLeaderboard(period = 'all', maxItems = 10) {
@@ -726,6 +641,8 @@ export function login(config, cb, language) {
     mapAuthError,
     readGlobals,
     subscribeGlobals,
+    profile,
+    recheck,
     getMember,
     upsertMember,
     updateMemberName,

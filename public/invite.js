@@ -188,7 +188,7 @@ window.invitation = (() => {
 
   async function render(c, guest = '', opts = {}) {
     await ready
-    if(document.body.dataset.page==='invite' && document.documentElement.lang==='hi'){
+    if(!opts.fullPoster && document.body.dataset.page==='invite' && document.documentElement.lang==='hi'){
       await decoded
       if(cardArt.naturalWidth && organiser.naturalWidth)return personalCard(c,guest,opts.compact)
     }

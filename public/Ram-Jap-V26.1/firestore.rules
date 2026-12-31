@@ -1,0 +1,248 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidPhoneKey(id) {
+      return id is string && id.size() == 10 && id.matches('^[6-9]\\d{9}$');
+    }
+    function isValidGuestKey(id) {
+      return id is string && id.size() >= 14 && id.size() <= 54 && id.matches('^guest_[a-zA-Z0-9_\\-]+$');
+    }
+    function isValidMemberId(id) {
+      return isValidPhoneKey(id) || isValidGuestKey(id);
+    }
+    function isValidDayId(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+    function incoming() {
+      return request.resource.data;
+    }
+    function existing() {
+      return resource.data;
+    }
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+    function isAdmin() {
+      return isSignedIn() && (
+        (request.auth.token.get('email','') == 'rahulsinghkadipur8301@gmail.com' && request.auth.token.get('email_verified',false) == true) ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function ownsJap(id) {
+      return isSignedIn() && isValidMemberId(id) && (
+        (isValidPhoneKey(id) && request.auth.token.get('phone_number','') == '+91' + id) ||
+        (isValidGuestKey(id) && id == 'guest_' + request.auth.uid)
+      );
+    }
+    function inKatha(){
+      return request.time >= timestamp.date(2027,1,22) - duration.value(330,'m')
+        && request.time < timestamp.date(2027,1,31) - duration.value(330,'m');
+    }
+    function isValidCounter(data) {
+      return data.keys().hasAll(['eventTotal', 'practiceTotal', 'updatedAt'])
+        && data.keys().hasOnly(['eventTotal', 'practiceTotal', 'updatedAt'])
+        && data.eventTotal is int && data.eventTotal >= 0 && data.eventTotal <= 1000000000
+        && data.practiceTotal is int && data.practiceTotal >= 0 && data.practiceTotal <= 1000000000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJapMember(data, memberId) {
+      return data.keys().hasAll(['memberId', 'name', 'phone', 'isGuest', 'totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['memberId', 'name', 'phone', 'isGuest', 'totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'createdAt', 'updatedAt'])
+        && data.memberId == memberId
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 70
+        && data.isGuest is bool
+        && (
+          (data.isGuest == true && isValidGuestKey(memberId) && data.phone == '') ||
+          (data.isGuest == false && isValidPhoneKey(memberId) && data.phone == ('+91' + memberId))
+        )
+        && data.totalJap is int && data.totalJap >= 0 && data.totalJap <= 10000000
+        && data.eventJap is int && data.eventJap >= 0 && data.eventJap <= 10000000
+        && data.practiceJap is int && data.practiceJap >= 0 && data.practiceJap <= 10000000
+        && data.completedMalas is int && data.completedMalas >= 0 && data.completedMalas <= 100000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemberDayCount(data, memberId, day) {
+      return data.keys().hasAll(['memberId', 'day', 'count', 'phase', 'updatedAt'])
+        && data.keys().hasOnly(['memberId', 'day', 'count', 'phase', 'updatedAt'])
+        && data.memberId == memberId
+        && data.day == day
+        && data.count is int && data.count >= 0 && data.count <= 600000
+        && data.phase in ['practice', 'event', 'after']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDevotee(data, uid) {
+      return data.keys().hasAll(['uid', 'name', 'isGuest', 'totalJap', 'eventJap', 'practiceJap', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'name', 'isGuest', 'phoneMasked', 'totalJap', 'eventJap', 'practiceJap', 'createdAt', 'updatedAt'])
+        && data.uid == uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 70
+        && data.isGuest is bool
+        && (!('phoneMasked' in data) || (data.phoneMasked is string && data.phoneMasked.size() <= 20))
+        && data.totalJap is int && data.totalJap >= 0 && data.totalJap <= 10000000
+        && data.eventJap is int && data.eventJap >= 0 && data.eventJap <= 10000000
+        && data.practiceJap is int && data.practiceJap >= 0 && data.practiceJap <= 10000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDayCount(data, uid, day) {
+      return data.keys().hasAll(['uid', 'day', 'count', 'phase', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'day', 'count', 'phase', 'updatedAt'])
+        && data.uid == uid
+        && data.day == day
+        && data.count is int && data.count >= 0 && data.count <= 600000
+        && data.phase in ['practice', 'event', 'after']
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll(['kind', 'fullName', 'phone', 'members', 'role', 'status', 'createdAt'])
+        && data.keys().hasOnly(['kind', 'fullName', 'phone', 'members', 'role', 'area', 'notes', 'status', 'createdAt'])
+        && data.kind in ['kalash', 'volunteer']
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 70
+        && data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 && data.phone.matches('^\\+91[6-9]\\d{9}$')
+        && data.members is int && data.members >= 1 && data.members <= 10
+        && data.role is string && data.role.size() <= 32
+        && (!('area' in data) || (data.area is string && data.area.size() <= 120))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 300))
+        && data.status in ['pending', 'confirmed', 'cancelled']
+        && data.createdAt is timestamp;
+    }
+
+    // Admin SDK is the only writer. Client reads of private records go through /api/profile.
+    match /counters/{id} { allow get: if id=='global'; }
+    match /japProfiles/{path=**} { allow read,write: if false; }
+    match /japMembers/{path=**} { allow read,write: if false; }
+    match /devotees/{path=**} { allow read,write: if false; }
+    match /japPhones/{id} { allow read,write: if false; }
+    match /japTransfers/{id} { allow read,write: if false; }
+    match /japReviews/{id} { allow read,write: if false; }
+
+    // Event registrations (Kalash Yatra / Volunteer) — PII isolated, admin-only reads
+    match /registrations/{regId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(regId)
+        && isValidRegistration(incoming())
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && isValidId(regId)
+        && isValidRegistration(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isAdmin() && isValidId(regId);
+    }
+
+    // Public privacy-safe leaderboard (zero phone/email/uid exposure, opt-in consent only)
+    match /publicLeaderboards/{entryId} {
+      allow read, delete: if isAdmin();
+    }
+    match /rankKeys/{uid} {
+      allow get: if isOwner(uid);
+      allow create: if isOwner(uid) && incoming().keys().hasOnly(['key']) && incoming().key.matches('^[a-f0-9-]{36}$');
+    }
+    match /rankOwners/{rank} {
+      allow create: if isSignedIn() && incoming().keys().hasOnly(['uid'])
+        && incoming().uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/rankKeys/$(request.auth.uid)).data.key == rank;
+    }
+    function rankOwner(key){
+      return isSignedIn() && get(/databases/$(database)/documents/rankOwners/$(key)).data.uid == request.auth.uid;
+    }
+    match /publicRanks/{id} { allow read: if true; }
+    // Digital certificates — public exact-ID verification, admin list/revoke only, zero phone/email PII
+    match /certificates/{certId} {
+      allow get: if certId is string && certId.matches('^RNJ-[A-Z0-9-]{8,40}$');
+      allow list: if isAdmin();
+      allow create: if certId is string && certId.matches('^RNJ-[A-Z0-9-]{8,40}$')
+        && incoming().keys().hasAll(['certId', 'displayName', 'totalJap', 'completedMalas', 'milestoneMalas', 'issuedDate', 'verified', 'status', 'createdAt'])
+        && incoming().keys().hasOnly(['certId', 'displayName', 'totalJap', 'completedMalas', 'milestoneMalas', 'issuedDate', 'verified', 'status', 'createdAt'])
+        && incoming().certId == certId
+        && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 70
+        && incoming().totalJap is int && incoming().totalJap >= 0 && incoming().totalJap <= 10000000
+        && incoming().completedMalas is int && incoming().completedMalas >= 0 && incoming().completedMalas <= 100000
+        && incoming().milestoneMalas is int && incoming().milestoneMalas >= 1 && incoming().milestoneMalas <= 100000
+        && incoming().issuedDate is string && incoming().issuedDate.size() <= 40
+        && incoming().verified is bool
+        && incoming().status == 'valid'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status'])
+        && incoming().status == 'revoked';
+      allow delete: if isAdmin();
+    }
+
+    // Privacy-safe public milestone activity feed (zero phone/email PII)
+    match /activityFeed/{feedId} {
+      allow get, list: if true;
+      allow create: if isValidId(feedId)
+        && incoming().keys().hasAll(['displayName', 'milestoneMalas', 'day', 'createdAt'])
+        && incoming().keys().hasOnly(['displayName', 'milestoneMalas', 'day', 'createdAt'])
+        && incoming().displayName is string && incoming().displayName.size() >= 1 && incoming().displayName.size() <= 70
+        && incoming().milestoneMalas is int && incoming().milestoneMalas >= 1 && incoming().milestoneMalas <= 100000
+        && incoming().day is string && (incoming().day == '' || isValidDayId(incoming().day))
+        && incoming().createdAt == request.time;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // Anonymous presence heartbeats (random sessionId only, zero PII)
+    match /presence/{sessionId} {
+      allow get, list: if true;
+      allow create, update: if isValidId(sessionId)
+        && incoming().keys().hasAll(['sessionId', 'page', 'lastSeenMs', 'updatedAt'])
+        && incoming().keys().hasOnly(['sessionId', 'page', 'lastSeenMs', 'updatedAt'])
+        && incoming().sessionId == sessionId
+        && incoming().page is string && incoming().page.size() >= 1 && incoming().page.size() <= 16
+        && incoming().lastSeenMs is int && incoming().lastSeenMs >= 0
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Public announcements (admin-managed CRUD)
+    match /announcements/{annId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && incoming().keys().hasAll(['title', 'body', 'active', 'createdAt'])
+        && incoming().keys().hasOnly(['title', 'body', 'active', 'createdAt'])
+        && incoming().title is string && incoming().title.size() >= 1 && incoming().title.size() <= 120
+        && incoming().body is string && incoming().body.size() >= 1 && incoming().body.size() <= 500
+        && incoming().active is bool
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
+    // Immutable admin audit log
+    match /auditLogs/{logId} {
+      allow get, list: if isAdmin();
+      allow create: if isAdmin()
+        && incoming().keys().hasAll(['action', 'detail', 'actorEmail', 'createdAt'])
+        && incoming().keys().hasOnly(['action', 'detail', 'actorEmail', 'createdAt'])
+        && incoming().action is string && incoming().action.size() >= 1 && incoming().action.size() <= 80
+        && incoming().detail is string && incoming().detail.size() <= 240
+        && incoming().actorEmail is string && incoming().actorEmail.size() <= 120
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // Admin allowlist docs (server/console managed only)
+    match /admins/{uid} {
+      allow read, write: if false;
+    }
+  }
+}

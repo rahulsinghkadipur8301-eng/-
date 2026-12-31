@@ -21,18 +21,19 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="lotus.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon180.png">
-<link rel="preload" as="image" href="rudraksha.webp">
-<link rel="preload" as="image" href="dawn.webp">
-<link rel="preload" as="image" href="parivar.webp">
-<link rel="preload" as="image" href="poster.webp">
-<link rel="preload" as="image" href="portrait.webp">
-<link rel="stylesheet" href="jap.css">
-<link rel="stylesheet" href="common.css">
-<link rel="stylesheet" href="v17.css">
+<link rel="preload" as="image" href="ramkatha-banner.webp">
+
+
+
 <script src="language.js"></script>
-<link rel="stylesheet" href="darshan.css">
+
+<meta name="ram-voice" content="ram-e7851087b04f.wav">
+<link rel="stylesheet" href="aarti24.css">
+<link rel="stylesheet" href="sadhana.css">
+<link rel="stylesheet" href="Jap-Width.css">
 </head>
 <body>
+<script>if(location.protocol!=='file:'&&!/[?&](preview|screen)(=|&|$)/.test(location.search))document.documentElement.classList.add('sadhanaWaiting')</script>
 <main>
   <div class="art" aria-hidden="true"></div>
   <header>
@@ -70,7 +71,7 @@
   <button id="tap" type="button" data-testid="tap-button">जप करें</button>
   <div id="note" role="status">कहीं भी टैप करें · एक जाप</div>
   <nav aria-label="जप विकल्प" class="v17-jap-nav3">
-    <button id="history" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17Q5 10 12 3Q19 10 12 17ZM12 19Q2 18 3 8Q7 9 9 12M12 19Q22 18 21 8Q17 9 15 12M1 14Q2 21 12 20Q22 21 23 14"/></svg><span>मेरा जप</span></button>
+    <button id="history" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17Q5 10 12 3Q19 10 12 17ZM12 19Q2 18 3 8Q7 9 9 12M12 19Q22 18 21 8Q17 9 15 12M1 14Q2 21 12 20Q22 21 23 14"/></svg><span>मेरी साधना</span></button>
     <button id="pledge" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 3L9 11L6 14L4 12L1 16L6 21L9 18L8 17L12 14L16 17L15 18L18 21L23 16L20 12L18 14L15 11L13 3L12 2L11 3M12 2V14M6 14L8 17M18 14L16 17"/></svg><span>संकल्प</span></button>
     <button id="share" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7 15.4 6.3M8.6 13.3 15.4 17.7"/></svg><span>शेयर करें</span></button>
   </nav>
@@ -95,6 +96,7 @@
 <script src="pledge.js"></script>
 <script src="challenge.js"></script>
 <script src="platform.js"></script>
+<script src="sadhana.js"></script>
 <script src="client.js" defer></script>
 </body>
 </html>

@@ -7,7 +7,7 @@
     gallery: tr('तस्वीरें', 'फोटो', 'Photos'),
     seva: tr('जनसेवा', 'जनसेवा', 'Service'),
     contact: tr('संपर्क', 'संपर्क', 'Contact'),
-    admin: tr('एडमिन', 'अॅडमिन', 'Admin'),
+    admin: 'Restricted Access',
     brand: tr('अमित दुबे', 'अमित दुबे', 'Amit Dube'),
     menu: tr('मेनू', 'मेनू', 'Menu'),
   }

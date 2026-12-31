@@ -1,0 +1,312 @@
+{
+  "firestore.rules": {
+    "before": [
+      "501d6aae2b76a12438c8e9d1da929478541549a00d17955f6d6d0c573fadfaf8"
+    ],
+    "after": "93b7d579cd1a388fa25a113d146c276abfdf795e231c882352a8a5540a953fac",
+    "stage": "admin"
+  },
+  "panel-login.js": {
+    "before": [
+      null
+    ],
+    "after": "46c091ca84bf728835c1b482ae2f6f6d58dd12cb8832b4bb6727921f6f804359",
+    "stage": "admin"
+  },
+  "panel-owner.mjs": {
+    "before": [
+      null
+    ],
+    "after": "e1a51f8e7a2548827184821fb1b5318ec3124fed242668139dd269ccf9444466",
+    "stage": "admin"
+  },
+  "panel-ui.js": {
+    "before": [
+      null
+    ],
+    "after": "6742aee744e2d7b3f7b1e4a96cb9bbd3cb1f27bb432215f13d7ea6615fce6f60",
+    "stage": "admin"
+  },
+  "panel.mjs": {
+    "before": [
+      null
+    ],
+    "after": "804a47794fabaa46f51db80ccf10d8321b5223785455b2089d68418be508ea51",
+    "stage": "admin"
+  },
+  "public/aarti24.css": {
+    "before": [
+      null,
+      "a5b7be730d00871e3a7790257fdd9bafbabda5bc7b8c715d6bf8ac8fcc1307b2"
+    ],
+    "after": "a5b7be730d00871e3a7790257fdd9bafbabda5bc7b8c715d6bf8ac8fcc1307b2",
+    "stage": "ui"
+  },
+  "public/admin.css": {
+    "before": [
+      null
+    ],
+    "after": "f93ea3da5bcea3e5db3a4a661035fbad876015a8f0445bbe3424f152d0e9e551",
+    "stage": "admin"
+  },
+  "public/admin.html": {
+    "before": [
+      "e42457e74196d90d3f70faf20fb16080abfce42ad0f55de2c612b4de2d0732d3"
+    ],
+    "after": "9a20a02b552bcb8b743d119353006d131981fcea4d4881f29b95bd6c2a9d1b96",
+    "stage": "admin"
+  },
+  "public/admin.js": {
+    "before": [
+      "22e9d4a4b7798fdabe046bf00b8440572da8aaa3b1b46f1c3b7b628c7466b2fc"
+    ],
+    "after": "7f8e1333c7d3ad7701252281faa3c817e1da80bf17aee2c53374fd3d55858676",
+    "stage": "admin"
+  },
+  "public/bead-0.png": {
+    "before": [
+      null,
+      "e435e3501c6666ae4282f12a0ce97541f611e0a902e6b16f853ccba5524e4aab"
+    ],
+    "after": "e435e3501c6666ae4282f12a0ce97541f611e0a902e6b16f853ccba5524e4aab",
+    "stage": "ui"
+  },
+  "public/bead-1.png": {
+    "before": [
+      null,
+      "e49d808b692f22bd15e6829ed1094c98b605075a3b3103cc6feb14cf95e57669"
+    ],
+    "after": "e49d808b692f22bd15e6829ed1094c98b605075a3b3103cc6feb14cf95e57669",
+    "stage": "ui"
+  },
+  "public/bead-2.png": {
+    "before": [
+      null,
+      "5f65878f675a55dda696e665763be34110da9237941e7fcb4af536da24ab163f"
+    ],
+    "after": "5f65878f675a55dda696e665763be34110da9237941e7fcb4af536da24ab163f",
+    "stage": "ui"
+  },
+  "public/card22.webp": {
+    "before": [
+      "4fcecccbc93b0e7330e6350304328a03dc5a0ee76320477cb7a338a7f1176ea4"
+    ],
+    "after": "4fcecccbc93b0e7330e6350304328a03dc5a0ee76320477cb7a338a7f1176ea4",
+    "stage": "ui"
+  },
+  "public/client.js": {
+    "before": [
+      "6c8ef832c89dc5e60420b1af4720cc506c394de11dec45163cd653f5525638f5",
+      "7c084bc6941ac8bdc5f03ab80702c7209d4f102ffaf4f82175297a857ec9cb3b",
+      "f5d869affe19cd0896195c10c600fe9ec7e6fdff8f1cd0e348b2cfba0eb7c7c6",
+      "58d5fde476fc44dd0389488471e35038a4e7a812f91142a90849f3a6b5729db9"
+    ],
+    "after": "f5d869affe19cd0896195c10c600fe9ec7e6fdff8f1cd0e348b2cfba0eb7c7c6",
+    "stage": "ui"
+  },
+  "public/common.css": {
+    "before": [
+      "2693da54caac7af1ab063164cd764fea1d36a7fb0492fc401471144a1251e3cd"
+    ],
+    "after": "2693da54caac7af1ab063164cd764fea1d36a7fb0492fc401471144a1251e3cd",
+    "stage": "ui"
+  },
+  "public/darshan.css": {
+    "before": [
+      "a26053e5ebf71725814130865a6469e9358a1e889ac5f1e3d190c8386b6ee932",
+      "d6a2ccf195538ac307e3d544c517704334d0e4a8f1c478b22079872fb4482fe4"
+    ],
+    "after": "a26053e5ebf71725814130865a6469e9358a1e889ac5f1e3d190c8386b6ee932",
+    "stage": "ui"
+  },
+  "public/home.js": {
+    "before": [
+      "f58d14a3b91b429e939b5e8be53262836f6068f1968631462eef2c6dafd5d9e0"
+    ],
+    "after": "7058a3c93d97eb24ec8f349453f8701d8c5a47d66a349b0ae0045fa7980ae8c4",
+    "stage": "admin"
+  },
+  "public/invite.css": {
+    "before": [
+      "f05619ed1c84722eabd7ffe674429b07014e32e8369b2b6b3e38a6a97bd3f595"
+    ],
+    "after": "f05619ed1c84722eabd7ffe674429b07014e32e8369b2b6b3e38a6a97bd3f595",
+    "stage": "ui"
+  },
+  "public/invite.html": {
+    "before": [
+      "cf154efaed93094597832eb8ea66e9240a6f609bb3720c409a9e8c989d16daaa",
+      "356fa61c368ac759deaf903d8549bd6b2d13ed4e816d1b4c984db6eae4a3b765"
+    ],
+    "after": "cf154efaed93094597832eb8ea66e9240a6f609bb3720c409a9e8c989d16daaa",
+    "stage": "ui"
+  },
+  "public/invite.js": {
+    "before": [
+      "dd8ebb43261fb924f0c4db6cae2166c4216e229c9049a7839bc44e30bf69c4e8",
+      "9091cc9684aae37aad4c7fcd21d9bba9caa5e3c48a2c01fcf0fde791ec0ba81a"
+    ],
+    "after": "dd8ebb43261fb924f0c4db6cae2166c4216e229c9049a7839bc44e30bf69c4e8",
+    "stage": "ui"
+  },
+  "public/jap.css": {
+    "before": [
+      "39d4a0b45d19ad1127ce1b3fb153202a1fda3aa282ffe9fc74c3abfe913f23bd"
+    ],
+    "after": "39d4a0b45d19ad1127ce1b3fb153202a1fda3aa282ffe9fc74c3abfe913f23bd",
+    "stage": "ui"
+  },
+  "public/jap.html": {
+    "before": [
+      "90a1ce98bbe431fc220817d8f53d6a94ac82f9574266ade49de3a1195ddab7ed",
+      "815968127d5116fd175169f0203134c15ebc93a59bc353f10530bccbcf8938ae",
+      "64aa4ab3f40371bbe99d20de0c3fa0aee6074ab45543ab0ad3b93c56400ec08b",
+      "369841ad0227f8f732431b83efbfd049b4d528ee1a4a569afdaa37d8f649a0e3"
+    ],
+    "after": "64aa4ab3f40371bbe99d20de0c3fa0aee6074ab45543ab0ad3b93c56400ec08b",
+    "stage": "ui"
+  },
+  "public/katha-art.webp": {
+    "before": [
+      null,
+      "c9a11ecd7116d3096e15a484fef94ccee97986d52957eaae229cd68e569fa1d3"
+    ],
+    "after": "c9a11ecd7116d3096e15a484fef94ccee97986d52957eaae229cd68e569fa1d3",
+    "stage": "ui"
+  },
+  "public/mala.js": {
+    "before": [
+      "f4f0bcd6908e573339cea3358704ba4913615cba4e8fba4e6d08123dad2d5df9",
+      "19e7febc4014ee9f2e884b6666d4b6c63a3d62dfc7369d01b4619a916944b4f6"
+    ],
+    "after": "19e7febc4014ee9f2e884b6666d4b6c63a3d62dfc7369d01b4619a916944b4f6",
+    "stage": "ui"
+  },
+  "public/platform.js": {
+    "before": [
+      "39d13d63e8b3cb5758bc382eb09a4a4ebcd59f03faf7727a67748b16674496a0",
+      "041a722ab0d3be3d397408d4ea1fec06df76d59ddf9e7cc4d46344b11e3f214d"
+    ],
+    "after": "39d13d63e8b3cb5758bc382eb09a4a4ebcd59f03faf7727a67748b16674496a0",
+    "stage": "ui"
+  },
+  "public/pledge.js": {
+    "before": [
+      "46079e6c4b377db4f0b43fac4537b8566053bb0144717d144e542f28650f88aa",
+      "ba24bbffe81ebbf98ed6c022003c10d3aea6f29b169ec406c67cba73782227e3",
+      "4811ac2a42f39531179fe1cc29a5b7b30bc0f27d2a5883416c47390648f15288"
+    ],
+    "after": "ba24bbffe81ebbf98ed6c022003c10d3aea6f29b169ec406c67cba73782227e3",
+    "stage": "ui"
+  },
+  "public/portrait.webp": {
+    "before": [
+      "660b115a3d01826e589d3ef2ff3c57b3d32bb045e16d1aa014b2118c082fa7f9"
+    ],
+    "after": "660b115a3d01826e589d3ef2ff3c57b3d32bb045e16d1aa014b2118c082fa7f9",
+    "stage": "ui"
+  },
+  "public/poster.webp": {
+    "before": [
+      "1855b184222876c7d447c8f30b045a20ce2cd88ab8751eed6b96b46e1e0dc290"
+    ],
+    "after": "1855b184222876c7d447c8f30b045a20ce2cd88ab8751eed6b96b46e1e0dc290",
+    "stage": "ui"
+  },
+  "public/qr.js": {
+    "before": [
+      "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780"
+    ],
+    "after": "18ae399f81182bc9de916e9c77b195df20cc58d6f2d55a62b085a299f1bf1780",
+    "stage": "ui"
+  },
+  "public/rajan-original-5bb44421.png": {
+    "before": [
+      "5bb44421c3b75b81019f30deabdf058303343541540bcbaf8068597d6a4114db",
+      null
+    ],
+    "after": "5bb44421c3b75b81019f30deabdf058303343541540bcbaf8068597d6a4114db",
+    "stage": "ui"
+  },
+  "public/ram-e7851087b04f.wav": {
+    "before": [
+      null,
+      "e7851087b04fed05dc61e05c42faeeaf968b0eac14e40953f339d2b29dbdc82a"
+    ],
+    "after": "e7851087b04fed05dc61e05c42faeeaf968b0eac14e40953f339d2b29dbdc82a",
+    "stage": "ui"
+  },
+  "public/ramkatha-banner.webp": {
+    "before": [
+      null,
+      "edad7ee7fefedc0257def5d4b3b5915562a73b21ddaec376e325d500f1af792e"
+    ],
+    "after": "edad7ee7fefedc0257def5d4b3b5915562a73b21ddaec376e325d500f1af792e",
+    "stage": "ui"
+  },
+  "public/ramkatha.html": {
+    "before": [
+      "b52a8b5f4132b2cd746034527cb03424a1358ab2011b0bd8fdfb1af6fc7c775c",
+      "5f1db00ce2a6beab5a1b9fc2dad8313000b3a2e9b8acafdd81dc82e2ccf159fa"
+    ],
+    "after": "b52a8b5f4132b2cd746034527cb03424a1358ab2011b0bd8fdfb1af6fc7c775c",
+    "stage": "ui"
+  },
+  "public/ramkatha.js": {
+    "before": [
+      "b0ef625745be8584ad223e154faee095d9dabdc9d4fce3e7faa9b730e4b6f9c1",
+      "75845b3737afdce94929f58bb812a84373f328375a222511ad3ecc535158afcf"
+    ],
+    "after": "b0ef625745be8584ad223e154faee095d9dabdc9d4fce3e7faa9b730e4b6f9c1",
+    "stage": "ui"
+  },
+  "public/site-nav.js": {
+    "before": [
+      "7ebba40719cd7e799f4e03a4333f3536754c5f14f5fcb8eca68f51ffd31f7254"
+    ],
+    "after": "62c357f9ba359ea52afd56ff65ff4580b27bcff49e75a98538e6011f312b3324",
+    "stage": "admin"
+  },
+  "public/ui-poster-art.png": {
+    "before": [
+      "78674c88abcd3adf0cda490ac5335eb37fa66bde98036b5f9f66f4400d14a024"
+    ],
+    "after": "78674c88abcd3adf0cda490ac5335eb37fa66bde98036b5f9f66f4400d14a024",
+    "stage": "ui"
+  },
+  "public/v17-ui.js": {
+    "before": [
+      "a87c4f545e828eea4970ce2cfe8cd85f89c1c6fda718a0d005799c4eaba2548a"
+    ],
+    "after": "bde3043b1c7a51ad21f3e59434d38973c25115208099fc78f8bc07c66af22d15",
+    "stage": "admin"
+  },
+  "public/v17.css": {
+    "before": [
+      "3a69a461ab42c97dd78458fe8b93d47927160999846e9837badc41907d6343d7"
+    ],
+    "after": "3a69a461ab42c97dd78458fe8b93d47927160999846e9837badc41907d6343d7",
+    "stage": "ui"
+  },
+  "server.mjs": {
+    "before": [
+      "f49d4aa166b8366a31ec7d154f65bc57d65ea7bc239453b088b3a1927403ce08"
+    ],
+    "after": "0c74af554f22a49bfcc3ede155351a1c78499d599f1aa1263abfeed5cf44e3ce",
+    "stage": "admin"
+  },
+  "test-panel-data.mjs": {
+    "before": [
+      null
+    ],
+    "after": "8746c70648cc82070089d5d35479090c651aabb0fec514114736fde26f463d00",
+    "stage": "admin"
+  },
+  "test-panel.mjs": {
+    "before": [
+      null
+    ],
+    "after": "26246127f655897423a5540a670165da3fb9867fb810d13427a6bb9a1257158e",
+    "stage": "admin"
+  }
+}

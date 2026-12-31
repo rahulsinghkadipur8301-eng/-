@@ -8,14 +8,26 @@
    const inner=idx>=OUTER
    const pair=idx%OUTER
    const theta=pair*Math.PI/27
-   const r=inner?225:261.5
+   const r=inner?223:262
    return {
      x:50+r*Math.sin(theta)/5.7,
      y:50-r*Math.cos(theta)/5.7,
      theta,
      outer:!inner,
-     width:inner?4.28:4.98
+     width:inner?4.12:4.94
    }
+ }
+ // Four matching wicks, positioned relative to the artwork.
+ if (!location.search.includes('screen')) {
+   const lights=document.createElement('span')
+   lights.className='aartiLights'
+   lights.setAttribute('aria-hidden','true')
+   for(const x of [3.33,10.45,90.68,97.62]){
+     const flame=document.createElement('i')
+     flame.style.left=x+'%'
+     lights.append(flame)
+   }
+   ring.after(lights)
  }
  const list=Array.from({length:TOTAL},(_,i)=>{
    const p=beadPos(i)
@@ -23,7 +35,7 @@
    el.className='grain '+(p.outer?'outer':'inner')
    el.dataset.ring=p.outer?'outer':'inner'
    el.ariaHidden='true'
-   el.style.cssText='left:'+p.x.toFixed(3)+'%;top:'+p.y.toFixed(3)+'%;width:'+p.width+'%;--turn:'+((i*31)%65-32)+'deg'
+   el.style.cssText='left:'+p.x.toFixed(3)+'%;top:'+p.y.toFixed(3)+'%;width:'+p.width+'%;--angle:'+(i%54*360/54)+'deg;--turn:'+((i*31)%65-32)+'deg'
    ring.append(el);return el
  })
  ring.dataset.outerBeads=String(OUTER)
@@ -42,6 +54,8 @@
      dot.style.cssText='left:'+a+'%;top:'+b+'%;--dx:'+Math.sin(angle)*(12+i%5*5)+'px;--dy:'+(-Math.cos(angle)*(12+i%5*5)-6)+'px;animation-delay:'+i*8+'ms'
      burst.append(dot)
    }
+   const old=ring.querySelectorAll('.sparkBurst')
+   if(old.length>=3)old[0].remove()
    ring.append(burst)
    setTimeout(()=>burst.remove(),1280)
  }

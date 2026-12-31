@@ -726,7 +726,8 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
       (!isStandalone
         ? '<button type="button" data-action="install">' + mIco.install + '<span>' + tr('ऐप इंस्टॉल करें', 'अॅप इंस्टॉल करा', 'Install app') + '</span>' + mIco.chev + '</button>'
         : '') +
-    '</div>' +
+      '<a href="/admin.html" class="panelEntry" style="display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none;min-height:44px"><svg aria-hidden="true" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3M12 14v3"/></svg><span>Restricted Access</span></a>' +
+      '</div>' +
     '<a href="jap.html" class="v17-menu-jap">' +
       '<span class="v17-flourish" aria-hidden="true">~</span>' +
       mIco.mala +

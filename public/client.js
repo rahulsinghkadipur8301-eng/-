@@ -15,7 +15,7 @@ let offset = 0
 let busy = false
 let last = -500
 let sound = false
-let ctx = null
+
 let error = ''
 let apiMode = 'auto'
 let unsubGlobals = null
@@ -48,6 +48,197 @@ const read = () => {
     return {}
   }
 }
+
+let restoring = !local && !led
+let restoreFailed = false
+let changes = Promise.resolve()
+let currentProfileLoad = null
+const storeKey = uid => uid + ':' + device
+
+function idb(uid, update) {
+  return new Promise((resolve, reject) => {
+    if (!('indexedDB' in window)) return reject(Error('no-idb'))
+    const open = indexedDB.open('jap-v261', 1)
+    open.onupgradeneeded = () => open.result.createObjectStore('users')
+    open.onerror = () => reject(open.error)
+    open.onsuccess = () => {
+      const db = open.result
+      const tx = db.transaction('users', 'readwrite')
+      const store = tx.objectStore('users')
+      const key = storeKey(uid)
+      const get = store.get(key)
+      let row
+      get.onsuccess = () => {
+        row = get.result || { queue: {} }
+        if (update) {
+          update(row)
+          store.put(row, key)
+        }
+      }
+      tx.oncomplete = () => {
+        db.close()
+        resolve(row)
+      }
+      tx.onabort = () => {
+        db.close()
+        reject(tx.error)
+      }
+    }
+  })
+}
+
+function cacheProfile(mem) {
+  if (!mem?.uid) return
+  return idb(mem.uid, row => {
+    if (!row.profile || Number(mem.totalJap || 0) >= Number(row.profile.totalJap || 0)) {
+      row.profile = mem
+    }
+  }).catch(() => {})
+}
+window.cacheJapProfile = cacheProfile
+window.japPendingChanges = () => changes
+
+function askNameInApp() {
+  return new Promise(resolve => {
+    modal(
+      '<h2>' + t('आपका पूरा नाम', 'तुमचे पूर्ण नाव', 'Your full name') + '</h2>' +
+      '<p class="v17-dlg-sub">' + t('आपकी साधना को सुरक्षित रखने के लिए अपना नाम दर्ज करें।', 'तुमची साधना जतन करण्यासाठी नाव लिहा.', 'Enter your name to save your Sadhana profile.') + '</p>' +
+      '<input id="v261NameInput" type="text" maxlength="70" autocomplete="name" placeholder="' + t('पूरा नाम', 'पूर्ण नाव', 'Full name') + '" style="width:100%;padding:12px;border-radius:12px;border:1px solid #d9a4417a;background:#2b0414;color:#fff2cc;margin:10px 0">' +
+      '<button type="button" id="v261NameSave" class="primary" style="width:100%">' + t('आगे बढ़ें', 'पुढे जा', 'Continue') + '</button>'
+    )
+    const dlg = $('dialog')
+    const input = $('#v261NameInput')
+    const btn = $('#v261NameSave')
+    let done = false
+    const finish = val => {
+      if (done) return
+      done = true
+      resolve(val)
+    }
+    if (btn) {
+      btn.onclick = () => {
+        const val = String(input?.value || '').trim()
+        if (val.length < 2) return input?.focus()
+        dlg?.close()
+        finish(val)
+      }
+    }
+    dlg?.addEventListener('close', () => finish(''), { once: true })
+    input?.focus()
+  })
+}
+
+async function adopt(mem) {
+  if (!mem?.uid || auth?.identity() !== mem.uid) return
+  const row = await idb(mem.uid).catch(() => null)
+  if (auth.identity() !== mem.uid) return
+  memberId = mem.uid
+  if (row?.profile?.totalJap > mem.totalJap) mem = row.profile
+  person = mem
+  const q = read()
+  const legacyId = mem.guest ? 'guest_' + memberId : auth.currentUser()?.phoneNumber?.slice(3)
+  const oldKey = 'queue-' + legacyId
+  if (mem.legacyImported && legacyId && localStorage.getItem(oldKey) && !localStorage.getItem('migrated:' + memberId)) {
+    try {
+      const before = JSON.parse(localStorage.getItem(oldKey))
+      for (const [k, n] of Object.entries(before)) {
+        if (
+          /^\d{4}-\d{2}-\d{2}$/.test(k) &&
+          Number.isSafeInteger(n) &&
+          n > 0 &&
+          n <= 600000 &&
+          k <= day() &&
+          k >= new Date(mem.createdAt - 86400000).toISOString().slice(0, 10)
+        ) {
+          q[k] = Math.max(q[k] || 0, (mem.acks?.[k] || 0) + Math.max(0, n - (mem.days?.[k] || 0)))
+        }
+      }
+      localStorage.setItem(cache(), JSON.stringify(q))
+      await idb(memberId, r => {
+        Object.assign(r.queue, q)
+      })
+      localStorage.setItem('migrated:' + memberId, '1')
+      localStorage.removeItem(oldKey)
+    } catch {}
+  }
+  if (auth.identity() !== mem.uid) return
+  for (const [k, n] of Object.entries(row?.queue || {})) q[k] = Math.max(q[k] || 0, n)
+  localStorage.setItem(cache(), JSON.stringify(q))
+  localStorage.jaiMemberId = memberId
+  const pref = mem.prefs || {}
+  localStorage.removeItem('jaiMemberPhone')
+  localStorage.removeItem('jaiMemberName')
+  if (pref.goal) localStorage.setItem('sankalp-daily-v1:' + cache(), String(pref.goal))
+  if (typeof pref.vibration === 'boolean') localStorage.setItem('jaiVibeEnabled', pref.vibration ? '1' : '0')
+  if (pref.sankalp) {
+    localStorage.setItem('jaiPersonalSankalp:' + memberId, JSON.stringify({ targetMalas: pref.sankalp, startSum: pref.startSum || 0 }))
+  }
+  if (pref.language && pref.language !== lang && localStorage.language !== pref.language) {
+    localStorage.language = pref.language
+    location.reload()
+    return
+  }
+  await cacheProfile(mem)
+  restoreFailed = false
+  paint()
+}
+
+window.saveJapPrefs = async prefs => {
+  if (local || !person?.uid) return false
+  const uid = memberId
+  try {
+    const res = await auth.profile('settings', { prefs })
+    if (uid !== memberId || !person) return false
+    person.prefs = res.prefs
+    await cacheProfile(person)
+    return true
+  } catch {
+    return false
+  }
+}
+
+window.flushGuest = async () => {
+  if (!person?.guest || local) return
+  await changes
+  for (let i = 0; i < 100 && my().pending; i++) {
+    if (busy) {
+      await new Promise(r => setTimeout(r, 150))
+      continue
+    }
+    await runSyncLocked()
+    if (!online) break
+  }
+  if (my().pending) throw Error('Pending Jap')
+}
+
+async function restoreUser() {
+  if (!auth?.identity() || local || led) return
+  if (currentProfileLoad) return currentProfileLoad
+  const uid = auth.identity()
+  restoring = true
+  currentProfileLoad = (async () => {
+    try {
+      let mem = await auth.getMember(uid)
+      if (mem?.needsName) {
+        const name = await askNameInApp()
+        if (!name) throw Error('Name required')
+        mem = await auth.profile('join', { name, ticket: sessionStorage.japTransfer })
+      }
+      if (!mem?.uid) throw Error('Profile unavailable')
+      await adopt(mem)
+    } catch {
+      const saved = await idb(uid).catch(() => null)
+      if (!navigator.onLine && saved?.profile && uid === auth.identity()) await adopt(saved.profile)
+      else restoreFailed = !!auth.identity()
+    } finally {
+      restoring = false
+      currentProfileLoad = null
+      paint()
+    }
+  })()
+  return currentProfileLoad
+}
+
 const day = () => new Date(Date.now() + offset + 19800000).toISOString().slice(0, 10)
 const phase = d => (d < '2027-01-22' ? 'practice' : d <= '2027-01-30' ? 'event' : 'after')
 const phaseLabel = p =>
@@ -86,7 +277,7 @@ const setNavText = (sel, txt) => {
 setNavText('#history span', historyLabel)
 setNavText('#leaders span', t('टॉप राम भक्त', 'टॉप राम भक्त', 'Leaders'))
 setNavText('#pledge span', t('संकल्प', 'संकल्प', 'Goal'))
-setNavText('#share span', t('शेयर करें', 'शेअर करा', 'Share'))
+setNavText('#share span', t('साझा करें', 'शेअर करा', 'Share'))
 $('dialog form[method="dialog"] button')?.setAttribute('aria-label', t('बंद करें', 'बंद करा', 'Close'))
 
 // Decorate #tap into a bigger circular glowing medallion with animated Rudraksha-lotus SVG emblem
@@ -250,6 +441,7 @@ function maybeCelebrateGoal(eventTotal) {
 }
 
 function paint() {
+  document.documentElement.classList.toggle('sadhanaWaiting', restoring && !local && !led)
   const { sum, pending } = my()
   const currentDay = day()
   const currentPhase = phase(currentDay)
@@ -528,6 +720,7 @@ async function runSyncLocked() {
           if (updated && person && updated.memberId===memberId) {
             const prevMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
             person = updated
+            cacheProfile(person)
             const nextMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
             if (window.japPlatform?.getLeaderboardConsent?.() && auth.upsertLeaderboardEntry) {
               auth.upsertLeaderboardEntry(memberId, {
@@ -614,26 +807,21 @@ function count(evtOrX, maybeY) {
   const nextSum = my().sum
   dismissFirstTimeGuide()
   document.querySelector('.v19-resume-banner')?.remove()
+  if (memberId && !local) {
+    const savedDay = d
+    const savedVal = queue[d]
+    changes = changes.then(() => idb(memberId, row => { row.queue[savedDay] = savedVal })).catch(() => {})
+  }
   window.japPlatform?.idbPutDay?.(d, queue[d])
   paint()
   spawnFloatingRam(fx, fy)
   if (nextSum > 0 && nextSum % 108 === 0) {
     spawnMalaCelebration(() => showMalaCompleteModal(Math.floor(nextSum / 108)))
   }
-  navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
-  if (sound) {
-    try {
-      ctx ??= new AudioContext()
-      const o = ctx.createOscillator()
-      const g = ctx.createGain()
-      o.frequency.value = nextSum % 108 ? 540 : 820
-      g.gain.value = 0.05
-      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4)
-      o.connect(g).connect(ctx.destination)
-      o.start()
-      o.stop(ctx.currentTime + 0.45)
-    } catch {}
+  if (localStorage.getItem('jaiVibeEnabled') !== '0') {
+    navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
   }
+  if (sound) ramVoice.play()
   if (!local && online) sync()
 }
 
@@ -665,14 +853,58 @@ const bindSanctumTap = () => {
 }
 bindSanctumTap()
 
-if ($('#sound')) {
-  $('#sound').onclick = () => {
-    sound = !sound
-    $('#sound').setAttribute('aria-pressed', String(sound))
-    $('#waves')?.setAttribute('d', sound ? 'M16 8Q20 12 16 16M19 5Q26 12 19 19' : 'M16 9L22 15M16 15L22 9')
-  }
-}
-
+// Use the same recorded, pre-mixed word for each accepted Jap. No speech engine or microphone.
+const ramVoice = (() => {
+ const btn=$('#sound')
+ const url=document.querySelector('meta[name="ram-voice"]')?.content
+ let audio, timer, epoch=0
+ // Load complete PCM data from the same-origin PWA cache before the first gesture.
+ // A blob URL allows the media element to seek locally without HTTP range requests.
+ let playable = url
+ if (btn && url && !led) {
+   fetch(url).then(async response=>{
+     if (!response.ok) return
+     const bytes = await response.arrayBuffer()
+     if (new DataView(bytes).getUint32(0)!==0x52494646) return
+     playable = URL.createObjectURL(new Blob([bytes],{type:'audio/wav'}))
+   }).catch(()=>{}) // the original URL remains usable
+ }
+ function set(on){
+   sound=on;epoch++
+   btn?.setAttribute('aria-pressed',String(on))
+   btn?.setAttribute('aria-label',on?t('आवाज़ बंद करें','आवाज बंद करा','Mute'):t('आवाज़ चालू करें','आवाज सुरू करा','Enable sound'))
+   $('#waves')?.setAttribute('d',on?'M16 8Q20 12 16 16M19 5Q26 12 19 19':'M16 9L22 15M16 15L22 9')
+   if(!on&&audio){audio.pause();try{audio.currentTime=0}catch{}}
+ }
+ function fail(){
+   set(false)
+   let msg=$('#ramSoundHelp')
+   if(!msg){msg=document.createElement('div');msg.id='ramSoundHelp';msg.setAttribute('role','status');document.body.appendChild(msg)}
+   msg.textContent=t('राम की रिकॉर्डिंग अभी उपलब्ध नहीं है।','राम ध्वनिमुद्रण उपलब्ध नाही.','The Ram recording is unavailable.')
+   msg.hidden=false;clearTimeout(timer);timer=setTimeout(()=>msg.hidden=true,3200)
+ }
+ if(btn)btn.onclick=()=>{
+  if(sound)return set(false)
+  if(!url)return fail()
+  try{
+    if(!audio){audio=new Audio();audio.preload='auto';audio.setAttribute('playsinline','');audio.src=playable;audio.load()}
+    else if(audio.error || audio.src!==playable){audio.src=playable;audio.load()}
+    set(true)
+  }catch{fail()}
+ }
+ function play(){
+  if(!sound||!audio)return
+  const id=++epoch
+  try{
+   // Reuse one media element. Fast taps restart the word instead of queuing a long echo tail.
+   if(audio.readyState)audio.currentTime=0
+   audio.play()?.catch(err=>{if(epoch===id&&err.name!=='AbortError')fail()})
+  }catch{fail()}
+ }
+ window.addEventListener('pagehide',()=>set(false))
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)set(false)})
+ return {play}
+})()
 function confirmSignOut(pending) {
   modal(
     '<h2>' + t('लॉग आउट करें?', 'बाहेर पडण्याची खात्री', 'Confirm sign out') + '</h2>' +
@@ -709,6 +941,7 @@ if ($('#leaders')) {
 if ($('#history')) {
   $('#history').onclick = () => {
     if (!person) return enter()
+    if (typeof window.openSadhana === 'function') return window.openSadhana()
     if (window.japPlatform?.openDashboard) {
       return window.japPlatform.openDashboard({
         modal,
@@ -951,7 +1184,12 @@ async function initializeJap() {
       }
       if (c.apiKey && c.projectId) {
         const next=(await import('./jap-auth.js')).login(c,()=>{
-          if(auth && person && !local && memberId!==auth.identity()){memberId='';person=null;paint()}
+          if(auth && person && !local && memberId!==auth.identity()){
+            memberId='';person=null;restoreFailed=false
+            localStorage.removeItem('jaiMemberId')
+            if(!auth.identity()||!$('#pfCode'))$('dialog')?.close()
+            paint()
+          }
         },lang)
         await next.ready
         if(local)return
@@ -969,19 +1207,7 @@ async function initializeJap() {
             () => {}
           )
           // Restore only the authenticated identity
-          const savedId = auth.identity()
-          if (savedId && !person) {
-            try {
-              const existing = await auth.getMember(savedId)
-              if (existing) {
-                memberId = existing.memberId
-                person = existing
-                showResumeBannerIfReturning()
-              } else {
-                localStorage.removeItem('jaiMemberId')
-              }
-            } catch {}
-          }
+          if (auth.identity() && !person) await restoreUser()
           sync.retry = 0
           sync.fail = 0
           sync()
@@ -991,13 +1217,20 @@ async function initializeJap() {
   } catch (err) {console.warn('Jap initialization unavailable',err?.code||err?.name)}
 }
 
-reconnect()
-addEventListener('online', reconnect)
+if (local && !led) person = { memberId:'', guest:true, name:guestName, phone:'', days:{}, acks:{} }
+reconnect().finally(()=>{restoring=false;paint();sync()})
+addEventListener('online', async () => {
+  await reconnect()
+  if (auth?.identity() && !local) await restoreUser()
+})
 if (!local) setInterval(() => { if (!document.hidden) reconnect() }, 30000)
 
 addEventListener('storage', paint)
 addEventListener('online', sync)
-document.addEventListener('visibilitychange', sync)
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && !local && auth?.identity() && !busy && !$('#pfCode')) restoreUser()
+  sync()
+})
 paint()
 sync()
 if (!local) setInterval(sync, 4500 + Math.random() * 900)

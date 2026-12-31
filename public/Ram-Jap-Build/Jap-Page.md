@@ -1,0 +1,6 @@
+# Jap page only
+Open Ram-Jap-Sitar.html directly for self-contained local practice. The source overlay is for Ram-Naam-V19.1. Copy public and package-assets.cjs into that project and run npm run build. The build regenerates the PWA cache. No changes to backend, account configuration or other routes are needed. Keep the original Firebase and API settings private. Test real account access and shared totals on staging before deploying. The standalone HTML always uses local practice. Use jap.html?preview to force practice in the project. Home, event and share links in the standalone file point to the original project address.
+ 
+Edit public/shrine.css for the Jap layout. Run python assemble.py from the root to refresh darbar.css and the standalone file, then npm run build from the project root. The shared legacy styles are scoped away from the custom page body. Use current browsers with CSS @scope and container units.
+ 
+The Hindi banner uses the provided 746 × 338 artwork in ramkatha-banner.webp. The event, Home and sound controls remain interactive. The visible Hindi date and lettering are part of the supplied banner. Update the banner and accessible labels together for future events. The CSS masks the fixed lettering beside the mala with an unlettered section of the river scene. Tap and completion feedback remain active. The PWA cache version is v19.7.

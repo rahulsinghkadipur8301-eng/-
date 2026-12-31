@@ -1,0 +1,110 @@
+{
+  "jap.html": {
+    "before": [
+      "815968127d5116fd175169f0203134c15ebc93a59bc353f10530bccbcf8938ae",
+      "90a1ce98bbe431fc220817d8f53d6a94ac82f9574266ade49de3a1195ddab7ed"
+    ],
+    "after": "64aa4ab3f40371bbe99d20de0c3fa0aee6074ab45543ab0ad3b93c56400ec08b",
+    "update": true
+  },
+  "client.js": {
+    "before": [
+      "7c084bc6941ac8bdc5f03ab80702c7209d4f102ffaf4f82175297a857ec9cb3b",
+      "6c8ef832c89dc5e60420b1af4720cc506c394de11dec45163cd653f5525638f5"
+    ],
+    "after": "f5d869affe19cd0896195c10c600fe9ec7e6fdff8f1cd0e348b2cfba0eb7c7c6",
+    "update": true
+  },
+  "pledge.js": {
+    "before": [
+      "46079e6c4b377db4f0b43fac4537b8566053bb0144717d144e542f28650f88aa"
+    ],
+    "after": "ba24bbffe81ebbf98ed6c022003c10d3aea6f29b169ec406c67cba73782227e3",
+    "update": true
+  },
+  "mala.js": {
+    "before": [
+      "f4f0bcd6908e573339cea3358704ba4913615cba4e8fba4e6d08123dad2d5df9"
+    ],
+    "after": "19e7febc4014ee9f2e884b6666d4b6c63a3d62dfc7369d01b4619a916944b4f6",
+    "update": true
+  },
+  "aarti24.css": {
+    "before": [
+      null
+    ],
+    "after": "a5b7be730d00871e3a7790257fdd9bafbabda5bc7b8c715d6bf8ac8fcc1307b2",
+    "update": true
+  },
+  "ramkatha-banner.webp": {
+    "before": [
+      null
+    ],
+    "after": "edad7ee7fefedc0257def5d4b3b5915562a73b21ddaec376e325d500f1af792e",
+    "update": true
+  },
+  "katha-art.webp": {
+    "before": [
+      null
+    ],
+    "after": "c9a11ecd7116d3096e15a484fef94ccee97986d52957eaae229cd68e569fa1d3",
+    "update": true
+  },
+  "bead-0.png": {
+    "before": [
+      null
+    ],
+    "after": "e435e3501c6666ae4282f12a0ce97541f611e0a902e6b16f853ccba5524e4aab",
+    "update": true
+  },
+  "bead-1.png": {
+    "before": [
+      null
+    ],
+    "after": "e49d808b692f22bd15e6829ed1094c98b605075a3b3103cc6feb14cf95e57669",
+    "update": true
+  },
+  "bead-2.png": {
+    "before": [
+      null
+    ],
+    "after": "5f65878f675a55dda696e665763be34110da9237941e7fcb4af536da24ab163f",
+    "update": true
+  },
+  "ram-e7851087b04f.wav": {
+    "before": [
+      "e7851087b04fed05dc61e05c42faeeaf968b0eac14e40953f339d2b29dbdc82a",
+      null
+    ],
+    "after": "e7851087b04fed05dc61e05c42faeeaf968b0eac14e40953f339d2b29dbdc82a",
+    "update": true
+  },
+  "jap.css": {
+    "before": [
+      "39d4a0b45d19ad1127ce1b3fb153202a1fda3aa282ffe9fc74c3abfe913f23bd"
+    ],
+    "after": "39d4a0b45d19ad1127ce1b3fb153202a1fda3aa282ffe9fc74c3abfe913f23bd",
+    "update": false
+  },
+  "common.css": {
+    "before": [
+      "2693da54caac7af1ab063164cd764fea1d36a7fb0492fc401471144a1251e3cd"
+    ],
+    "after": "2693da54caac7af1ab063164cd764fea1d36a7fb0492fc401471144a1251e3cd",
+    "update": false
+  },
+  "v17.css": {
+    "before": [
+      "3a69a461ab42c97dd78458fe8b93d47927160999846e9837badc41907d6343d7"
+    ],
+    "after": "3a69a461ab42c97dd78458fe8b93d47927160999846e9837badc41907d6343d7",
+    "update": false
+  },
+  "darshan.css": {
+    "before": [
+      "a26053e5ebf71725814130865a6469e9358a1e889ac5f1e3d190c8386b6ee932"
+    ],
+    "after": "a26053e5ebf71725814130865a6469e9358a1e889ac5f1e3d190c8386b6ee932",
+    "update": false
+  }
+}

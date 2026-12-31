@@ -1,521 +1,632 @@
-;(async function initAdmin() {
-  const $ = id => document.getElementById(id)
-  const status = $('admAuthStatus')
-  const GOAL = 10_000_000
-  const PAGE_SIZE = 25
-  const MILESTONES = [11, 21, 51, 108, 501, 1008]
+var ni=()=>{};var si=function(n){let e=[],t=0;for(let i=0;i<n.length;i++){let r=n.charCodeAt(i);r<128?e[t++]=r:r<2048?(e[t++]=r>>6|192,e[t++]=r&63|128):(r&64512)===55296&&i+1<n.length&&(n.charCodeAt(i+1)&64512)===56320?(r=65536+((r&1023)<<10)+(n.charCodeAt(++i)&1023),e[t++]=r>>18|240,e[t++]=r>>12&63|128,e[t++]=r>>6&63|128,e[t++]=r&63|128):(e[t++]=r>>12|224,e[t++]=r>>6&63|128,e[t++]=r&63|128)}return e},Yr=function(n){let e=[],t=0,i=0;for(;t<n.length;){let r=n[t++];if(r<128)e[i++]=String.fromCharCode(r);else if(r>191&&r<224){let s=n[t++];e[i++]=String.fromCharCode((r&31)<<6|s&63)}else if(r>239&&r<365){let s=n[t++],o=n[t++],a=n[t++],c=((r&7)<<18|(s&63)<<12|(o&63)<<6|a&63)-65536;e[i++]=String.fromCharCode(55296+(c>>10)),e[i++]=String.fromCharCode(56320+(c&1023))}else{let s=n[t++],o=n[t++];e[i++]=String.fromCharCode((r&15)<<12|(s&63)<<6|o&63)}}return e.join("")},oi={byteToCharMap_:null,charToByteMap_:null,byteToCharMapWebSafe_:null,charToByteMapWebSafe_:null,ENCODED_VALS_BASE:"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789",get ENCODED_VALS(){return this.ENCODED_VALS_BASE+"+/="},get ENCODED_VALS_WEBSAFE(){return this.ENCODED_VALS_BASE+"-_."},HAS_NATIVE_SUPPORT:typeof atob=="function",encodeByteArray(n,e){if(!Array.isArray(n))throw Error("encodeByteArray takes an array as a parameter");this.init_();let t=e?this.byteToCharMapWebSafe_:this.byteToCharMap_,i=[];for(let r=0;r<n.length;r+=3){let s=n[r],o=r+1<n.length,a=o?n[r+1]:0,c=r+2<n.length,l=c?n[r+2]:0,u=s>>2,m=(s&3)<<4|a>>4,I=(a&15)<<2|l>>6,w=l&63;c||(w=64,o||(I=64)),i.push(t[u],t[m],t[I],t[w])}return i.join("")},encodeString(n,e){return this.HAS_NATIVE_SUPPORT&&!e?btoa(n):this.encodeByteArray(si(n),e)},decodeString(n,e){return this.HAS_NATIVE_SUPPORT&&!e?atob(n):Yr(this.decodeStringToByteArray(n,e))},decodeStringToByteArray(n,e){this.init_();let t=e?this.charToByteMapWebSafe_:this.charToByteMap_,i=[];for(let r=0;r<n.length;){let s=t[n.charAt(r++)],a=r<n.length?t[n.charAt(r)]:0;++r;let l=r<n.length?t[n.charAt(r)]:64;++r;let m=r<n.length?t[n.charAt(r)]:64;if(++r,s==null||a==null||l==null||m==null)throw new Bt;let I=s<<2|a>>4;if(i.push(I),l!==64){let w=a<<4&240|l>>2;if(i.push(w),m!==64){let p=l<<6&192|m;i.push(p)}}}return i},init_(){if(!this.byteToCharMap_){this.byteToCharMap_={},this.charToByteMap_={},this.byteToCharMapWebSafe_={},this.charToByteMapWebSafe_={};for(let n=0;n<this.ENCODED_VALS.length;n++)this.byteToCharMap_[n]=this.ENCODED_VALS.charAt(n),this.charToByteMap_[this.byteToCharMap_[n]]=n,this.byteToCharMapWebSafe_[n]=this.ENCODED_VALS_WEBSAFE.charAt(n),this.charToByteMapWebSafe_[this.byteToCharMapWebSafe_[n]]=n,n>=this.ENCODED_VALS_BASE.length&&(this.charToByteMap_[this.ENCODED_VALS_WEBSAFE.charAt(n)]=n,this.charToByteMapWebSafe_[this.ENCODED_VALS.charAt(n)]=n)}}},Bt=class extends Error{constructor(){super(...arguments),this.name="DecodeBase64StringError"}},Xr=function(n){let e=si(n);return oi.encodeByteArray(e,!0)},jt=function(n){return Xr(n).replace(/\./g,"")},rt=function(n){try{return oi.decodeString(n,!0)}catch(e){console.error("base64Decode failed: ",e)}return null};function Qr(){if(typeof self<"u")return self;if(typeof window<"u")return window;if(typeof global<"u")return global;throw new Error("Unable to locate global object.")}var Zr=()=>Qr().__FIREBASE_DEFAULTS__,es=()=>{if(typeof process>"u"||typeof process.env>"u")return;let n=process.env.__FIREBASE_DEFAULTS__;if(n)return JSON.parse(n)},ts=/^(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*localhost|127\.0\.0\.1|\[::1\]|::1)$/i,ns=/^(?:(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)*localhost|127\.0\.0\.1|\[::1\]):(\d{1,5})$/i,ii=new Set;function Ht(n){ii.has(n)||(ii.add(n),console.warn(`[@firebase/util] ${n}`))}function is(n){if(typeof n!="string")return!1;let e=ns.exec(n);if(!e)return!1;let t=Number(e[1]);return t>=1&&t<=65535}function rs(n){if(!n||typeof n!="object"||Array.isArray(n))return;let e=n;if("forceEnvironment"in e&&(Ht("Ignoring `forceEnvironment` in the __FIREBASE_DEFAULTS__ cookie."),delete e.forceEnvironment),"emulatorHosts"in e){let t=typeof location<"u"&&location?location.hostname:document.location?.hostname;if(!t||!ts.test(t))Ht(`Ignoring \`emulatorHosts\` in the __FIREBASE_DEFAULTS__ cookie because '${t||"unknown"}' is not a loopback address, so the SDK will connect to production services. Call connect*Emulator() to use the emulators here.`),delete e.emulatorHosts;else if(!e.emulatorHosts||typeof e.emulatorHosts!="object"||Array.isArray(e.emulatorHosts))delete e.emulatorHosts;else{for(let i of Object.keys(e.emulatorHosts)){let r=e.emulatorHosts[i];is(r)||(Ht(`Ignoring \`emulatorHosts.${i}\` in the __FIREBASE_DEFAULTS__ cookie because '${String(r)}' is not a loopback host, so '${i}' will connect to production. Call connect*Emulator() to use an emulator on another host.`),delete e.emulatorHosts[i])}Object.keys(e.emulatorHosts).length===0&&delete e.emulatorHosts}}return Object.keys(e).length>0?e:void 0}var ss=()=>{if(typeof document>"u")return;let n;try{n=document.cookie.match(/__FIREBASE_DEFAULTS__=([^;]+)/)}catch{return}let e=n&&rt(n[1]);return e?rs(JSON.parse(e)):void 0},ai=()=>{try{return ni()||Zr()||es()||ss()}catch(n){console.info(`Unable to get __FIREBASE_DEFAULTS__ due to: ${n}`);return}};var ci=()=>ai()?.config,li=n=>ai()?.[`_${n}`];var me=class{constructor(){this.reject=()=>{},this.resolve=()=>{},this.promise=new Promise((e,t)=>{this.resolve=e,this.reject=t})}wrapCallback(e){return(t,i)=>{t?this.reject(t):this.resolve(i),typeof e=="function"&&(this.promise.catch(()=>{}),e.length===1?e(t):e(t,i))}}};function A(){return typeof navigator<"u"&&typeof navigator.userAgent=="string"?navigator.userAgent:""}function ui(){return typeof window<"u"&&!!(window.cordova||window.phonegap||window.PhoneGap)&&/ios|iphone|ipod|ipad|android|blackberry|iemobile/i.test(A())}function di(){return typeof navigator<"u"&&navigator.userAgent==="Cloudflare-Workers"}function hi(){let n=typeof chrome=="object"?chrome.runtime:typeof browser=="object"?browser.runtime:void 0;return typeof n=="object"&&n.id!==void 0}function fi(){return typeof navigator=="object"&&navigator.product==="ReactNative"}function pi(){let n=A();return n.indexOf("MSIE ")>=0||n.indexOf("Trident/")>=0}function mi(){try{return typeof indexedDB=="object"}catch{return!1}}function gi(){return new Promise((n,e)=>{try{let t=!0,i="validate-browser-context-for-indexeddb-analytics-module",r=self.indexedDB.open(i);r.onsuccess=()=>{r.result.close(),t||self.indexedDB.deleteDatabase(i),n(!0)},r.onupgradeneeded=()=>{t=!1},r.onerror=()=>{e(r.error?.message||"")}}catch(t){e(t)}})}var os="FirebaseError",R=class n extends Error{constructor(e,t,i){super(t),this.code=e,this.customData=i,this.name=os,Object.setPrototypeOf(this,n.prototype),Error.captureStackTrace&&Error.captureStackTrace(this,$.prototype.create)}},$=class{constructor(e,t,i){this.service=e,this.serviceName=t,this.errors=i}create(e,...t){let i=t[0]||{},r=`${this.service}/${e}`,s=this.errors[e],o=s?as(s,i):"Error",a=`${this.serviceName}: ${o} (${r}).`;return new R(r,a,i)}};function as(n,e){try{let t=0,i="";for(;t<n.length;){let r=n.indexOf("{$",t);if(r===-1){i+=n.substring(t);break}let s=n.indexOf("}",r+2);if(s===-1){i+=n.substring(t);break}let o=n.substring(r+2,s),a=e[o];i+=n.substring(t,r)+(a!=null?String(a):`<${o}?>`),t=s+1}return i}catch{return n}}function _i(n){for(let e in n)if(Object.prototype.hasOwnProperty.call(n,e))return!1;return!0}function ge(n,e){if(n===e)return!0;let t=Object.keys(n),i=Object.keys(e);for(let r of t){if(!i.includes(r))return!1;let s=n[r],o=e[r];if(ri(s)&&ri(o)){if(!ge(s,o))return!1}else if(s!==o)return!1}for(let r of i)if(!t.includes(r))return!1;return!0}function ri(n){return n!==null&&typeof n=="object"}function _e(n){let e=[];for(let[t,i]of Object.entries(n))Array.isArray(i)?i.forEach(r=>{e.push(encodeURIComponent(t)+"="+encodeURIComponent(r))}):e.push(encodeURIComponent(t)+"="+encodeURIComponent(i));return e.length?"&"+e.join("&"):""}function Ie(n){let e={};return n.replace(/^\?/,"").split("&").forEach(i=>{if(i){let[r,s]=i.split("=");e[decodeURIComponent(r)]=decodeURIComponent(s)}}),e}function Ee(n){let e=n.indexOf("?");if(!e)return"";let t=n.indexOf("#",e);return n.substring(e,t>0?t:void 0)}function Ii(n,e){let t=new $t(n,e);return t.subscribe.bind(t)}var $t=class{constructor(e,t){this.observers=[],this.unsubscribes=[],this.observerCount=0,this.task=Promise.resolve(),this.finalized=!1,this.onNoObservers=t,this.task.then(()=>{e(this)}).catch(i=>{this.error(i)})}next(e){this.forEachObserver(t=>{t.next(e)})}error(e){this.forEachObserver(t=>{t.error(e)}),this.close(e)}complete(){this.forEachObserver(e=>{e.complete()}),this.close()}subscribe(e,t,i){let r;if(e===void 0&&t===void 0&&i===void 0)throw new Error("Missing Observer.");cs(e,["next","error","complete"])?r=e:r={next:e,error:t,complete:i},r.next===void 0&&(r.next=Wt),r.error===void 0&&(r.error=Wt),r.complete===void 0&&(r.complete=Wt);let s=this.unsubscribeOne.bind(this,this.observers.length);return this.finalized&&this.task.then(()=>{try{this.finalError?r.error(this.finalError):r.complete()}catch{}}),this.observers.push(r),s}unsubscribeOne(e){this.observers===void 0||this.observers[e]===void 0||(delete this.observers[e],this.observerCount-=1,this.observerCount===0&&this.onNoObservers!==void 0&&this.onNoObservers(this))}forEachObserver(e){if(!this.finalized)for(let t=0;t<this.observers.length;t++)this.sendOne(t,e)}sendOne(e,t){this.task.then(()=>{if(this.observers!==void 0&&this.observers[e]!==void 0)try{t(this.observers[e])}catch(i){typeof console<"u"&&console.error&&console.error(i)}})}close(e){this.finalized||(this.finalized=!0,e!==void 0&&(this.finalError=e),this.task.then(()=>{this.observers=void 0,this.onNoObservers=void 0}))}};function cs(n,e){if(typeof n!="object"||n===null)return!1;for(let t of e)if(t in n&&typeof n[t]=="function")return!0;return!1}function Wt(){}var vc=14400*1e3;function j(n){return n&&n._delegate?n._delegate:n}function zt(n){try{return(n.startsWith("http://")||n.startsWith("https://")?new URL(n).hostname:n).endsWith(".cloudworkstations.dev")}catch{return!1}}var U=class{constructor(e,t,i){this.name=e,this.instanceFactory=t,this.type=i,this.multipleInstances=!1,this.serviceProps={},this.instantiationMode="LAZY",this.onInstanceCreated=null}setInstantiationMode(e){return this.instantiationMode=e,this}setMultipleInstances(e){return this.multipleInstances=e,this}setServiceProps(e){return this.serviceProps=e,this}setInstanceCreatedCallback(e){return this.onInstanceCreated=e,this}};var ne="[DEFAULT]";var qt=class{constructor(e,t){this.name=e,this.container=t,this.component=null,this.instances=new Map,this.instancesDeferred=new Map,this.instancesOptions=new Map,this.onInitCallbacks=new Map}get(e){let t=this.normalizeInstanceIdentifier(e);if(!this.instancesDeferred.has(t)){let i=new me;if(this.instancesDeferred.set(t,i),this.isInitialized(t)||this.shouldAutoInitialize())try{let r=this.getOrInitializeService({instanceIdentifier:t});r&&i.resolve(r)}catch{}}return this.instancesDeferred.get(t).promise}getImmediate(e){let t=this.normalizeInstanceIdentifier(e?.identifier),i=e?.optional??!1;if(this.isInitialized(t)||this.shouldAutoInitialize())try{return this.getOrInitializeService({instanceIdentifier:t})}catch(r){if(i)return null;throw r}else{if(i)return null;throw Error(`Service ${this.name} is not available`)}}getComponent(){return this.component}setComponent(e){if(e.name!==this.name)throw Error(`Mismatching Component ${e.name} for Provider ${this.name}.`);if(this.component)throw Error(`Component for ${this.name} has already been provided`);if(this.component=e,!!this.shouldAutoInitialize()){if(us(e))try{this.getOrInitializeService({instanceIdentifier:ne})}catch{}for(let[t,i]of this.instancesDeferred.entries()){let r=this.normalizeInstanceIdentifier(t);try{let s=this.getOrInitializeService({instanceIdentifier:r});i.resolve(s)}catch{}}}}clearInstance(e=ne){this.instancesDeferred.delete(e),this.instancesOptions.delete(e),this.instances.delete(e)}async delete(){let e=Array.from(this.instances.values());await Promise.all([...e.filter(t=>"INTERNAL"in t).map(t=>t.INTERNAL.delete()),...e.filter(t=>"_delete"in t).map(t=>t._delete())])}isComponentSet(){return this.component!=null}isInitialized(e=ne){return this.instances.has(e)}getOptions(e=ne){return this.instancesOptions.get(e)||{}}initialize(e={}){let{options:t={}}=e,i=this.normalizeInstanceIdentifier(e.instanceIdentifier);if(this.isInitialized(i))throw Error(`${this.name}(${i}) has already been initialized`);if(!this.isComponentSet())throw Error(`Component ${this.name} has not been registered yet`);let r=this.getOrInitializeService({instanceIdentifier:i,options:t});for(let[s,o]of this.instancesDeferred.entries()){let a=this.normalizeInstanceIdentifier(s);i===a&&o.resolve(r)}return r}onInit(e,t){let i=this.normalizeInstanceIdentifier(t),r=this.onInitCallbacks.get(i)??new Set;r.add(e),this.onInitCallbacks.set(i,r);let s=this.instances.get(i);return s&&e(s,i),()=>{r.delete(e)}}invokeOnInitCallbacks(e,t){let i=this.onInitCallbacks.get(t);if(i)for(let r of i)try{r(e,t)}catch{}}getOrInitializeService({instanceIdentifier:e,options:t={}}){let i=this.instances.get(e);if(!i&&this.component&&(i=this.component.instanceFactory(this.container,{instanceIdentifier:ls(e),options:t}),this.instances.set(e,i),this.instancesOptions.set(e,t),this.invokeOnInitCallbacks(i,e),this.component.onInstanceCreated))try{this.component.onInstanceCreated(this.container,e,i)}catch{}return i||null}normalizeInstanceIdentifier(e=ne){return this.component?this.component.multipleInstances?e:ne:e}shouldAutoInitialize(){return!!this.component&&this.component.instantiationMode!=="EXPLICIT"}};function ls(n){return n===ne?void 0:n}function us(n){return n.instantiationMode==="EAGER"}var st=class{constructor(e){this.name=e,this.providers=new Map}addComponent(e){let t=this.getProvider(e.name);if(t.isComponentSet())throw new Error(`Component ${e.name} has already been registered with ${this.name}`);t.setComponent(e)}addOrOverwriteComponent(e){this.getProvider(e.name).isComponentSet()&&this.providers.delete(e.name),this.addComponent(e)}getProvider(e){if(this.providers.has(e))return this.providers.get(e);let t=new qt(e,this);return this.providers.set(e,t),t}getProviders(){return Array.from(this.providers.values())}};var Ei;(function(n){n.LAZY="LAZY",n.EAGER="EAGER",n.EXPLICIT="EXPLICIT"})(Ei||(Ei={}));var yi;(function(n){n.PUBLIC="PUBLIC",n.PRIVATE="PRIVATE",n.VERSION="VERSION"})(yi||(yi={}));var ds=[],_;(function(n){n[n.DEBUG=0]="DEBUG",n[n.VERBOSE=1]="VERBOSE",n[n.INFO=2]="INFO",n[n.WARN=3]="WARN",n[n.ERROR=4]="ERROR",n[n.SILENT=5]="SILENT"})(_||(_={}));var hs={debug:_.DEBUG,verbose:_.VERBOSE,info:_.INFO,warn:_.WARN,error:_.ERROR,silent:_.SILENT},fs=_.INFO,ps={[_.DEBUG]:"log",[_.VERBOSE]:"log",[_.INFO]:"info",[_.WARN]:"warn",[_.ERROR]:"error"},ms=(n,e,...t)=>{if(e<n.logLevel)return;let i=new Date().toISOString(),r=ps[e];if(r)console[r](`[${i}]  ${n.name}:`,...t);else throw new Error(`Attempted to log a message with an invalid logType (value: ${e})`)},ye=class{constructor(e){this.name=e,this._logLevel=fs,this._logHandler=ms,this._userLogHandler=null,ds.push(this)}get logLevel(){return this._logLevel}set logLevel(e){if(!(e in _))throw new TypeError(`Invalid value "${e}" assigned to \`logLevel\``);this._logLevel=e}setLogLevel(e){this._logLevel=typeof e=="string"?hs[e]:e}get logHandler(){return this._logHandler}set logHandler(e){if(typeof e!="function")throw new TypeError("Value assigned to `logHandler` must be a function");this._logHandler=e}get userLogHandler(){return this._userLogHandler}set userLogHandler(e){this._userLogHandler=e}debug(...e){this._userLogHandler&&this._userLogHandler(this,_.DEBUG,...e),this._logHandler(this,_.DEBUG,...e)}log(...e){this._userLogHandler&&this._userLogHandler(this,_.VERBOSE,...e),this._logHandler(this,_.VERBOSE,...e)}info(...e){this._userLogHandler&&this._userLogHandler(this,_.INFO,...e),this._logHandler(this,_.INFO,...e)}warn(...e){this._userLogHandler&&this._userLogHandler(this,_.WARN,...e),this._logHandler(this,_.WARN,...e)}error(...e){this._userLogHandler&&this._userLogHandler(this,_.ERROR,...e),this._logHandler(this,_.ERROR,...e)}};var gs=(n,e)=>e.some(t=>n instanceof t),wi,vi;function _s(){return wi||(wi=[IDBDatabase,IDBObjectStore,IDBIndex,IDBCursor,IDBTransaction])}function Is(){return vi||(vi=[IDBCursor.prototype.advance,IDBCursor.prototype.continue,IDBCursor.prototype.continuePrimaryKey])}var Ti=new WeakMap,Kt=new WeakMap,bi=new WeakMap,Gt=new WeakMap,Yt=new WeakMap;function Es(n){let e=new Promise((t,i)=>{let r=()=>{n.removeEventListener("success",s),n.removeEventListener("error",o)},s=()=>{t(x(n.result)),r()},o=()=>{i(n.error),r()};n.addEventListener("success",s),n.addEventListener("error",o)});return e.then(t=>{t instanceof IDBCursor&&Ti.set(t,n)}).catch(()=>{}),Yt.set(e,n),e}function ys(n){if(Kt.has(n))return;let e=new Promise((t,i)=>{let r=()=>{n.removeEventListener("complete",s),n.removeEventListener("error",o),n.removeEventListener("abort",o)},s=()=>{t(),r()},o=()=>{i(n.error||new DOMException("AbortError","AbortError")),r()};n.addEventListener("complete",s),n.addEventListener("error",o),n.addEventListener("abort",o)});Kt.set(n,e)}var Jt={get(n,e,t){if(n instanceof IDBTransaction){if(e==="done")return Kt.get(n);if(e==="objectStoreNames")return n.objectStoreNames||bi.get(n);if(e==="store")return t.objectStoreNames[1]?void 0:t.objectStore(t.objectStoreNames[0])}return x(n[e])},set(n,e,t){return n[e]=t,!0},has(n,e){return n instanceof IDBTransaction&&(e==="done"||e==="store")?!0:e in n}};function Ai(n){Jt=n(Jt)}function ws(n){return n===IDBDatabase.prototype.transaction&&!("objectStoreNames"in IDBTransaction.prototype)?function(e,...t){let i=n.call(ot(this),e,...t);return bi.set(i,e.sort?e.sort():[e]),x(i)}:Is().includes(n)?function(...e){return n.apply(ot(this),e),x(Ti.get(this))}:function(...e){return x(n.apply(ot(this),e))}}function vs(n){return typeof n=="function"?ws(n):(n instanceof IDBTransaction&&ys(n),gs(n,_s())?new Proxy(n,Jt):n)}function x(n){if(n instanceof IDBRequest)return Es(n);if(Gt.has(n))return Gt.get(n);let e=vs(n);return e!==n&&(Gt.set(n,e),Yt.set(e,n)),e}var ot=n=>Yt.get(n);function Pi(n,e,{blocked:t,upgrade:i,blocking:r,terminated:s}={}){let o=indexedDB.open(n,e),a=x(o);return i&&o.addEventListener("upgradeneeded",c=>{i(x(o.result),c.oldVersion,c.newVersion,x(o.transaction),c)}),t&&o.addEventListener("blocked",c=>t(c.oldVersion,c.newVersion,c)),a.then(c=>{s&&c.addEventListener("close",()=>s()),r&&c.addEventListener("versionchange",l=>r(l.oldVersion,l.newVersion,l))}).catch(()=>{}),a}var Ts=["get","getKey","getAll","getAllKeys","count"],bs=["put","add","delete","clear"],Xt=new Map;function Si(n,e){if(!(n instanceof IDBDatabase&&!(e in n)&&typeof e=="string"))return;if(Xt.get(e))return Xt.get(e);let t=e.replace(/FromIndex$/,""),i=e!==t,r=bs.includes(t);if(!(t in(i?IDBIndex:IDBObjectStore).prototype)||!(r||Ts.includes(t)))return;let s=async function(o,...a){let c=this.transaction(o,r?"readwrite":"readonly"),l=c.store;return i&&(l=l.index(a.shift())),(await Promise.all([l[t](...a),r&&c.done]))[0]};return Xt.set(e,s),s}Ai(n=>({...n,get:(e,t,i)=>Si(e,t)||n.get(e,t,i),has:(e,t)=>!!Si(e,t)||n.has(e,t)}));var Zt=class{constructor(e){this.container=e}getPlatformInfoString(){return this.container.getProviders().map(t=>{if(As(t)){let i=t.getImmediate();return`${i.library}/${i.version}`}else return null}).filter(t=>t).join(" ")}};function As(n){return n.getComponent()?.type==="VERSION"}var en="@firebase/app",Ri="0.16.8";var F=new ye("@firebase/app"),Ss="@firebase/app-compat",Ps="@firebase/analytics-compat",Rs="@firebase/analytics",ks="@firebase/app-check-compat",Cs="@firebase/app-check",Os="@firebase/auth",Ns="@firebase/auth-compat",Ds="@firebase/crashlytics",Ls="@firebase/database",Ms="@firebase/data-connect",Us="@firebase/database-compat",xs="@firebase/functions",Fs="@firebase/functions-compat",Vs="@firebase/installations",Hs="@firebase/installations-compat",Ws="@firebase/messaging",Bs="@firebase/messaging-compat",$s="@firebase/performance",js="@firebase/performance-compat",zs="@firebase/remote-config",qs="@firebase/remote-config-compat",Gs="@firebase/storage",Ks="@firebase/storage-compat",Js="@firebase/firestore",Ys="@firebase/ai",Xs="@firebase/firestore-compat",Qs="firebase",Zs="13.5.0";var eo="[DEFAULT]",to={[en]:"fire-core",[Ss]:"fire-core-compat",[Rs]:"fire-analytics",[Ps]:"fire-analytics-compat",[Cs]:"fire-app-check",[ks]:"fire-app-check-compat",[Os]:"fire-auth",[Ns]:"fire-auth-compat",[Ds]:"fire-cls",[Ls]:"fire-rtdb",[Ms]:"fire-data-connect",[Us]:"fire-rtdb-compat",[xs]:"fire-fn",[Fs]:"fire-fn-compat",[Vs]:"fire-iid",[Hs]:"fire-iid-compat",[Ws]:"fire-fcm",[Bs]:"fire-fcm-compat",[$s]:"fire-perf",[js]:"fire-perf-compat",[zs]:"fire-rc",[qs]:"fire-rc-compat",[Gs]:"fire-gcs",[Ks]:"fire-gcs-compat",[Js]:"fire-fst",[Xs]:"fire-fst-compat",[Ys]:"fire-vertex","fire-js":"fire-js",[Qs]:"fire-js-all"};var tn=new Map,no=new Map,nn=new Map;function ki(n,e){try{n.container.addComponent(e)}catch(t){F.debug(`Component ${e.name} failed to register with FirebaseApp ${n.name}`,t)}}function we(n){let e=n.name;if(nn.has(e))return F.debug(`There were multiple attempts to register component ${e}.`),!1;nn.set(e,n);for(let t of tn.values())ki(t,n);for(let t of no.values())ki(t,n);return!0}function Di(n,e){let t=n.container.getProvider("heartbeat").getImmediate({optional:!0});return t&&t.triggerHeartbeat(),n.container.getProvider(e)}function k(n){return n==null?!1:n.settings!==void 0}var io={"no-app":"No Firebase App '{$appName}' has been created - call initializeApp() first","bad-app-name":"Illegal App name: '{$appName}'","duplicate-app":"Firebase App named '{$appName}' already exists with different {$mismatchedParam}. Existing: '{$oldValue}'. New: '{$newValue}'.","app-deleted":"Firebase App named '{$appName}' already deleted","server-app-deleted":"Firebase Server App has been deleted","no-options":"Need to provide options, when not being deployed to hosting via source.","invalid-app-argument":"firebase.{$appName}() takes either no argument or a Firebase App instance.","invalid-log-argument":"First argument to `onLog` must be null or a function.","idb-open":"Error thrown when opening IndexedDB. Original error: {$originalErrorMessage}.","idb-get":"Error thrown when reading from IndexedDB. Original error: {$originalErrorMessage}.","idb-set":"Error thrown when writing to IndexedDB. Original error: {$originalErrorMessage}.","idb-delete":"Error thrown when deleting from IndexedDB. Original error: {$originalErrorMessage}.","finalization-registry-not-supported":"FirebaseServerApp deleteOnDeref field defined but the JS runtime does not support FinalizationRegistry.","invalid-server-app-environment":"FirebaseServerApp is not for use in browser environments."},Y=new $("app","Firebase",io);var rn=class{constructor(e,t,i){this._isDeleted=!1,this._options={...e},this._config={...t},this._name=t.name,this._automaticDataCollectionEnabled=t.automaticDataCollectionEnabled,this._container=i,this.container.addComponent(new U("app",()=>this,"PUBLIC"))}get automaticDataCollectionEnabled(){return this.checkDestroyed(),this._automaticDataCollectionEnabled}set automaticDataCollectionEnabled(e){this.checkDestroyed(),this._automaticDataCollectionEnabled=e}get name(){return this.checkDestroyed(),this._name}get options(){return this.checkDestroyed(),this._options}get config(){return this.checkDestroyed(),this._config}get container(){return this._container}get isDeleted(){return this._isDeleted}set isDeleted(e){this._isDeleted=e}checkDestroyed(){if(this.isDeleted)throw Y.create("app-deleted",{appName:this._name})}};var ve=Zs;function Li(n,e={}){let t=n;typeof e!="object"&&(e={name:e});let i={name:eo,automaticDataCollectionEnabled:!0,...e},r=i.name;if(typeof r!="string"||!r)throw Y.create("bad-app-name",{appName:String(r)});if(t||(t=ci()),!t)throw Y.create("no-options");let s=tn.get(r);if(s)if(ge(t,s.options)){if(ge(i,s.config))return s;throw Y.create("duplicate-app",{appName:r,mismatchedParam:"config",oldValue:JSON.stringify(s.config),newValue:JSON.stringify(i)})}else throw Y.create("duplicate-app",{appName:r,mismatchedParam:"options",oldValue:JSON.stringify(s.options),newValue:JSON.stringify(t)});let o=new st(r);for(let c of nn.values())o.addComponent(c);let a=new rn(t,i,o);return tn.set(r,a),a}function X(n,e,t){let i=to[n]??n;t&&(i+=`-${t}`);let r=i.match(/\s|\//),s=e.match(/\s|\//);if(r||s){let o=[`Unable to register library "${i}" with version "${e}":`];r&&o.push(`library name "${i}" contains illegal characters (whitespace or "/")`),r&&s&&o.push("and"),s&&o.push(`version name "${e}" contains illegal characters (whitespace or "/")`),F.warn(o.join(" "));return}we(new U(`${i}-version`,()=>({library:i,version:e}),"VERSION"))}var ro="firebase-heartbeat-database",so=1,Le="firebase-heartbeat-store",Qt=null;function Mi(){return Qt||(Qt=Pi(ro,so,{upgrade:(n,e)=>{switch(e){case 0:try{n.createObjectStore(Le)}catch(t){console.warn(t)}}}}).catch(n=>{throw Y.create("idb-open",{originalErrorMessage:n.message})})),Qt}async function oo(n){try{let t=(await Mi()).transaction(Le),i=await t.objectStore(Le).get(Ui(n));return await t.done,i}catch(e){if(e instanceof R)F.warn(e.message);else{let t=Y.create("idb-get",{originalErrorMessage:e?.message});F.warn(t.message)}}}async function Ci(n,e){try{let i=(await Mi()).transaction(Le,"readwrite");await i.objectStore(Le).put(e,Ui(n)),await i.done}catch(t){if(t instanceof R)F.warn(t.message);else{let i=Y.create("idb-set",{originalErrorMessage:t?.message});F.warn(i.message)}}}function Ui(n){return`${n.name}!${n.options.appId}`}var ao=1024,co=30,sn=class{constructor(e){this.container=e,this._heartbeatsCache=null;let t=this.container.getProvider("app").getImmediate();this._storage=new on(t),this._heartbeatsCachePromise=this._storage.read().then(i=>(this._heartbeatsCache=i,i))}async triggerHeartbeat(){try{let t=this.container.getProvider("platform-logger").getImmediate().getPlatformInfoString(),i=Oi();if(this._heartbeatsCache?.heartbeats==null&&(this._heartbeatsCache=await this._heartbeatsCachePromise,this._heartbeatsCache?.heartbeats==null)||this._heartbeatsCache.lastSentHeartbeatDate===i||this._heartbeatsCache.heartbeats.some(r=>r.date===i))return;if(this._heartbeatsCache.heartbeats.push({date:i,agent:t}),this._heartbeatsCache.heartbeats.length>co){let r=uo(this._heartbeatsCache.heartbeats);this._heartbeatsCache.heartbeats.splice(r,1)}return this._storage.overwrite(this._heartbeatsCache)}catch(e){F.warn(e)}}async getHeartbeatsHeader(){try{if(this._heartbeatsCache===null&&await this._heartbeatsCachePromise,this._heartbeatsCache?.heartbeats==null||this._heartbeatsCache.heartbeats.length===0)return"";let e=Oi(),{heartbeatsToSend:t,unsentEntries:i}=lo(this._heartbeatsCache.heartbeats),r=jt(JSON.stringify({version:2,heartbeats:t}));return this._heartbeatsCache.lastSentHeartbeatDate=e,i.length>0?(this._heartbeatsCache.heartbeats=i,await this._storage.overwrite(this._heartbeatsCache)):(this._heartbeatsCache.heartbeats=[],this._storage.overwrite(this._heartbeatsCache)),r}catch(e){return F.warn(e),""}}};function Oi(){return new Date().toISOString().substring(0,10)}function lo(n,e=ao){let t=[],i=n.slice();for(let r of n){let s=t.find(o=>o.agent===r.agent);if(s){if(s.dates.push(r.date),Ni(t)>e){s.dates.pop();break}}else if(t.push({agent:r.agent,dates:[r.date]}),Ni(t)>e){t.pop();break}i=i.slice(1)}return{heartbeatsToSend:t,unsentEntries:i}}var on=class{constructor(e){this.app=e,this._canUseIndexedDBPromise=this.runIndexedDBEnvironmentCheck()}async runIndexedDBEnvironmentCheck(){return mi()?gi().then(()=>!0).catch(()=>!1):!1}async read(){if(await this._canUseIndexedDBPromise){let t=await oo(this.app);return t?.heartbeats?t:{heartbeats:[]}}else return{heartbeats:[]}}async overwrite(e){if(await this._canUseIndexedDBPromise){let i=await this.read();return Ci(this.app,{lastSentHeartbeatDate:e.lastSentHeartbeatDate??i.lastSentHeartbeatDate,heartbeats:e.heartbeats})}else return}async add(e){if(await this._canUseIndexedDBPromise){let i=await this.read();return Ci(this.app,{lastSentHeartbeatDate:e.lastSentHeartbeatDate??i.lastSentHeartbeatDate,heartbeats:[...i.heartbeats,...e.heartbeats]})}else return}};function Ni(n){return jt(JSON.stringify({version:2,heartbeats:n})).length}function uo(n){if(n.length===0)return-1;let e=0,t=n[0].date;for(let i=1;i<n.length;i++)n[i].date<t&&(t=n[i].date,e=i);return e}function ho(n){we(new U("platform-logger",e=>new Zt(e),"PRIVATE")),we(new U("heartbeat",e=>new sn(e),"PRIVATE")),X(en,Ri,n),X(en,Ri,"esm2020"),X("fire-js","")}var an="firebase-js-sdk-policy",fo=["https://www.googletagmanager.com/gtag/js","https://apis.google.com/js/api.js","https://www.google.com/recaptcha/api.js","https://www.google.com/recaptcha/enterprise.js"],at,xi=!1;function Fi(n){if(!fo.some(t=>n.startsWith(t)&&(n.length===t.length||n.charAt(t.length)==="?")))throw new TypeError(`Firebase: Refusing to load untrusted script URL: ${n}`);return n}function po(){if(at===void 0){at=null;let n=typeof window<"u"?window.trustedTypes:void 0;if(n?.createPolicy)try{at=n.createPolicy(an,{createScriptURL:Fi})}catch{xi=!0}}return at}function Vi(n,e){Fi(e);let t=po();if(t){n.src=t.createScriptURL(e);return}try{n.src=e}catch(i){throw xi&&F.error(`Unable to load ${e} because this page requires Trusted Types for scripts but does not allow the "${an}" Trusted Types policy. To fix this, add "${an}" to the trusted-types directive of the page's Content-Security-Policy.`),i}}ho("");var mo="firebase",go="13.5.1";X(mo,go,"app");function rr(){return{"dependent-sdk-initialized-before-auth":"Another Firebase SDK was initialized and is trying to use Auth before Auth is initialized. Please be sure to call `initializeAuth` or `getAuth` before starting any other Firebase SDK."}}var sr=rr,or=new $("auth","Firebase",rr());var pt=new ye("@firebase/auth");function xe(n,...e){pt.logLevel<=_.WARN&&pt.warn(`Auth (${ve}): ${n}`,...e)}function lt(n,...e){pt.logLevel<=_.ERROR&&pt.error(`Auth (${ve}): ${n}`,...e)}function P(n,...e){throw xn(n,...e)}function C(n,...e){return xn(n,...e)}function $e(n,e,t){let i={...sr(),[e]:t};return new $("auth","Firebase",i).create(e,{appName:n.name})}function Z(n){return $e(n,"operation-not-supported-in-this-environment","Operations that alter the current user are not supported in conjunction with FirebaseServerApp")}function ar(n,e,t){let i=t;if(!(e instanceof i))throw i.name!==e.constructor.name&&P(n,"argument-error"),$e(n,"argument-error",`Type of ${e.constructor.name} does not match expected instance.Did you pass a reference from a different Auth SDK?`)}function xn(n,...e){if(typeof n!="string"){let t=e[0],i=[...e.slice(1)];return i[0]&&(i[0].appName=n.name),n._errorFactory.create(t,...i)}return or.create(n,...e)}function d(n,e,...t){if(!n)throw xn(e,...t)}function V(n){let e="INTERNAL ASSERTION FAILED: "+n;throw lt(e),new Error(e)}function ie(n,e){n||V(e)}function mn(){return typeof self<"u"&&self.location?.href||""}function _o(){return Hi()==="http:"||Hi()==="https:"}function Hi(){return typeof self<"u"&&self.location?.protocol||null}function Io(){return typeof navigator<"u"&&navigator&&"onLine"in navigator&&typeof navigator.onLine=="boolean"&&(_o()||hi()||"connection"in navigator)?navigator.onLine:!0}function Eo(){if(typeof navigator>"u")return null;let n=navigator;return n.languages&&n.languages[0]||n.language||null}var re=class{constructor(e,t){this.shortDelay=e,this.longDelay=t,ie(t>e,"Short delay should be less than long delay!"),this.isMobile=ui()||fi()}get(){return Io()?this.isMobile?this.longDelay:this.shortDelay:Math.min(5e3,this.shortDelay)}};function Fn(n,e){ie(n.emulator,"Emulator should always be set here");let{url:t}=n.emulator;return e?`${t}${e.startsWith("/")?e.slice(1):e}`:t}var mt=class{static initialize(e,t,i){this.fetchImpl=e,t&&(this.headersImpl=t),i&&(this.responseImpl=i)}static fetch(){if(this.fetchImpl)return this.fetchImpl;if(typeof self<"u"&&"fetch"in self)return self.fetch;if(typeof globalThis<"u"&&globalThis.fetch)return globalThis.fetch;if(typeof fetch<"u")return fetch;V("Could not find fetch implementation, make sure you call FetchProvider.initialize() with an appropriate polyfill")}static headers(){if(this.headersImpl)return this.headersImpl;if(typeof self<"u"&&"Headers"in self)return self.Headers;if(typeof globalThis<"u"&&globalThis.Headers)return globalThis.Headers;if(typeof Headers<"u")return Headers;V("Could not find Headers implementation, make sure you call FetchProvider.initialize() with an appropriate polyfill")}static response(){if(this.responseImpl)return this.responseImpl;if(typeof self<"u"&&"Response"in self)return self.Response;if(typeof globalThis<"u"&&globalThis.Response)return globalThis.Response;if(typeof Response<"u")return Response;V("Could not find Response implementation, make sure you call FetchProvider.initialize() with an appropriate polyfill")}};var yo={CREDENTIAL_MISMATCH:"custom-token-mismatch",MISSING_CUSTOM_TOKEN:"internal-error",INVALID_IDENTIFIER:"invalid-email",MISSING_CONTINUE_URI:"internal-error",INVALID_PASSWORD:"wrong-password",MISSING_PASSWORD:"missing-password",INVALID_LOGIN_CREDENTIALS:"invalid-credential",EMAIL_EXISTS:"email-already-in-use",PASSWORD_LOGIN_DISABLED:"operation-not-allowed",INVALID_IDP_RESPONSE:"invalid-credential",INVALID_PENDING_TOKEN:"invalid-credential",FEDERATED_USER_ID_ALREADY_LINKED:"credential-already-in-use",MISSING_REQ_TYPE:"internal-error",EMAIL_NOT_FOUND:"user-not-found",RESET_PASSWORD_EXCEED_LIMIT:"too-many-requests",EXPIRED_OOB_CODE:"expired-action-code",INVALID_OOB_CODE:"invalid-action-code",MISSING_OOB_CODE:"internal-error",CREDENTIAL_TOO_OLD_LOGIN_AGAIN:"requires-recent-login",INVALID_ID_TOKEN:"invalid-user-token",TOKEN_EXPIRED:"user-token-expired",USER_NOT_FOUND:"user-token-expired",TOO_MANY_ATTEMPTS_TRY_LATER:"too-many-requests",PASSWORD_DOES_NOT_MEET_REQUIREMENTS:"password-does-not-meet-requirements",INVALID_CODE:"invalid-verification-code",INVALID_SESSION_INFO:"invalid-verification-id",INVALID_TEMPORARY_PROOF:"invalid-credential",MISSING_SESSION_INFO:"missing-verification-id",SESSION_EXPIRED:"code-expired",MISSING_ANDROID_PACKAGE_NAME:"missing-android-pkg-name",UNAUTHORIZED_DOMAIN:"unauthorized-continue-uri",INVALID_OAUTH_CLIENT_ID:"invalid-oauth-client-id",ADMIN_ONLY_OPERATION:"admin-restricted-operation",INVALID_MFA_PENDING_CREDENTIAL:"invalid-multi-factor-session",MFA_ENROLLMENT_NOT_FOUND:"multi-factor-info-not-found",MISSING_MFA_ENROLLMENT_ID:"missing-multi-factor-info",MISSING_MFA_PENDING_CREDENTIAL:"missing-multi-factor-session",SECOND_FACTOR_EXISTS:"second-factor-already-in-use",SECOND_FACTOR_LIMIT_EXCEEDED:"maximum-second-factor-count-exceeded",BLOCKING_FUNCTION_ERROR_RESPONSE:"internal-error",RECAPTCHA_NOT_ENABLED:"recaptcha-not-enabled",MISSING_RECAPTCHA_TOKEN:"missing-recaptcha-token",INVALID_RECAPTCHA_TOKEN:"invalid-recaptcha-token",INVALID_RECAPTCHA_ACTION:"invalid-recaptcha-action",MISSING_CLIENT_TYPE:"missing-client-type",MISSING_RECAPTCHA_VERSION:"missing-recaptcha-version",INVALID_RECAPTCHA_VERSION:"invalid-recaptcha-version",INVALID_REQ_TYPE:"invalid-req-type"};var wo=["/v1/accounts:signInWithCustomToken","/v1/accounts:signInWithEmailLink","/v1/accounts:signInWithIdp","/v1/accounts:signInWithPassword","/v1/accounts:signInWithPhoneNumber","/v1/token"],vo=new re(3e4,6e4),cr=new WeakMap;function To(n){return n instanceof R?cr.get(n):void 0}function v(n,e){return n.tenantId&&!e.tenantId?{...e,tenantId:n.tenantId}:e}async function T(n,e,t,i,r={}){return lr(n,r,async()=>{let s={},o={};i&&(e==="GET"?o=i:s={body:JSON.stringify(i)});let a=_e({...o,key:n.config.apiKey}).slice(1),c=await n._getAdditionalHeaders();c["Content-Type"]="application/json",n.languageCode&&(c["X-Firebase-Locale"]=n.languageCode);let l={method:e,headers:c,...s};return di()||(l.referrerPolicy="strict-origin-when-cross-origin"),n.emulatorConfig&&zt(n.emulatorConfig.host)&&(l.credentials="include"),mt.fetch()(await ur(n,n.config.apiHost,t,a),l)})}async function lr(n,e,t){n._canInitEmulator=!1;let i={...yo,...e};try{let r=new gn(n),s=await Promise.race([t(),r.promise]);r.clearNetworkTimeout();let o=await s.json();if("needConfirmation"in o)throw Ue(n,"account-exists-with-different-credential",o);if(s.ok&&!("errorMessage"in o))return o;{let a=s.ok?o.errorMessage:o.error.message,[c,l]=a.split(" : "),u;if(c==="FEDERATED_USER_ID_ALREADY_LINKED")u=Ue(n,"credential-already-in-use",o);else if(c==="EMAIL_EXISTS")u=Ue(n,"email-already-in-use",o);else if(c==="USER_DISABLED")u=Ue(n,"user-disabled",o);else{let m=i[c]||c.toLowerCase().replace(/[_\s]+/g,"-");u=l?$e(n,m,l):C(n,m)}throw s.ok||cr.set(u,s.status),u}}catch(r){if(r instanceof R)throw r;P(n,"network-request-failed",{message:String(r)})}}async function he(n,e,t,i,r={}){let s=await T(n,e,t,i,r);return"mfaPendingCredential"in s&&P(n,"multi-factor-auth-required",{_serverResponse:s}),s}async function ur(n,e,t,i){let r=`${e}${t}?${i}`,s=n,o=s.config.emulator?Fn(n.config,r):`${n.config.apiScheme}://${r}`;return wo.includes(t)&&(await s._persistenceManagerAvailable,s._getPersistenceType()==="COOKIE")?s._getPersistence()._getFinalTarget(o).toString():o}function bo(n){switch(n){case"ENFORCE":return"ENFORCE";case"AUDIT":return"AUDIT";case"OFF":return"OFF";default:return"ENFORCEMENT_STATE_UNSPECIFIED"}}var gn=class{clearNetworkTimeout(){clearTimeout(this.timer)}constructor(e){this.auth=e,this.timer=null,this.promise=new Promise((t,i)=>{this.timer=setTimeout(()=>i(C(this.auth,"network-request-failed")),vo.get())})}};function Ue(n,e,t){let i={appName:n.name};t.email&&(i.email=t.email),t.phoneNumber&&(i.phoneNumber=t.phoneNumber);let r=C(n,e,i);return r.customData._tokenResponse=t,r}function Wi(n){return n!==void 0&&n.enterprise!==void 0}var gt=class{constructor(e){if(this.siteKey="",this.recaptchaEnforcementState=[],e.recaptchaKey===void 0)throw new Error("recaptchaKey undefined");this.siteKey=e.recaptchaKey.split("/")[3],this.recaptchaEnforcementState=e.recaptchaEnforcementState}getProviderEnforcementState(e){if(!this.recaptchaEnforcementState||this.recaptchaEnforcementState.length===0)return null;for(let t of this.recaptchaEnforcementState)if(t.provider&&t.provider===e)return bo(t.enforcementState);return null}isProviderEnabled(e){return this.getProviderEnforcementState(e)==="ENFORCE"||this.getProviderEnforcementState(e)==="AUDIT"}isAnyProviderEnabled(){return this.isProviderEnabled("EMAIL_PASSWORD_PROVIDER")||this.isProviderEnabled("PHONE_PROVIDER")}};async function dr(n,e){return T(n,"GET","/v2/recaptchaConfig",v(n,e))}async function Ao(n,e){return T(n,"POST","/v1/accounts:delete",e)}async function _t(n,e){return T(n,"POST","/v1/accounts:lookup",e)}function Fe(n){if(n)try{let e=new Date(Number(n));if(!isNaN(e.getTime()))return e.toUTCString()}catch{}}async function hr(n,e=!1){let t=j(n),i=await t.getIdToken(e),r=Vn(i);d(r&&r.exp&&r.auth_time&&r.iat,t.auth,"internal-error");let s=typeof r.firebase=="object"?r.firebase:void 0,o=s?.sign_in_provider;return{claims:r,token:i,authTime:Fe(cn(r.auth_time)),issuedAtTime:Fe(cn(r.iat)),expirationTime:Fe(cn(r.exp)),signInProvider:o||null,signInSecondFactor:s?.sign_in_second_factor||null}}function cn(n){return Number(n)*1e3}function Vn(n){let[e,t,i]=n.split(".");if(e===void 0||t===void 0||i===void 0)return lt("JWT malformed, contained fewer than 3 sections"),null;try{let r=rt(t);return r?JSON.parse(r):(lt("Failed to decode base64 JWT payload"),null)}catch(r){return lt("Caught error parsing JWT payload as JSON",r?.toString()),null}}function Bi(n){let e=Vn(n);return d(e,"internal-error"),d(typeof e.exp<"u","internal-error"),d(typeof e.iat<"u","internal-error"),Number(e.exp)-Number(e.iat)}async function se(n,e,t=!1){if(t)return e;try{return await e}catch(i){throw Hn(i)&&n.auth.currentUser===n&&await n.auth.signOut(),i}}function Hn(n){return n instanceof R?n.code==="auth/user-disabled"||n.code==="auth/user-token-expired":!1}var _n=class{constructor(e){this.user=e,this.isRunning=!1,this.timerId=null,this.errorBackoff=3e4,this.runId=0}_start(){this.isRunning||(this.isRunning=!0,this.runId++,this.schedule(this.runId))}_stop(){this.isRunning&&(this.isRunning=!1,this.runId++,this.timerId!==null&&(clearTimeout(this.timerId),this.timerId=null))}getInterval(e){if(e){let t=this.errorBackoff;return this.errorBackoff=Math.min(this.errorBackoff*2,96e4),t}else{this.errorBackoff=3e4;let i=(this.user.stsTokenManager.expirationTime??0)-Date.now()-3e5;return Math.max(0,i)}}schedule(e,t=!1){if(!this.isRunning||e!==this.runId)return;this.timerId!==null&&(clearTimeout(this.timerId),this.timerId=null);let i=this.getInterval(t);this.timerId=setTimeout(async()=>{this.timerId=null,await this.iteration(e)},i)}isRetryableError(e){if(Hn(e))return!1;let t=e?.code;if(t==="auth/network-request-failed"||t==="auth/too-many-requests"||t==="auth/quota-exceeded"||t==="auth/try-again-later")return!0;let i=To(e);return i!==void 0&&(i===429||i>=500&&i<600)}async iteration(e){if(!(!this.isRunning||e!==this.runId)){try{await this.user.getIdToken(!0)}catch(t){if(!this.isRunning||e!==this.runId)return;this.isRetryableError(t)?this.schedule(e,!0):this._stop();return}this.schedule(e)}}};var je=class{constructor(e,t){this.createdAt=e,this.lastLoginAt=t,this._initializeTime()}_initializeTime(){this.lastSignInTime=Fe(this.lastLoginAt),this.creationTime=Fe(this.createdAt)}_copy(e){this.createdAt=e.createdAt,this.lastLoginAt=e.lastLoginAt,this._initializeTime()}toJSON(){return{createdAt:this.createdAt,lastLoginAt:this.lastLoginAt}}};async function It(n){let e=n.auth,t=await n.getIdToken(),i=await se(n,_t(e,{idToken:t}));d(i?.users.length,e,"internal-error");let r=i.users[0];n._notifyReloadListener(r);let s=r.providerUserInfo?.length?pr(r.providerUserInfo):[],o=So(n.providerData,s),a=n.isAnonymous,c=!(n.email&&r.passwordHash)&&!o?.length,l=a?c:!1,u={uid:r.localId,displayName:r.displayName||null,photoURL:r.photoUrl||null,email:r.email||null,emailVerified:r.emailVerified||!1,phoneNumber:r.phoneNumber||null,tenantId:r.tenantId||null,providerData:o,metadata:new je(r.createdAt,r.lastLoginAt),isAnonymous:l};Object.assign(n,u)}async function fr(n){let e=j(n);await It(e),await e.auth._persistUserIfCurrent(e),e.auth._notifyListenersIfCurrent(e)}function So(n,e){return[...n.filter(i=>!e.some(r=>r.providerId===i.providerId)),...e]}function pr(n){return n.map(({providerId:e,...t})=>({providerId:e,uid:t.rawId||"",displayName:t.displayName||null,email:t.email||null,phoneNumber:t.phoneNumber||null,photoURL:t.photoUrl||null}))}async function Po(n,e){let t=await lr(n,{},async()=>{let i=_e({grant_type:"refresh_token",refresh_token:e}).slice(1),{tokenApiHost:r,apiKey:s}=n.config,o=await ur(n,r,"/v1/token",`key=${s}`),a=await n._getAdditionalHeaders();a["Content-Type"]="application/x-www-form-urlencoded";let c={method:"POST",headers:a,body:i};return n.emulatorConfig&&zt(n.emulatorConfig.host)&&(c.credentials="include"),mt.fetch()(o,c)});return{accessToken:t.access_token,expiresIn:t.expires_in,refreshToken:t.refresh_token}}async function Ro(n,e){return T(n,"POST","/v2/accounts:revokeToken",v(n,e))}var Ve=class n{constructor(){this.refreshToken=null,this.accessToken=null,this.expirationTime=null}get isExpired(){return!this.expirationTime||Date.now()>this.expirationTime-3e5}updateFromServerResponse(e){d(e.idToken,"internal-error"),d(typeof e.idToken<"u","internal-error"),d(typeof e.refreshToken<"u","internal-error");let t="expiresIn"in e&&typeof e.expiresIn<"u"?Number(e.expiresIn):Bi(e.idToken);this.updateTokensAndExpiration(e.idToken,e.refreshToken,t)}updateFromIdToken(e){d(e.length!==0,"internal-error");let t=Bi(e);this.updateTokensAndExpiration(e,null,t)}async getToken(e,t=!1){return!t&&this.accessToken&&!this.isExpired?this.accessToken:(d(this.refreshToken,e,"user-token-expired"),this.refreshToken?(await this.refresh(e,this.refreshToken),this.accessToken):null)}clearRefreshToken(){this.refreshToken=null}async refresh(e,t){let{accessToken:i,refreshToken:r,expiresIn:s}=await Po(e,t);this.updateTokensAndExpiration(i,r,Number(s))}updateTokensAndExpiration(e,t,i){this.refreshToken=t||null,this.accessToken=e||null,this.expirationTime=Date.now()+i*1e3}static fromJSON(e,t){let{refreshToken:i,accessToken:r,expirationTime:s}=t,o=new n;return i&&(d(typeof i=="string","internal-error",{appName:e}),o.refreshToken=i),r&&(d(typeof r=="string","internal-error",{appName:e}),o.accessToken=r),s&&(d(typeof s=="number","internal-error",{appName:e}),o.expirationTime=s),o}toJSON(){return{refreshToken:this.refreshToken,accessToken:this.accessToken,expirationTime:this.expirationTime}}_assign(e){this.accessToken=e.accessToken,this.refreshToken=e.refreshToken,this.expirationTime=e.expirationTime}_clone(){return Object.assign(new n,this.toJSON())}_performRefresh(){return V("not implemented")}};function Q(n,e){d(typeof n=="string"||typeof n>"u","internal-error",{appName:e})}var z=class n{constructor({uid:e,auth:t,stsTokenManager:i,...r}){this.providerId="firebase",this.proactiveRefresh=new _n(this),this.reloadUserInfo=null,this.reloadListener=null,this.uid=e,this.auth=t,this.stsTokenManager=i,this.accessToken=i.accessToken,this.displayName=r.displayName||null,this.email=r.email||null,this.emailVerified=r.emailVerified||!1,this.phoneNumber=r.phoneNumber||null,this.photoURL=r.photoURL||null,this.isAnonymous=r.isAnonymous||!1,this.tenantId=r.tenantId||null,this.providerData=r.providerData?[...r.providerData]:[],this.metadata=new je(r.createdAt||void 0,r.lastLoginAt||void 0)}async getIdToken(e){let t=await se(this,this.stsTokenManager.getToken(this.auth,e));if(d(t,this.auth,"internal-error"),this.accessToken!==t){this.accessToken=t;try{await this.auth._persistUserIfCurrent(this)}catch(i){xe(`Failed to persist refreshed token: ${i}`)}this.auth._notifyListenersIfCurrent(this)}return t}getIdTokenResult(e){return hr(this,e)}reload(){return fr(this)}_assign(e){this!==e&&(d(this.uid===e.uid,this.auth,"internal-error"),this.displayName=e.displayName,this.photoURL=e.photoURL,this.email=e.email,this.emailVerified=e.emailVerified,this.phoneNumber=e.phoneNumber,this.isAnonymous=e.isAnonymous,this.tenantId=e.tenantId,this.providerData=e.providerData.map(t=>({...t})),this.metadata._copy(e.metadata),this.stsTokenManager._assign(e.stsTokenManager),this.accessToken=this.stsTokenManager.accessToken)}_clone(e){let t=new n({...this,auth:e,stsTokenManager:this.stsTokenManager._clone()});return t.metadata._copy(this.metadata),t}_onReload(e){d(!this.reloadListener,this.auth,"internal-error"),this.reloadListener=e,this.reloadUserInfo&&(this._notifyReloadListener(this.reloadUserInfo),this.reloadUserInfo=null)}_notifyReloadListener(e){this.reloadListener?this.reloadListener(e):this.reloadUserInfo=e}_startProactiveRefresh(){this.proactiveRefresh._start()}_stopProactiveRefresh(){this.proactiveRefresh._stop()}async _updateTokensIfNecessary(e,t=!1){let i=!1;e.idToken&&e.idToken!==this.stsTokenManager.accessToken&&(this.stsTokenManager.updateFromServerResponse(e),i=!0),t&&await It(this),await this.auth._persistUserIfCurrent(this),i&&this.auth._notifyListenersIfCurrent(this)}async delete(){if(k(this.auth.app))return Promise.reject(Z(this.auth));let e=await this.getIdToken();return await se(this,Ao(this.auth,{idToken:e})),this.stsTokenManager.clearRefreshToken(),this.auth.signOut()}toJSON(){return{uid:this.uid,email:this.email||void 0,emailVerified:this.emailVerified,displayName:this.displayName||void 0,isAnonymous:this.isAnonymous,photoURL:this.photoURL||void 0,phoneNumber:this.phoneNumber||void 0,tenantId:this.tenantId||void 0,providerData:this.providerData.map(e=>({...e})),stsTokenManager:this.stsTokenManager.toJSON(),_redirectEventId:this._redirectEventId,...this.metadata.toJSON(),apiKey:this.auth.config.apiKey,appName:this.auth.name}}get refreshToken(){return this.stsTokenManager.refreshToken||""}static _fromJSON(e,t){let i=t.displayName??void 0,r=t.email??void 0,s=t.phoneNumber??void 0,o=t.photoURL??void 0,a=t.tenantId??void 0,c=t._redirectEventId??void 0,l=t.createdAt??void 0,u=t.lastLoginAt??void 0,{uid:m,emailVerified:I,isAnonymous:w,providerData:p,stsTokenManager:b}=t;d(m&&b,e,"internal-error");let M=Ve.fromJSON(this.name,b);d(typeof m=="string",e,"internal-error"),Q(i,e.name),Q(r,e.name),d(typeof I=="boolean",e,"internal-error"),d(typeof w=="boolean",e,"internal-error"),Q(s,e.name),Q(o,e.name),Q(a,e.name),Q(c,e.name),Q(l,e.name),Q(u,e.name);let N=new n({uid:m,auth:e,email:r,emailVerified:I,displayName:i,isAnonymous:w,photoURL:o,phoneNumber:s,tenantId:a,stsTokenManager:M,createdAt:l,lastLoginAt:u});return p&&Array.isArray(p)&&(N.providerData=p.map(Vt=>({...Vt}))),c&&(N._redirectEventId=c),N}static async _fromIdTokenResponse(e,t,i=!1){let r=new Ve;r.updateFromServerResponse(t);let s=new n({uid:t.localId,auth:e,stsTokenManager:r,isAnonymous:i});return await It(s),s}static async _fromGetAccountInfoResponse(e,t,i){let r=t.users[0];d(r.localId!==void 0,"internal-error");let s=r.providerUserInfo!==void 0?pr(r.providerUserInfo):[],o=!(r.email&&r.passwordHash)&&!s?.length,a=new Ve;a.updateFromIdToken(i);let c=new n({uid:r.localId,auth:e,stsTokenManager:a,isAnonymous:o}),l={uid:r.localId,displayName:r.displayName||null,photoURL:r.photoUrl||null,email:r.email||null,emailVerified:r.emailVerified||!1,phoneNumber:r.phoneNumber||null,tenantId:r.tenantId||null,providerData:s,metadata:new je(r.createdAt,r.lastLoginAt),isAnonymous:!(r.email&&r.passwordHash)&&!s?.length};return Object.assign(c,l),c}};var $i=new Map;function q(n){ie(n instanceof Function,"Expected a class definition");let e=$i.get(n);return e?(ie(e instanceof n,"Instance stored in cache mismatched with class"),e):(e=new n,$i.set(n,e),e)}var Et=class{constructor(){this.type="NONE",this.storage={}}async _isAvailable(){return!0}async _set(e,t){this.storage[e]=t}async _get(e){let t=this.storage[e];return t===void 0?null:t}async _remove(e){delete this.storage[e]}_addListener(e,t){}_removeListener(e,t){}};Et.type="NONE";var ze=Et;function ut(n,e,t){return`firebase:${n}:${e}:${t}`}var He=class n{constructor(e,t,i,r=null){this.persistence=e,this.auth=t,this.userKey=i;let{config:s,name:o}=this.auth;this.fullUserKey=ut(this.userKey,s.apiKey,o),this.fullPersistenceKey=ut("persistence",s.apiKey,o),this.initialUser=r,this.boundEventHandler=()=>{Promise.resolve(t._onStorageEvent()).catch(()=>{})};try{this.persistence._addListener(this.fullUserKey,this.boundEventHandler)}catch{}}clearInitialUser(){this.initialUser=null}_consumeInitialUser(){let e=this.initialUser;return this.clearInitialUser(),e}setCurrentUser(e){return this.clearInitialUser(),this.persistence._set(this.fullUserKey,e.toJSON())}async setCurrentUserIfSameUid(e){if(this.clearInitialUser(),!this.persistence._setIf)return await this.persistence._set(this.fullUserKey,e.toJSON()),{persisted:!0};let t=await this.persistence._setIf(this.fullUserKey,e.toJSON(),r=>typeof r=="object"&&r!==null&&r.uid===e.uid);if(t.persisted)return{persisted:!0};let i=t.existingValue??null;if(!i||typeof i!="object")return{persisted:!1,storedUser:null};try{return{persisted:!1,storedUser:z._fromJSON(this.auth,i)}}catch{return{persisted:!1,storedUser:null}}}async getCurrentUser(){this.clearInitialUser();let e=await this.persistence._get(this.fullUserKey);if(!e)return null;if(typeof e=="string"){let t=await _t(this.auth,{idToken:e}).catch(()=>{});return t?z._fromGetAccountInfoResponse(this.auth,t,e):null}return z._fromJSON(this.auth,e)}removeCurrentUser(){return this.clearInitialUser(),this.persistence._remove(this.fullUserKey)}savePersistenceForRedirect(){return this.persistence._set(this.fullPersistenceKey,this.persistence.type)}async setPersistence(e){if(this.persistence===e)return;this.clearInitialUser();let t=await this.getCurrentUser();if(await this.removeCurrentUser(),this.persistence=e,t)return this.setCurrentUser(t)}delete(){this.clearInitialUser();try{this.persistence._removeListener(this.fullUserKey,this.boundEventHandler)}catch{}}static async create(e,t,i="authUser"){if(!t.length)return new n(q(ze),e,i);let r=ut(i,e.config.apiKey,e.name),s=null,o=null,a=new Set;for(let p of t){let b=null;try{b=await p._get(r)}catch{a.add(p);continue}if(b)try{let M;if(typeof b=="string"){let N=await _t(e,{idToken:b}).catch(()=>{});if(!N)break;M=await z._fromGetAccountInfoResponse(e,N,b)}else M=z._fromJSON(e,b);s=M,o=p;break}catch{}}let c=new Set,l=(await Promise.all(t.map(async p=>{try{if(p._probeAvailability){let{available:b,timedOut:M}=await p._probeAvailability();if(b)return p;M&&(a.add(p),c.add(p));return}if(await p._isAvailable())return p}catch{return}}))).filter(p=>p),u=l[0]||q(ze),m=null;o&&s&&(o!==u&&(m=s),u=o);let I=c.has(u)?s:null,w=l.filter(p=>p._shouldAllowMigration);return!u._shouldAllowMigration||!w.length&&!c.has(u)?new n(u,e,i,I):(c.has(u)||(u=w[0],m&&await u._set(r,m.toJSON())),await Promise.all(t.map(async p=>{if(p!==u&&!a.has(p))try{await p._remove(r)}catch{}})),new n(u,e,i,I))}};function ji(n){let e=n.toLowerCase();if(e.includes("opera/")||e.includes("opr/")||e.includes("opios/"))return"Opera";if(Ir(e))return"IEMobile";if(e.includes("msie")||e.includes("trident/"))return"IE";if(e.includes("edge/"))return"Edge";if(mr(e))return"Firefox";if(e.includes("silk/"))return"Silk";if(yr(e))return"Blackberry";if(wr(e))return"Webos";if(gr(e))return"Safari";if((e.includes("chrome/")||_r(e))&&!e.includes("edge/"))return"Chrome";if(Er(e))return"Android";{let t=/([a-zA-Z\d\.]+)\/[a-zA-Z\d\.]*$/,i=n.match(t);if(i?.length===2)return i[1]}return"Other"}function mr(n=A()){return/firefox\//i.test(n)}function gr(n=A()){let e=n.toLowerCase();return e.includes("safari/")&&!e.includes("chrome/")&&!e.includes("crios/")&&!e.includes("android")}function _r(n=A()){return/crios\//i.test(n)}function Ir(n=A()){return/iemobile/i.test(n)}function Er(n=A()){return/android/i.test(n)}function yr(n=A()){return/blackberry/i.test(n)}function wr(n=A()){return/webos/i.test(n)}function Wn(n=A()){return/iphone|ipad|ipod/i.test(n)||/macintosh/i.test(n)&&/mobile/i.test(n)}function ko(n=A()){return Wn(n)&&!!window.navigator?.standalone}function Co(){return pi()&&document.documentMode===10}function vr(n=A()){return Wn(n)||Er(n)||wr(n)||yr(n)||/windows phone/i.test(n)||Ir(n)}function Tr(n,e=[]){let t;switch(n){case"Browser":t=ji(A());break;case"Worker":t=`${ji(A())}-${n}`;break;default:t=n}let i=e.length?e.join(","):"FirebaseCore-web";return`${t}/JsCore/${ve}/${i}`}var In=class{constructor(e){this.auth=e,this.queue=[]}pushCallback(e,t){let i=s=>new Promise((o,a)=>{try{let c=e(s);o(c)}catch(c){a(c)}});i.onAbort=t,this.queue.push(i);let r=this.queue.length-1;return()=>{this.queue[r]=()=>Promise.resolve()}}async runMiddleware(e){if(this.auth.currentUser===e)return;let t=[];try{for(let i of this.queue)await i(e),i.onAbort&&t.push(i.onAbort)}catch(i){t.reverse();for(let r of t)try{r()}catch{}throw this.auth._errorFactory.create("login-blocked",{originalMessage:i?.message})}}};async function Oo(n,e={}){return T(n,"GET","/v2/passwordPolicy",v(n,e))}var No=6,En=class{constructor(e){let t=e.customStrengthOptions;this.customStrengthOptions={},this.customStrengthOptions.minPasswordLength=t.minPasswordLength??No,t.maxPasswordLength&&(this.customStrengthOptions.maxPasswordLength=t.maxPasswordLength),t.containsLowercaseCharacter!==void 0&&(this.customStrengthOptions.containsLowercaseLetter=t.containsLowercaseCharacter),t.containsUppercaseCharacter!==void 0&&(this.customStrengthOptions.containsUppercaseLetter=t.containsUppercaseCharacter),t.containsNumericCharacter!==void 0&&(this.customStrengthOptions.containsNumericCharacter=t.containsNumericCharacter),t.containsNonAlphanumericCharacter!==void 0&&(this.customStrengthOptions.containsNonAlphanumericCharacter=t.containsNonAlphanumericCharacter),this.enforcementState=e.enforcementState,this.enforcementState==="ENFORCEMENT_STATE_UNSPECIFIED"&&(this.enforcementState="OFF"),this.allowedNonAlphanumericCharacters=e.allowedNonAlphanumericCharacters?.join("")??"",this.forceUpgradeOnSignin=e.forceUpgradeOnSignin??!1,this.schemaVersion=e.schemaVersion}validatePassword(e){let t={isValid:!0,passwordPolicy:this};return this.validatePasswordLengthOptions(e,t),this.validatePasswordCharacterOptions(e,t),t.isValid&&(t.isValid=t.meetsMinPasswordLength??!0),t.isValid&&(t.isValid=t.meetsMaxPasswordLength??!0),t.isValid&&(t.isValid=t.containsLowercaseLetter??!0),t.isValid&&(t.isValid=t.containsUppercaseLetter??!0),t.isValid&&(t.isValid=t.containsNumericCharacter??!0),t.isValid&&(t.isValid=t.containsNonAlphanumericCharacter??!0),t}validatePasswordLengthOptions(e,t){let i=this.customStrengthOptions.minPasswordLength,r=this.customStrengthOptions.maxPasswordLength;i&&(t.meetsMinPasswordLength=e.length>=i),r&&(t.meetsMaxPasswordLength=e.length<=r)}validatePasswordCharacterOptions(e,t){this.updatePasswordCharacterOptionsStatuses(t,!1,!1,!1,!1);let i;for(let r=0;r<e.length;r++)i=e.charAt(r),this.updatePasswordCharacterOptionsStatuses(t,i>="a"&&i<="z",i>="A"&&i<="Z",i>="0"&&i<="9",this.allowedNonAlphanumericCharacters.includes(i))}updatePasswordCharacterOptionsStatuses(e,t,i,r,s){this.customStrengthOptions.containsLowercaseLetter&&(e.containsLowercaseLetter||(e.containsLowercaseLetter=t)),this.customStrengthOptions.containsUppercaseLetter&&(e.containsUppercaseLetter||(e.containsUppercaseLetter=i)),this.customStrengthOptions.containsNumericCharacter&&(e.containsNumericCharacter||(e.containsNumericCharacter=r)),this.customStrengthOptions.containsNonAlphanumericCharacter&&(e.containsNonAlphanumericCharacter||(e.containsNonAlphanumericCharacter=s))}};var yn=class{constructor(e,t,i,r){this.app=e,this.heartbeatServiceProvider=t,this.appCheckServiceProvider=i,this.config=r,this.currentUser=null,this.emulatorConfig=null,this.operations=Promise.resolve(),this.authStateSubscription=new yt(this),this.idTokenSubscription=new yt(this),this.beforeStateQueue=new In(this),this.redirectUser=null,this.isProactiveRefreshEnabled=!1,this.EXPECTED_PASSWORD_POLICY_SCHEMA_VERSION=1,this._canInitEmulator=!0,this._isInitialized=!1,this._deleted=!1,this._initializationPromise=null,this._popupRedirectResolver=null,this._errorFactory=or,this._agentRecaptchaConfig=null,this._tenantRecaptchaConfigs={},this._projectPasswordPolicy=null,this._tenantPasswordPolicies={},this._resolvePersistenceManagerAvailable=void 0,this.lastNotifiedUid=void 0,this.languageCode=null,this.tenantId=null,this.settings={appVerificationDisabledForTesting:!1},this.frameworks=[],this.name=e.name,this.clientVersion=r.sdkClientVersion,this._persistenceManagerAvailable=new Promise(s=>this._resolvePersistenceManagerAvailable=s)}_initializeWithPersistence(e,t){return t&&(this._popupRedirectResolver=q(t)),this._initializationPromise=this.queue(async()=>{if(!this._deleted){try{this.persistenceManager=await He.create(this,e)}catch(i){xe(`Failed to initialize persistence: ${i}`),this.persistenceManager=await He.create(this,[])}finally{this._resolvePersistenceManagerAvailable?.()}if(!this._deleted){if(this._popupRedirectResolver?._shouldInitProactively)try{await this._popupRedirectResolver._initialize(this)}catch{}try{await this.initializeCurrentUser(t)}catch(i){xe(`Failed to initialize current user: ${i}`)}this.lastNotifiedUid=this.currentUser?.uid||null,!this._deleted&&(this._isInitialized=!0)}}}),this._initializationPromise}async _onStorageEvent(){if(this._deleted)return;let e=null;await this.queue(async()=>{if(this._deleted)return;let t=await this.assertedPersistence.getCurrentUser();if(!this._deleted&&!(!this.currentUser&&!t)){if(this.currentUser&&t&&this.currentUser.uid===t.uid){let i=this._currentUser.stsTokenManager.accessToken;if(this._currentUser._assign(t),this._currentUser.stsTokenManager.accessToken&&!this._currentUser.stsTokenManager.isExpired){i!==this._currentUser.stsTokenManager.accessToken&&this.notifyAuthListeners();return}e=this._currentUser;return}t&&d(this.tenantId===t.tenantId,this,"tenant-id-mismatch"),await this.directlySetCurrentUser(t,!1,!0),this.notifyAuthListeners()}}),e&&!this._deleted&&await e.getIdToken()}async initializeCurrentUserFromIdToken(e){try{let t=await _t(this,{idToken:e}),i=await z._fromGetAccountInfoResponse(this,t,e);await this.directlySetCurrentUser(i)}catch(t){console.warn("FirebaseServerApp could not login user with provided authIdToken: ",t),await this.directlySetCurrentUser(null)}}async initializeCurrentUser(e){if(k(this.app)){let o=this.app.settings.authIdToken;return o?new Promise(a=>{setTimeout(()=>this.initializeCurrentUserFromIdToken(o).then(a,a))}):this.directlySetCurrentUser(null)}let t=this.assertedPersistence._consumeInitialUser()??await this.assertedPersistence.getCurrentUser(),i=t?JSON.stringify(t.toJSON()):null,r=t,s=!1;if(e&&this.config.authDomain){await this.getOrInitRedirectPersistenceManager();let o=this.redirectUser?._redirectEventId,a=r?._redirectEventId,c=await this.tryRedirectSignIn(e);(!o||o===a)&&c?.user&&(r=c.user,s=!0)}if(!r)return this.directlySetCurrentUser(null);if(!r._redirectEventId){if(s)try{await this.beforeStateQueue.runMiddleware(r)}catch(o){r=t,this._popupRedirectResolver._overrideRedirectResult(this,()=>Promise.reject(o))}return r?this.reloadAndSetCurrentUserOrClear(r,r===t?i:null):this.directlySetCurrentUser(null)}return d(this._popupRedirectResolver,this,"argument-error"),await this.getOrInitRedirectPersistenceManager(),this.redirectUser&&this.redirectUser._redirectEventId===r._redirectEventId?this.directlySetCurrentUser(r,!1,r===t):this.reloadAndSetCurrentUserOrClear(r,r===t?i:null)}async tryRedirectSignIn(e){let t=null;try{t=await this._popupRedirectResolver._completeRedirectFn(this,e,!0)}catch{await this._setRedirectUser(null)}return t}async reloadAndSetCurrentUserOrClear(e,t=null){try{await It(e)}catch(s){if(Hn(s))return this.directlySetCurrentUser(null)}let i=t!==null,r=i&&JSON.stringify(e.toJSON())===t;return!i||r?this.directlySetCurrentUser(e,!1,r):(await this.directlySetCurrentUser(e,!1,!0),this.directlyPersistUserIfSameUid(e))}useDeviceLanguage(){this.languageCode=Eo()}async _delete(){this._deleted=!0}async updateCurrentUser(e){if(k(this.app))return Promise.reject(Z(this));let t=e?j(e):null;return t&&d(t.auth.config.apiKey===this.config.apiKey,this,"invalid-user-token"),this._updateCurrentUser(t&&t._clone(this))}async _updateCurrentUser(e,t=!1){if(!this._deleted)return e&&d(this.tenantId===e.tenantId,this,"tenant-id-mismatch"),t||await this.beforeStateQueue.runMiddleware(e),this.queue(async()=>{this._deleted||(await this.directlySetCurrentUser(e,!0),this.notifyAuthListeners())})}async signOut(){return k(this.app)?Promise.reject(Z(this)):(await this.beforeStateQueue.runMiddleware(null),(this.redirectPersistenceManager||this._popupRedirectResolver)&&await this._setRedirectUser(null),this._updateCurrentUser(null,!0))}setPersistence(e){return k(this.app)?Promise.reject(Z(this)):this.queue(async()=>{await this.assertedPersistence.setPersistence(q(e))})}_getRecaptchaConfig(){return this.tenantId==null?this._agentRecaptchaConfig:this._tenantRecaptchaConfigs[this.tenantId]}async validatePassword(e){this._getPasswordPolicyInternal()||await this._updatePasswordPolicy();let t=this._getPasswordPolicyInternal();return t.schemaVersion!==this.EXPECTED_PASSWORD_POLICY_SCHEMA_VERSION?Promise.reject(this._errorFactory.create("unsupported-password-policy-schema-version",{})):t.validatePassword(e)}_getPasswordPolicyInternal(){return this.tenantId===null?this._projectPasswordPolicy:this._tenantPasswordPolicies[this.tenantId]}async _updatePasswordPolicy(){let e=await Oo(this),t=new En(e);this.tenantId===null?this._projectPasswordPolicy=t:this._tenantPasswordPolicies[this.tenantId]=t}_getPersistenceType(){return this.assertedPersistence.persistence.type}_getPersistence(){return this.assertedPersistence.persistence}_updateErrorMap(e){this._errorFactory=new $("auth","Firebase",e())}onAuthStateChanged(e,t,i){return this.registerStateListener(this.authStateSubscription,e,t,i)}beforeAuthStateChanged(e,t){return this.beforeStateQueue.pushCallback(e,t)}onIdTokenChanged(e,t,i){return this.registerStateListener(this.idTokenSubscription,e,t,i)}authStateReady(){return new Promise((e,t)=>{if(this.currentUser)e();else{let i=this.onAuthStateChanged(()=>{i(),e()},t)}})}async revokeAccessToken(e){if(this.currentUser){let t=await this.currentUser.getIdToken(),i={providerId:"apple.com",tokenType:"ACCESS_TOKEN",token:e,idToken:t};this.tenantId!=null&&(i.tenantId=this.tenantId),await Ro(this,i)}}toJSON(){return{apiKey:this.config.apiKey,authDomain:this.config.authDomain,appName:this.name,currentUser:this._currentUser?.toJSON()}}async _setRedirectUser(e,t){let i=await this.getOrInitRedirectPersistenceManager(t);return e===null?i.removeCurrentUser():i.setCurrentUser(e)}async getOrInitRedirectPersistenceManager(e){if(!this.redirectPersistenceManager){let t=e&&q(e)||this._popupRedirectResolver;d(t,this,"argument-error"),this.redirectPersistenceManager=await He.create(this,[q(t._redirectPersistence)],"redirectUser"),this.redirectUser=await this.redirectPersistenceManager.getCurrentUser()}return this.redirectPersistenceManager}async _redirectUserForId(e){return this._isInitialized&&await this.queue(async()=>{}),this._currentUser?._redirectEventId===e?this._currentUser:this.redirectUser?._redirectEventId===e?this.redirectUser:null}async directlyPersistUserIfSameUid(e){if(e!==this.currentUser||this._deleted||!this.persistenceManager)return;let t;try{t=await this.persistenceManager.setCurrentUserIfSameUid(e)}catch(i){let r=i?.message||String(i),s=$e(this,"internal-error",`An internal AuthError has occurred: ${r}`);throw s.customData={originalError:i},s}if(!(this._deleted||e!==this.currentUser)&&!t.persisted){let i=t.storedUser??null;i&&d(this.tenantId===i.tenantId,this,"tenant-id-mismatch"),await this.directlySetCurrentUser(i,!1,!0),this.notifyAuthListeners()}}async _persistUserIfCurrent(e){if(e===this.currentUser)return this.queue(()=>this.directlyPersistUserIfSameUid(e))}_notifyListenersIfCurrent(e){e===this.currentUser&&this.notifyAuthListeners()}_key(){return`${this.config.authDomain}:${this.config.apiKey}:${this.name}`}_startProactiveRefresh(){this.isProactiveRefreshEnabled=!0,this.currentUser&&this._currentUser._startProactiveRefresh()}_stopProactiveRefresh(){this.isProactiveRefreshEnabled=!1,this.currentUser&&this._currentUser._stopProactiveRefresh()}get _currentUser(){return this.currentUser}notifyAuthListeners(){if(!this._isInitialized||this._deleted)return;this.idTokenSubscription.next(this.currentUser);let e=this.currentUser?.uid??null;this.lastNotifiedUid!==e&&(this.lastNotifiedUid=e,this.authStateSubscription.next(this.currentUser))}registerStateListener(e,t,i,r){if(this._deleted)return()=>{};let s=typeof t=="function"?t:t.next.bind(t),o=!1,a=this._isInitialized?Promise.resolve():this._initializationPromise;if(d(a,this,"internal-error"),a.then(()=>{o||s(this.currentUser)}).catch(c=>{if(!o)if(typeof t!="function"&&t.error)t.error(c);else if(i)i(c);else throw c}),typeof t=="function"){let c=e.addObserver(t,i,r);return()=>{o=!0,c()}}else{let c=e.addObserver(t);return()=>{o=!0,c()}}}async directlySetCurrentUser(e,t=!1,i=!1){let r=()=>{this.currentUser&&this.currentUser!==e&&this._currentUser._stopProactiveRefresh(),e&&this.isProactiveRefreshEnabled&&!this._deleted&&e._startProactiveRefresh(),this.currentUser=e};if((!t||i)&&r(),this.persistenceManager&&!i)try{e?await this.persistenceManager.setCurrentUser(e):await this.persistenceManager.removeCurrentUser()}catch(s){let o=s?.message||String(s),a=$e(this,"internal-error",`An internal AuthError has occurred: ${o}`);throw a.customData={originalError:s},a}if(t&&!i){if(this._deleted){this.currentUser&&this._currentUser._stopProactiveRefresh();return}r()}}queue(e){return this.operations=this.operations.then(e,e),this.operations}get assertedPersistence(){return d(this.persistenceManager,this,"internal-error"),this.persistenceManager}_logFramework(e){!e||this.frameworks.includes(e)||(this.frameworks.push(e),this.frameworks.sort(),this.clientVersion=Tr(this.config.clientPlatform,this._getFrameworks()))}_getFrameworks(){return this.frameworks}async _getAdditionalHeaders(){let e={"X-Client-Version":this.clientVersion};this.app.options.appId&&(e["X-Firebase-gmpid"]=this.app.options.appId);let t=await this.heartbeatServiceProvider.getImmediate({optional:!0})?.getHeartbeatsHeader();t&&(e["X-Firebase-Client"]=t);let i=await this._getAppCheckToken();return i&&(e["X-Firebase-AppCheck"]=i),e}async _getAppCheckToken(){if(k(this.app)&&this.app.settings.appCheckToken)return this.app.settings.appCheckToken;let e=await this.appCheckServiceProvider.getImmediate({optional:!0})?.getToken();return e?.error&&xe(`Error while retrieving App Check token: ${e.error}`),e?.token}};function G(n){return j(n)}var yt=class{constructor(e){this.auth=e,this.observer=null,this.addObserver=Ii(t=>this.observer=t)}get next(){return d(this.observer,this.auth,"internal-error"),this.observer.next.bind(this.observer)}};var Mt={async loadJS(){throw new Error("Unable to load external scripts")},recaptchaV2Script:"",recaptchaEnterpriseScript:"",gapiScript:""};function Do(n){Mt=n}function br(n){return Mt.loadJS(n)}function Lo(){return Mt.recaptchaEnterpriseScript}function Mo(){return Mt.gapiScript}function Ar(n){return`__${n}${Math.floor(Math.random()*1e6)}`}var wn=class{constructor(){this.enterprise=new vn}ready(e){e()}execute(e,t){return Promise.resolve("token")}render(e,t){return""}},vn=class{ready(e){e()}execute(e,t){return Promise.resolve("token")}render(e,t){return""}};var Uo="recaptcha-enterprise",We="NO_RECAPTCHA",zi="onFirebaseAuthREInstanceReady",qe=class n{constructor(e){this.type=Uo,this.auth=G(e)}async verify(e="verify",t=!1){async function i(s){if(!t){if(s.tenantId==null&&s._agentRecaptchaConfig!=null)return s._agentRecaptchaConfig.siteKey;if(s.tenantId!=null&&s._tenantRecaptchaConfigs[s.tenantId]!==void 0)return s._tenantRecaptchaConfigs[s.tenantId].siteKey}return new Promise(async(o,a)=>{dr(s,{clientType:"CLIENT_TYPE_WEB",version:"RECAPTCHA_ENTERPRISE"}).then(c=>{if(c.recaptchaKey===void 0)a(new Error("recaptcha Enterprise site key undefined"));else{let l=new gt(c);return s.tenantId==null?s._agentRecaptchaConfig=l:s._tenantRecaptchaConfigs[s.tenantId]=l,o(l.siteKey)}}).catch(c=>{a(c)})})}function r(s,o,a){let c=window.grecaptcha;Wi(c)?c.enterprise.ready(()=>{c.enterprise.execute(s,{action:e}).then(l=>{o(l)}).catch(()=>{o(We)})}):a(Error("No reCAPTCHA enterprise script loaded."))}return this.auth.settings.appVerificationDisabledForTesting?new wn().execute("siteKey",{action:"verify"}):new Promise((s,o)=>{i(this.auth).then(async a=>{if(!t&&Wi(window.grecaptcha)&&n.scriptInjectionDeferred)await n.scriptInjectionDeferred.promise,r(a,s,o);else{if(typeof window>"u"){o(new Error("RecaptchaVerifier is only supported in browser"));return}let c=Lo();c.length!==0&&(c+=a+`&onload=${zi}`),n.scriptInjectionDeferred=new me,window[zi]=()=>{n.scriptInjectionDeferred?.resolve()},br(c).then(()=>n.scriptInjectionDeferred?.promise).then(()=>{r(a,s,o)}).catch(l=>{o(l)})}}).catch(a=>{o(a)})})}};qe.scriptInjectionDeferred=null;async function Me(n,e,t,i=!1,r=!1){let s=new qe(n),o;if(r)o=We;else try{o=await s.verify(t)}catch{o=await s.verify(t,!0)}let a={...e};if(t==="mfaSmsEnrollment"||t==="mfaSmsSignIn"){if("phoneEnrollmentInfo"in a){let c=a.phoneEnrollmentInfo.phoneNumber,l=a.phoneEnrollmentInfo.recaptchaToken;Object.assign(a,{phoneEnrollmentInfo:{phoneNumber:c,recaptchaToken:l,captchaResponse:o,clientType:"CLIENT_TYPE_WEB",recaptchaVersion:"RECAPTCHA_ENTERPRISE"}})}else if("phoneSignInInfo"in a){let c=a.phoneSignInInfo.recaptchaToken;Object.assign(a,{phoneSignInInfo:{recaptchaToken:c,captchaResponse:o,clientType:"CLIENT_TYPE_WEB",recaptchaVersion:"RECAPTCHA_ENTERPRISE"}})}return a}return i?Object.assign(a,{captchaResp:o}):Object.assign(a,{captchaResponse:o}),Object.assign(a,{clientType:"CLIENT_TYPE_WEB"}),Object.assign(a,{recaptchaVersion:"RECAPTCHA_ENTERPRISE"}),a}async function Be(n,e,t,i,r){if(r==="EMAIL_PASSWORD_PROVIDER")if(n._getRecaptchaConfig()?.isProviderEnabled("EMAIL_PASSWORD_PROVIDER")){let s=await Me(n,e,t,t==="getOobCode");return i(n,s)}else return i(n,e).catch(async s=>{if(s.code==="auth/missing-recaptcha-token"){console.log(`${t} is protected by reCAPTCHA Enterprise for this project. Automatically triggering the reCAPTCHA flow and restarting the flow.`);let o=await Me(n,e,t,t==="getOobCode");return i(n,o)}else return Promise.reject(s)});else if(r==="PHONE_PROVIDER")if(n._getRecaptchaConfig()?.isProviderEnabled("PHONE_PROVIDER")){let s=await Me(n,e,t);return i(n,s).catch(async o=>{if(n._getRecaptchaConfig()?.getProviderEnforcementState("PHONE_PROVIDER")==="AUDIT"&&(o.code==="auth/missing-recaptcha-token"||o.code==="auth/invalid-app-credential")){console.log(`Failed to verify with reCAPTCHA Enterprise. Automatically triggering the reCAPTCHA v2 flow to complete the ${t} flow.`);let a=await Me(n,e,t,!1,!0);return i(n,a)}return Promise.reject(o)})}else{let s=await Me(n,e,t,!1,!0);return i(n,s)}else return Promise.reject(r+" provider is not supported.")}async function xo(n){let e=G(n),t=await dr(e,{clientType:"CLIENT_TYPE_WEB",version:"RECAPTCHA_ENTERPRISE"}),i=new gt(t);e.tenantId==null?e._agentRecaptchaConfig=i:e._tenantRecaptchaConfigs[e.tenantId]=i,i.isAnyProviderEnabled()&&new qe(e).verify().catch(()=>{})}function Bn(n,e){let t=Di(n,"auth");if(t.isInitialized()){let r=t.getImmediate(),s=t.getOptions();if(ge(s,e??{}))return r;P(r,"already-initialized")}return t.initialize({options:e})}function Fo(n,e){let t=e?.persistence||[],i=(Array.isArray(t)?t:[t]).map(q);e?.errorMap&&n._updateErrorMap(e.errorMap),n._initializeWithPersistence(i,e?.popupRedirectResolver)}var oe=class{constructor(e,t){this.providerId=e,this.signInMethod=t}toJSON(){return V("not implemented")}_getIdTokenResponse(e){return V("not implemented")}_linkToIdToken(e,t){return V("not implemented")}_getReauthenticationResolver(e){return V("not implemented")}};async function Vo(n,e){return T(n,"POST","/v1/accounts:signUp",e)}async function Ho(n,e){return he(n,"POST","/v1/accounts:signInWithPassword",v(n,e))}async function Wo(n,e){return he(n,"POST","/v1/accounts:signInWithEmailLink",v(n,e))}async function Bo(n,e){return he(n,"POST","/v1/accounts:signInWithEmailLink",v(n,e))}var Ge=class n extends oe{constructor(e,t,i,r=null){super("password",i),this._email=e,this._password=t,this._tenantId=r}static _fromEmailAndPassword(e,t){return new n(e,t,"password")}static _fromEmailAndCode(e,t,i=null){return new n(e,t,"emailLink",i)}toJSON(){return{email:this._email,password:this._password,signInMethod:this.signInMethod,tenantId:this._tenantId}}static fromJSON(e){let t=typeof e=="string"?JSON.parse(e):e;if(t?.email&&t?.password){if(t.signInMethod==="password")return this._fromEmailAndPassword(t.email,t.password);if(t.signInMethod==="emailLink")return this._fromEmailAndCode(t.email,t.password,t.tenantId)}return null}async _getIdTokenResponse(e){switch(this.signInMethod){case"password":let t={returnSecureToken:!0,email:this._email,password:this._password,clientType:"CLIENT_TYPE_WEB"};return Be(e,t,"signInWithPassword",Ho,"EMAIL_PASSWORD_PROVIDER");case"emailLink":return Wo(e,{email:this._email,oobCode:this._password});default:P(e,"internal-error")}}async _linkToIdToken(e,t){switch(this.signInMethod){case"password":let i={idToken:t,returnSecureToken:!0,email:this._email,password:this._password,clientType:"CLIENT_TYPE_WEB"};return Be(e,i,"signUpPassword",Vo,"EMAIL_PASSWORD_PROVIDER");case"emailLink":return Bo(e,{idToken:t,email:this._email,oobCode:this._password});default:P(e,"internal-error")}}_getReauthenticationResolver(e){return this._getIdTokenResponse(e)}};async function Te(n,e){return he(n,"POST","/v1/accounts:signInWithIdp",v(n,e))}var $o="http://localhost",ae=class n extends oe{constructor(){super(...arguments),this.pendingToken=null}static _fromParams(e){let t=new n(e.providerId,e.signInMethod);return e.idToken||e.accessToken?(e.idToken&&(t.idToken=e.idToken),e.accessToken&&(t.accessToken=e.accessToken),e.nonce&&!e.pendingToken&&(t.nonce=e.nonce),e.pendingToken&&(t.pendingToken=e.pendingToken)):e.oauthToken&&e.oauthTokenSecret?(t.accessToken=e.oauthToken,t.secret=e.oauthTokenSecret):P("argument-error"),t}toJSON(){return{idToken:this.idToken,accessToken:this.accessToken,secret:this.secret,nonce:this.nonce,pendingToken:this.pendingToken,providerId:this.providerId,signInMethod:this.signInMethod}}static fromJSON(e){let t=typeof e=="string"?JSON.parse(e):e,{providerId:i,signInMethod:r,...s}=t;if(!i||!r)return null;let o=new n(i,r);return o.idToken=s.idToken||void 0,o.accessToken=s.accessToken||void 0,o.secret=s.secret,o.nonce=s.nonce,o.pendingToken=s.pendingToken||null,o}_getIdTokenResponse(e){let t=this.buildRequest();return Te(e,t)}_linkToIdToken(e,t){let i=this.buildRequest();return i.idToken=t,Te(e,i)}_getReauthenticationResolver(e){let t=this.buildRequest();return t.autoCreate=!1,Te(e,t)}buildRequest(){let e={requestUri:$o,returnSecureToken:!0};if(this.pendingToken)e.pendingToken=this.pendingToken;else{let t={};this.idToken&&(t.id_token=this.idToken),this.accessToken&&(t.access_token=this.accessToken),this.secret&&(t.oauth_token_secret=this.secret),t.providerId=this.providerId,this.nonce&&!this.pendingToken&&(t.nonce=this.nonce),e.postBody=_e(t)}return e}};async function qi(n,e){return T(n,"POST","/v1/accounts:sendVerificationCode",v(n,e))}async function jo(n,e){return he(n,"POST","/v1/accounts:signInWithPhoneNumber",v(n,e))}async function zo(n,e){let t=await he(n,"POST","/v1/accounts:signInWithPhoneNumber",v(n,e));if(t.temporaryProof)throw Ue(n,"account-exists-with-different-credential",t);return t}var qo={USER_NOT_FOUND:"user-not-found"};async function Go(n,e){let t={...e,operation:"REAUTH"};return he(n,"POST","/v1/accounts:signInWithPhoneNumber",v(n,t),qo)}var Ke=class n extends oe{constructor(e){super("phone","phone"),this.params=e}static _fromVerification(e,t){return new n({verificationId:e,verificationCode:t})}static _fromTokenResponse(e,t){return new n({phoneNumber:e,temporaryProof:t})}_getIdTokenResponse(e){return jo(e,this._makeVerificationRequest())}_linkToIdToken(e,t){return zo(e,{idToken:t,...this._makeVerificationRequest()})}_getReauthenticationResolver(e){return Go(e,this._makeVerificationRequest())}_makeVerificationRequest(){let{temporaryProof:e,phoneNumber:t,verificationId:i,verificationCode:r}=this.params;return e&&t?{temporaryProof:e,phoneNumber:t}:{sessionInfo:i,code:r}}toJSON(){let e={providerId:this.providerId};return this.params.phoneNumber&&(e.phoneNumber=this.params.phoneNumber),this.params.temporaryProof&&(e.temporaryProof=this.params.temporaryProof),this.params.verificationCode&&(e.verificationCode=this.params.verificationCode),this.params.verificationId&&(e.verificationId=this.params.verificationId),e}static fromJSON(e){typeof e=="string"&&(e=JSON.parse(e));let{verificationId:t,verificationCode:i,phoneNumber:r,temporaryProof:s}=e;return!i&&!t&&!r&&!s?null:new n({verificationId:t,verificationCode:i,phoneNumber:r,temporaryProof:s})}};function Ko(n){switch(n){case"recoverEmail":return"RECOVER_EMAIL";case"resetPassword":return"PASSWORD_RESET";case"signIn":return"EMAIL_SIGNIN";case"verifyEmail":return"VERIFY_EMAIL";case"verifyAndChangeEmail":return"VERIFY_AND_CHANGE_EMAIL";case"revertSecondFactorAddition":return"REVERT_SECOND_FACTOR_ADDITION";default:return null}}function Jo(n){let e=Ie(Ee(n)).link,t=e?Ie(Ee(e)).deep_link_id:null,i=Ie(Ee(n)).deep_link_id;return(i?Ie(Ee(i)).link:null)||i||t||e||n}var wt=class n{constructor(e){let t=Ie(Ee(e)),i=t.apiKey??null,r=t.oobCode??null,s=Ko(t.mode??null);d(i&&r&&s,"argument-error"),this.apiKey=i,this.operation=s,this.code=r,this.continueUrl=t.continueUrl??null,this.languageCode=t.lang??null,this.tenantId=t.tenantId??null}static parseLink(e){let t=Jo(e);try{return new n(t)}catch{return null}}};var Ae=class n{constructor(){this.providerId=n.PROVIDER_ID}static credential(e,t){return Ge._fromEmailAndPassword(e,t)}static credentialWithLink(e,t){let i=wt.parseLink(t);return d(i,"argument-error"),Ge._fromEmailAndCode(e,i.code,i.tenantId)}};Ae.PROVIDER_ID="password";Ae.EMAIL_PASSWORD_SIGN_IN_METHOD="password";Ae.EMAIL_LINK_SIGN_IN_METHOD="emailLink";var Se=class{constructor(e){this.providerId=e,this.defaultLanguageCode=null,this.customParameters={}}setDefaultLanguage(e){this.defaultLanguageCode=e}setCustomParameters(e){return this.customParameters=e,this}getCustomParameters(){return this.customParameters}};var ce=class extends Se{constructor(){super(...arguments),this.scopes=[]}addScope(e){return this.scopes.includes(e)||this.scopes.push(e),this}getScopes(){return[...this.scopes]}};var Je=class n extends ce{constructor(){super("facebook.com")}static credential(e){return ae._fromParams({providerId:n.PROVIDER_ID,signInMethod:n.FACEBOOK_SIGN_IN_METHOD,accessToken:e})}static credentialFromResult(e){return n.credentialFromTaggedObject(e)}static credentialFromError(e){return n.credentialFromTaggedObject(e.customData||{})}static credentialFromTaggedObject({_tokenResponse:e}){if(!e||!("oauthAccessToken"in e)||!e.oauthAccessToken)return null;try{return n.credential(e.oauthAccessToken)}catch{return null}}};Je.FACEBOOK_SIGN_IN_METHOD="facebook.com";Je.PROVIDER_ID="facebook.com";var le=class n extends ce{constructor(){super("google.com"),this.addScope("profile")}static credential(e,t){return ae._fromParams({providerId:n.PROVIDER_ID,signInMethod:n.GOOGLE_SIGN_IN_METHOD,idToken:e,accessToken:t})}static credentialFromResult(e){return n.credentialFromTaggedObject(e)}static credentialFromError(e){return n.credentialFromTaggedObject(e.customData||{})}static credentialFromTaggedObject({_tokenResponse:e}){if(!e)return null;let{oauthIdToken:t,oauthAccessToken:i}=e;if(!t&&!i)return null;try{return n.credential(t,i)}catch{return null}}};le.GOOGLE_SIGN_IN_METHOD="google.com";le.PROVIDER_ID="google.com";var Ye=class n extends ce{constructor(){super("github.com")}static credential(e){return ae._fromParams({providerId:n.PROVIDER_ID,signInMethod:n.GITHUB_SIGN_IN_METHOD,accessToken:e})}static credentialFromResult(e){return n.credentialFromTaggedObject(e)}static credentialFromError(e){return n.credentialFromTaggedObject(e.customData||{})}static credentialFromTaggedObject({_tokenResponse:e}){if(!e||!("oauthAccessToken"in e)||!e.oauthAccessToken)return null;try{return n.credential(e.oauthAccessToken)}catch{return null}}};Ye.GITHUB_SIGN_IN_METHOD="github.com";Ye.PROVIDER_ID="github.com";var Xe=class n extends ce{constructor(){super("twitter.com")}static credential(e,t){return ae._fromParams({providerId:n.PROVIDER_ID,signInMethod:n.TWITTER_SIGN_IN_METHOD,oauthToken:e,oauthTokenSecret:t})}static credentialFromResult(e){return n.credentialFromTaggedObject(e)}static credentialFromError(e){return n.credentialFromTaggedObject(e.customData||{})}static credentialFromTaggedObject({_tokenResponse:e}){if(!e)return null;let{oauthAccessToken:t,oauthTokenSecret:i}=e;if(!t||!i)return null;try{return n.credential(t,i)}catch{return null}}};Xe.TWITTER_SIGN_IN_METHOD="twitter.com";Xe.PROVIDER_ID="twitter.com";var ue=class n{constructor(e){this.user=e.user,this.providerId=e.providerId,this._tokenResponse=e._tokenResponse,this.operationType=e.operationType}static async _fromIdTokenResponse(e,t,i,r=!1){let s=await z._fromIdTokenResponse(e,i,r),o=Gi(i);return new n({user:s,providerId:o,_tokenResponse:i,operationType:t})}static async _forOperation(e,t,i){await e._updateTokensIfNecessary(i,!0);let r=Gi(i);return new n({user:e,providerId:r,_tokenResponse:i,operationType:t})}};function Gi(n){return n.providerId?n.providerId:"phoneNumber"in n?"phone":null}var Tn=class n extends R{constructor(e,t,i,r){super(t.code,t.message),this.operationType=i,this.user=r,Object.setPrototypeOf(this,n.prototype),this.customData={appName:e.name,tenantId:e.tenantId??void 0,_serverResponse:t.customData._serverResponse,operationType:i}}static _fromErrorAndOperation(e,t,i,r){return new n(e,t,i,r)}};function Sr(n,e,t,i){return(e==="reauthenticate"?t._getReauthenticationResolver(n):t._getIdTokenResponse(n)).catch(s=>{throw s.code==="auth/multi-factor-auth-required"?Tn._fromErrorAndOperation(n,s,e,i):s})}async function Yo(n,e,t=!1){let i=await se(n,e._linkToIdToken(n.auth,await n.getIdToken()),t);return ue._forOperation(n,"link",i)}async function Xo(n,e,t=!1){let{auth:i}=n;if(k(i.app))return Promise.reject(Z(i));let r="reauthenticate";try{let s=await se(n,Sr(i,r,e,n),t);d(s.idToken,i,"internal-error");let o=Vn(s.idToken);d(o,i,"internal-error");let{sub:a}=o;return d(n.uid===a,i,"user-mismatch"),ue._forOperation(n,r,s)}catch(s){throw s?.code==="auth/user-not-found"&&P(i,"user-mismatch"),s}}async function Qo(n,e,t=!1){if(k(n.app))return Promise.reject(Z(n));let i="signIn",r=await Sr(n,i,e),s=await ue._fromIdTokenResponse(n,i,r);return t||await n._updateCurrentUser(s.user),s}var Pe=class{constructor(e,t){this.factorId=e,this.uid=t.mfaEnrollmentId,this.enrollmentTime=new Date(t.enrolledAt).toUTCString(),this.displayName=t.displayName}static _fromServerResponse(e,t){return"phoneInfo"in t?bn._fromServerResponse(e,t):"totpInfo"in t?An._fromServerResponse(e,t):P(e,"internal-error")}},bn=class n extends Pe{constructor(e){super("phone",e),this.phoneNumber=e.phoneInfo}static _fromServerResponse(e,t){return new n(t)}},An=class n extends Pe{constructor(e){super("totp",e)}static _fromServerResponse(e,t){return new n(t)}};function $n(n){return j(n).signOut()}var vt=class n{constructor(e,t,i){this.type=e,this.credential=t,this.user=i}static _fromIdtoken(e,t){return new n("enroll",e,t)}static _fromMfaPendingCredential(e){return new n("signin",e)}toJSON(){return{multiFactorSession:{[this.type==="enroll"?"idToken":"pendingCredential"]:this.credential}}}static fromJSON(e){if(e?.multiFactorSession){if(e.multiFactorSession?.pendingCredential)return n._fromMfaPendingCredential(e.multiFactorSession.pendingCredential);if(e.multiFactorSession?.idToken)return n._fromIdtoken(e.multiFactorSession.idToken)}return null}};var Sn=class n{constructor(e,t,i){this.session=e,this.hints=t,this.signInResolver=i}static _fromError(e,t){let i=G(e),r=t.customData._serverResponse,s=(r.mfaInfo||[]).map(a=>Pe._fromServerResponse(i,a));d(r.mfaPendingCredential,i,"internal-error");let o=vt._fromMfaPendingCredential(r.mfaPendingCredential);return new n(o,s,async a=>{let c=await a._process(i,o);delete r.mfaInfo,delete r.mfaPendingCredential;let l={...r,idToken:c.idToken,refreshToken:c.refreshToken};switch(t.operationType){case"signIn":let u=await ue._fromIdTokenResponse(i,t.operationType,l);return await i._updateCurrentUser(u.user),u;case"reauthenticate":return d(t.user,i,"internal-error"),ue._forOperation(t.user,t.operationType,l);default:P(i,"internal-error")}})}async resolveSignIn(e){let t=e;return this.signInResolver(t)}};function jn(n,e){let t=j(n),i=e;return d(e.customData.operationType,t,"argument-error"),d(i.customData._serverResponse?.mfaPendingCredential,t,"argument-error"),Sn._fromError(t,i)}function Ki(n,e){return T(n,"POST","/v2/accounts/mfaEnrollment:start",v(n,e))}function Zo(n,e){return T(n,"POST","/v2/accounts/mfaEnrollment:finalize",v(n,e))}function ea(n,e){return T(n,"POST","/v2/accounts/mfaEnrollment:start",v(n,e))}function ta(n,e){return T(n,"POST","/v2/accounts/mfaEnrollment:finalize",v(n,e))}function na(n,e){return T(n,"POST","/v2/accounts/mfaEnrollment:withdraw",v(n,e))}var Pn=class n{constructor(e){this.user=e,this.enrolledFactors=[],e._onReload(t=>{t.mfaInfo&&(this.enrolledFactors=t.mfaInfo.map(i=>Pe._fromServerResponse(e.auth,i)))})}static _fromUser(e){return new n(e)}async getSession(){return vt._fromIdtoken(await this.user.getIdToken(),this.user)}async enroll(e,t){let i=e,r=await this.getSession(),s=await se(this.user,i._process(this.user.auth,r,t));return await this.user._updateTokensIfNecessary(s),this.user.reload()}async unenroll(e){let t=typeof e=="string"?e:e.uid,i=await this.user.getIdToken();try{let r=await se(this.user,na(this.user.auth,{idToken:i,mfaEnrollmentId:t}));this.enrolledFactors=this.enrolledFactors.filter(({uid:s})=>s!==t),await this.user._updateTokensIfNecessary(r),await this.user.reload()}catch(r){throw r}}},ln=new WeakMap;function et(n){let e=j(n);return ln.has(e)||ln.set(e,Pn._fromUser(e)),ln.get(e)}var Tt="__sak";var bt=class{constructor(e,t){this.storageRetriever=e,this.type=t}_isAvailable(){try{return this.storage?(this.storage.setItem(Tt,"1"),this.storage.removeItem(Tt),Promise.resolve(!0)):Promise.resolve(!1)}catch{return Promise.resolve(!1)}}_set(e,t){return this.storage.setItem(e,JSON.stringify(t)),Promise.resolve()}_get(e){let t=this.storage.getItem(e);return Promise.resolve(t?JSON.parse(t):null)}_remove(e){return this.storage.removeItem(e),Promise.resolve()}get storage(){return this.storageRetriever()}};var ia=1e3,ra=10,Rn=class extends bt{constructor(){super(()=>window.localStorage,"LOCAL"),this.boundEventHandler=(e,t)=>this.onStorageEvent(e,t),this.listeners={},this.localCache={},this.pollTimer=null,this.fallbackToPolling=vr(),this._shouldAllowMigration=!0}forAllChangedKeys(e){for(let t of Object.keys(this.listeners)){let i=this.storage.getItem(t),r=this.localCache[t];i!==r&&e(t,r,i)}}onStorageEvent(e,t=!1){if(!e.key){this.forAllChangedKeys((o,a,c)=>{this.notifyListeners(o,c)});return}let i=e.key;t?this.detachListener():this.stopPolling();let r=()=>{let o=this.storage.getItem(i);!t&&this.localCache[i]===o||this.notifyListeners(i,o)},s=this.storage.getItem(i);Co()&&s!==e.newValue&&e.newValue!==e.oldValue?setTimeout(r,ra):r()}notifyListeners(e,t){this.localCache[e]=t;let i=this.listeners[e];if(i)for(let r of Array.from(i))r(t&&JSON.parse(t))}startPolling(){this.stopPolling(),this.pollTimer=setInterval(()=>{this.forAllChangedKeys((e,t,i)=>{this.onStorageEvent(new StorageEvent("storage",{key:e,oldValue:t,newValue:i}),!0)})},ia)}stopPolling(){this.pollTimer&&(clearInterval(this.pollTimer),this.pollTimer=null)}attachListener(){window.addEventListener("storage",this.boundEventHandler)}detachListener(){window.removeEventListener("storage",this.boundEventHandler)}_addListener(e,t){Object.keys(this.listeners).length===0&&(this.fallbackToPolling?this.startPolling():this.attachListener()),this.listeners[e]||(this.listeners[e]=new Set,this.localCache[e]=this.storage.getItem(e)),this.listeners[e].add(t)}_removeListener(e,t){this.listeners[e]&&(this.listeners[e].delete(t),this.listeners[e].size===0&&delete this.listeners[e]),Object.keys(this.listeners).length===0&&(this.detachListener(),this.stopPolling())}async _set(e,t){await super._set(e,t),this.localCache[e]=JSON.stringify(t)}async _get(e){let t=await super._get(e);return this.localCache[e]=JSON.stringify(t),t}async _remove(e){await super._remove(e),delete this.localCache[e]}};Rn.type="LOCAL";var sa=1e3;function un(n){let e=n.replace(/[\\^$.*+?()[\]{}|]/g,"\\$&"),t=RegExp(`${e}=([^;]+)`);return document.cookie.match(t)?.[1]??null}function dn(n){return`${window.location.protocol==="http:"?"__dev_":"__HOST-"}FIREBASE_${n.split(":")[3]}`}var kn=class{constructor(){this.type="COOKIE",this.listenerUnsubscribes=new Map}_getFinalTarget(e){if(typeof window===void 0)return e;let t=new URL(`${window.location.origin}/__cookies__`);return t.searchParams.set("finalTarget",e),t}async _isAvailable(){return typeof isSecureContext=="boolean"&&!isSecureContext||typeof navigator>"u"||typeof document>"u"?!1:navigator.cookieEnabled??!0}async _set(e,t){}async _get(e){if(!this._isAvailable())return null;let t=dn(e);return window.cookieStore?(await window.cookieStore.get(t))?.value:un(t)}async _remove(e){if(!this._isAvailable()||!await this._get(e))return;let i=dn(e);document.cookie=`${i}=;Max-Age=34560000;Partitioned;Secure;SameSite=Strict;Path=/;Priority=High`,await fetch("/__cookies__",{method:"DELETE"}).catch(()=>{})}_addListener(e,t){if(!this._isAvailable())return;let i=dn(e);if(window.cookieStore){let a=(l=>{let u=l.changed.find(I=>I.name===i);u&&t(u.value),l.deleted.find(I=>I.name===i)&&t(null)}),c=()=>window.cookieStore.removeEventListener("change",a);return this.listenerUnsubscribes.set(t,c),window.cookieStore.addEventListener("change",a)}let r=un(i),s=setInterval(()=>{let a=un(i);a!==r&&(t(a),r=a)},sa),o=()=>clearInterval(s);this.listenerUnsubscribes.set(t,o)}_removeListener(e,t){let i=this.listenerUnsubscribes.get(t);i&&(i(),this.listenerUnsubscribes.delete(t))}};kn.type="COOKIE";var At=class extends bt{constructor(){super(()=>window.sessionStorage,"SESSION")}_addListener(e,t){}_removeListener(e,t){}};At.type="SESSION";var Pr=At;function oa(n){return Promise.all(n.map(async e=>{try{return{fulfilled:!0,value:await e}}catch(t){return{fulfilled:!1,reason:t}}}))}var St=class n{constructor(e){this.eventTarget=e,this.handlersMap={},this.boundEventHandler=this.handleEvent.bind(this)}static _getInstance(e){let t=this.receivers.find(r=>r.isListeningto(e));if(t)return t;let i=new n(e);return this.receivers.push(i),i}isListeningto(e){return this.eventTarget===e}async handleEvent(e){let t=e,{eventId:i,eventType:r,data:s}=t.data,o=this.handlersMap[r];if(!o?.size)return;t.ports[0].postMessage({status:"ack",eventId:i,eventType:r});let a=Array.from(o).map(async l=>l(t.origin,s)),c=await oa(a);t.ports[0].postMessage({status:"done",eventId:i,eventType:r,response:c})}_subscribe(e,t){Object.keys(this.handlersMap).length===0&&this.eventTarget.addEventListener("message",this.boundEventHandler),this.handlersMap[e]||(this.handlersMap[e]=new Set),this.handlersMap[e].add(t)}_unsubscribe(e,t){this.handlersMap[e]&&t&&this.handlersMap[e].delete(t),(!t||this.handlersMap[e].size===0)&&delete this.handlersMap[e],Object.keys(this.handlersMap).length===0&&this.eventTarget.removeEventListener("message",this.boundEventHandler)}};St.receivers=[];function zn(n="",e=10){let t="";for(let i=0;i<e;i++)t+=Math.floor(Math.random()*10);return n+t}var Cn=class{constructor(e){this.target=e,this.handlers=new Set}removeMessageHandler(e){e.messageChannel&&(e.messageChannel.port1.removeEventListener("message",e.onMessage),e.messageChannel.port1.close()),this.handlers.delete(e)}async _send(e,t,i=50){let r=typeof MessageChannel<"u"?new MessageChannel:null;if(!r)throw new Error("connection_unavailable");let s,o;return new Promise((a,c)=>{let l=zn("",20);r.port1.start();let u=setTimeout(()=>{c(new Error("unsupported_event"))},i);o={messageChannel:r,onMessage(m){let I=m;if(I.data.eventId===l)switch(I.data.status){case"ack":clearTimeout(u),s=setTimeout(()=>{c(new Error("timeout"))},3e3);break;case"done":clearTimeout(s),a(I.data.response);break;default:clearTimeout(u),clearTimeout(s),c(new Error("invalid_response"));break}}},this.handlers.add(o),r.port1.addEventListener("message",o.onMessage),this.target.postMessage({eventType:e,eventId:l,data:t},[r.port2])}).finally(()=>{o&&this.removeMessageHandler(o)})}};function H(){return window}function aa(n){H().location.href=n}function Rr(){return typeof H().WorkerGlobalScope<"u"&&typeof H().importScripts=="function"}async function ca(){if(!navigator?.serviceWorker)return null;try{return(await navigator.serviceWorker.ready).active}catch{return null}}function la(){return navigator?.serviceWorker?.controller||null}function ua(){return Rr()?self:null}var kr="firebaseLocalStorageDb",da=1,Re="firebaseLocalStorage",Pt="fbase_key",Ji="firebase:auth:idb",ha=800,fa=3,Yi=800,tt=2500,be="DB_TIMEOUT",de=class{constructor(e){this.request=e}toPromise(e=tt){return new Promise((t,i)=>{let r=!1,s=setTimeout(()=>{if(!r){r=!0;try{this.request.transaction?.abort()}catch{}i(new Error(be))}},e);this.request.addEventListener("success",()=>{r||(r=!0,clearTimeout(s),t(this.request.result))}),this.request.addEventListener("error",()=>{r||(r=!0,clearTimeout(s),i(this.request.error))})})}};function Ut(n,e){return n.transaction([Re],e?"readwrite":"readonly").objectStore(Re)}function pa(){let n=indexedDB.deleteDatabase(kr);return new de(n).toPromise()}function Cr(){let n=indexedDB.open(kr,da);return new Promise((e,t)=>{let i=!1,r=setTimeout(()=>{i||(i=!0,t(new Error(be)))},tt);n.addEventListener("error",()=>{i||(i=!0,clearTimeout(r),t(n.error))}),n.addEventListener("upgradeneeded",()=>{let s=n.result;try{s.createObjectStore(Re,{keyPath:Pt})}catch(o){i||(i=!0,clearTimeout(r),t(o))}}),n.addEventListener("success",async()=>{let s=n.result;if(i){s.close();return}if(clearTimeout(r),s.objectStoreNames.contains(Re))i=!0,e(s);else{s.close();try{await pa();let o=await Cr();i=!0,e(o)}catch(o){i||(i=!0,t(o))}}})})}async function ma(n,e,t,i=tt){let r=Ut(n,!0).put({[Pt]:e,value:t});return new de(r).toPromise(i)}async function ga(n,e){let t=Ut(n,!1).get(e),i=await new de(t).toPromise();return i===void 0?null:i.value}function _a(n,e,t=tt){let i=Ut(n,!0).delete(e);return new de(i).toPromise(t)}function Ia(n){return n.error?n.error:typeof DOMException=="function"?new DOMException("Transaction aborted","AbortError"):new Error("Transaction aborted")}function Xi(n,e){if(n===void 0)return!0;try{return JSON.stringify(n.value)!==JSON.stringify(e)}catch{return!0}}function hn(n,e,t,i=tt){let r=n.transaction([Re],"readwrite"),s=r.objectStore(Re);return new Promise((o,a)=>{let c=!1,l=!1,u={changed:!0,skipped:!1,existingValue:null},m=setTimeout(()=>{if(!c){c=!0;try{r.abort()}catch{}a(new Error(be))}},i),I=p=>{c||(c=!0,clearTimeout(m),o(p))},w=p=>{c||(c=!0,clearTimeout(m),a(p))};try{r.addEventListener("complete",()=>{l&&I(u)}),r.addEventListener("error",()=>w(r.error??new Error("IndexedDB transaction error"))),r.addEventListener("abort",()=>w(Ia(r)));let p=s.get(e);p.addEventListener("error",()=>w(p.error)),p.addEventListener("success",()=>{if(!c)try{let b=p.result,M=b?.value??null,{request:N,changed:Vt}=t(s,b);if(!N){u={changed:!1,skipped:!0,existingValue:M},l=!0;return}u={changed:Vt,skipped:!1,existingValue:M},N.addEventListener("error",()=>w(N.error)),N.addEventListener("success",()=>{l=!0})}catch(b){try{r.abort()}catch{}w(b)}})}catch(p){w(p)}})}var On=class{resumeSync(){this.isClosing=!1,Object.keys(this.listeners).length>0&&(this.startSync(),this.schedulePoll())}registerLifecycleListeners(){typeof window<"u"&&typeof window.addEventListener=="function"&&(window.addEventListener("pagehide",this.onPageHide),window.addEventListener("pageshow",this.onPageShow),window.addEventListener("focus",this.onFocus)),typeof document<"u"&&typeof document.addEventListener=="function"&&document.addEventListener("visibilitychange",this.onVisibilityChange)}unregisterLifecycleListeners(){typeof window<"u"&&typeof window.removeEventListener=="function"&&(window.removeEventListener("pagehide",this.onPageHide),window.removeEventListener("pageshow",this.onPageShow),window.removeEventListener("focus",this.onFocus)),typeof document<"u"&&typeof document.removeEventListener=="function"&&document.removeEventListener("visibilitychange",this.onVisibilityChange)}constructor(){this.type="LOCAL",this.dbPromise=null,this._shouldAllowMigration=!0,this.listeners={},this.localCache={},this.pollTimer=null,this.broadcastChannel=null,this.activePollPromise=null,this.pollQueued=!1,this.pollPendingAfterWrite=!1,this.pollGeneration=0,this.isClosing=!1,this.pendingWrites=0,this.receiver=null,this.sender=null,this.serviceWorkerReceiverAvailable=!1,this.activeServiceWorker=null,this.onPageHide=()=>{this.isClosing=!0,this.stopSync(),this.dbPromise&&(this.dbPromise.then(e=>e.close()).catch(()=>{}),this.dbPromise=null)},this.onPageShow=()=>{this.isClosing&&this.resumeSync()},this.onVisibilityChange=()=>{typeof document<"u"&&document.visibilityState==="visible"&&Object.keys(this.listeners).length>0&&(this.isClosing?this.resumeSync():this.broadcastChannel&&this.schedulePoll())},this.onFocus=()=>{!this.isClosing&&this.broadcastChannel&&!this.activePollPromise&&Object.keys(this.listeners).length>0&&this.schedulePoll()},this._workerInitializationPromise=this.initializeServiceWorkerMessaging().then(()=>{},()=>{})}async _openDb(){if(this.dbPromise)return this.dbPromise;let e=Cr();return this.dbPromise=e,e.catch(()=>{this.dbPromise===e&&(this.dbPromise=null)}),e}async _withRetries(e,t=()=>!0){let i=0;for(;;){if(!t())return;let r,s=null;try{let o=this._openDb();return s=this.dbPromise,r=await o,t()?await e(r):void 0}catch(o){if(r)r.close(),s&&this.dbPromise===s&&(this.dbPromise=null);else if(this.dbPromise&&this.dbPromise===s){let c=this.dbPromise;this.dbPromise=null;try{(await c).close()}catch{}}if(o instanceof Error&&o.message===be||!t()||i++>fa)throw o}}}async initializeServiceWorkerMessaging(){return Rr()?this.initializeReceiver():this.initializeSender()}async initializeReceiver(){this.receiver=St._getInstance(ua()),this.receiver._subscribe("keyChanged",async(e,t)=>({keyProcessed:(await this._poll()).includes(t.key)})),this.receiver._subscribe("ping",async(e,t)=>["keyChanged"])}async initializeSender(){if(this.activeServiceWorker=await ca(),!this.activeServiceWorker)return;this.sender=new Cn(this.activeServiceWorker);let e=await this.sender._send("ping",{},800);e&&e[0]?.fulfilled&&e[0]?.value.includes("keyChanged")&&(this.serviceWorkerReceiverAvailable=!0)}async notifyServiceWorker(e){if(!(!this.sender||!this.activeServiceWorker||la()!==this.activeServiceWorker))try{await this.sender._send("keyChanged",{key:e},this.serviceWorkerReceiverAvailable?800:50)}catch{}}async _probeAvailability(){try{return typeof indexedDB>"u"||!indexedDB?{available:!1,timedOut:!1}:(await this._withRetries(async e=>{await ma(e,Tt,"1",Yi),await _a(e,Tt,Yi)}),{available:!0,timedOut:!1})}catch(e){return{available:!1,timedOut:e instanceof Error&&e.message===be}}}async _isAvailable(){let{available:e}=await this._probeAvailability();return e}async _withPendingWrite(e){this.pendingWrites++;try{return await e()}finally{this.pendingWrites--,this.pendingWrites===0&&this.pollPendingAfterWrite&&(this.pollPendingAfterWrite=!1,!this.isClosing&&Object.keys(this.listeners).length>0&&this.schedulePoll())}}async _set(e,t){return(await this._withPendingWrite(async()=>{let r=await this._withRetries(s=>hn(s,e,(o,a)=>({changed:Xi(a,t),request:o.put({[Pt]:e,value:t})})));return this.localCache[e]=t,r})).changed&&this.notifyBroadcastChannel(e),this.notifyServiceWorker(e)}async _setIf(e,t,i){let r=await this._withPendingWrite(async()=>{let s=await this._withRetries(o=>hn(o,e,(a,c)=>{let l=c?.value??null;return i(l)?{changed:Xi(c,t),request:a.put({[Pt]:e,value:t})}:{request:null,changed:!1}}));return this.localCache[e]=s.skipped?s.existingValue:t,s});return r.skipped?{persisted:!1,existingValue:r.existingValue}:(r.changed&&this.notifyBroadcastChannel(e),await this.notifyServiceWorker(e),{persisted:!0})}async _get(e){try{let t=await this._withRetries(i=>ga(i,e));return this.localCache[e]=t,t}catch(t){if(t instanceof Error&&t.message===be&&Object.prototype.hasOwnProperty.call(this.localCache,e))return this.localCache[e];throw t}}async _remove(e){return(await this._withPendingWrite(async()=>{let i=await this._withRetries(r=>hn(r,e,(s,o)=>({changed:o!==void 0,request:s.delete(e)})));return delete this.localCache[e],i})).changed&&this.notifyBroadcastChannel(e),this.notifyServiceWorker(e)}async _poll(){if(this.isClosing)return[];if(this.pendingWrites!==0)return this.pollPendingAfterWrite=!0,[];let e=this.pollGeneration;try{let t=await this._withRetries(s=>{let o=Ut(s,!1).getAll();return new de(o).toPromise()},()=>!this.isClosing&&e===this.pollGeneration);if(this.isClosing||e!==this.pollGeneration)return[];if(!t)return[];if(this.pendingWrites!==0)return this.pollPendingAfterWrite=!0,[];let i=[],r=new Set;if(t.length!==0)for(let{fbase_key:s,value:o}of t)r.add(s),JSON.stringify(this.localCache[s])!==JSON.stringify(o)&&(this.notifyListeners(s,o),i.push(s));for(let s of Object.keys(this.localCache))this.localCache[s]&&!r.has(s)&&(this.notifyListeners(s,null),i.push(s));return i}catch(t){return!this.isClosing&&e===this.pollGeneration&&xe(`Firebase Auth cross-tab polling failed with error: ${t}`),[]}}notifyListeners(e,t){this.localCache[e]=t;let i=this.listeners[e];if(i)for(let r of Array.from(i))r(t)}schedulePoll(){if(!(this.isClosing||Object.keys(this.listeners).length===0)){if(this.activePollPromise){this.pollQueued=!0;return}this.activePollPromise=this._poll().then(()=>{}).finally(()=>{this.activePollPromise=null,this.pollQueued&&!this.isClosing&&Object.keys(this.listeners).length>0&&(this.pollQueued=!1,this.schedulePoll())})}}startBroadcastChannel(){if(typeof BroadcastChannel!="function")return!1;try{let e=new BroadcastChannel(Ji);return e.onmessage=t=>{let i=t.data?.key;typeof i=="string"&&!Object.prototype.hasOwnProperty.call(this.listeners,i)||this.schedulePoll()},this.broadcastChannel=e,!0}catch{return!1}}stopBroadcastChannel(){this.broadcastChannel&&(this.broadcastChannel.onmessage=null,this.broadcastChannel.close(),this.broadcastChannel=null)}notifyBroadcastChannel(e){if(typeof BroadcastChannel=="function")try{if(this.broadcastChannel)this.broadcastChannel.postMessage({key:e});else{let t=new BroadcastChannel(Ji);try{t.postMessage({key:e})}finally{t.close()}}}catch{}}startSync(){this.stopSync(),!this.startBroadcastChannel()&&this.startPolling()}stopSync(){this.pollGeneration++,this.stopBroadcastChannel(),this.stopPolling(),this.pollQueued=!1,this.pollPendingAfterWrite=!1}startPolling(){this.stopPolling(),this.pollTimer=setInterval(()=>{this.activePollPromise||this.schedulePoll()},ha)}stopPolling(){this.pollTimer&&(clearInterval(this.pollTimer),this.pollTimer=null)}_addListener(e,t){Object.keys(this.listeners).length===0&&(this.isClosing=!1,this.startSync(),this.registerLifecycleListeners()),this.listeners[e]||(this.listeners[e]=new Set,e in this.localCache||this._get(e).catch(()=>{})),this.listeners[e].add(t)}_removeListener(e,t){this.listeners[e]&&(this.listeners[e].delete(t),this.listeners[e].size===0&&delete this.listeners[e]),Object.keys(this.listeners).length===0&&(this.stopSync(),this.unregisterLifecycleListeners())}};On.type="LOCAL";function Qi(n,e){return T(n,"POST","/v2/accounts/mfaSignIn:start",v(n,e))}function Ea(n,e){return T(n,"POST","/v2/accounts/mfaSignIn:finalize",v(n,e))}function ya(n,e){return T(n,"POST","/v2/accounts/mfaSignIn:finalize",v(n,e))}var Xc=Ar("rcb"),Qc=new re(3e4,6e4);var dt="recaptcha";async function wa(n,e,t){if(!n._getRecaptchaConfig())try{await xo(n)}catch{console.log("Failed to initialize reCAPTCHA Enterprise config. Triggering the reCAPTCHA v2 verification.")}try{let i;if(typeof e=="string"?i={phoneNumber:e}:i=e,"session"in i){let r=i.session;if("phoneNumber"in i){d(r.type==="enroll",n,"internal-error");let s={idToken:r.credential,phoneEnrollmentInfo:{phoneNumber:i.phoneNumber,clientType:"CLIENT_TYPE_WEB"}};return(await Be(n,s,"mfaSmsEnrollment",async(l,u)=>{if(u.phoneEnrollmentInfo.captchaResponse===We){d(t?.type===dt,l,"argument-error");let m=await fn(l,u,t);return Ki(l,m)}return Ki(l,u)},"PHONE_PROVIDER").catch(l=>Promise.reject(l))).phoneSessionInfo.sessionInfo}else{d(r.type==="signin",n,"internal-error");let s=i.multiFactorHint?.uid||i.multiFactorUid;d(s,n,"missing-multi-factor-info");let o={mfaPendingCredential:r.credential,mfaEnrollmentId:s,phoneSignInInfo:{clientType:"CLIENT_TYPE_WEB"}};return(await Be(n,o,"mfaSmsSignIn",async(u,m)=>{if(m.phoneSignInInfo.captchaResponse===We){d(t?.type===dt,u,"argument-error");let I=await fn(u,m,t);return Qi(u,I)}return Qi(u,m)},"PHONE_PROVIDER").catch(u=>Promise.reject(u))).phoneResponseInfo.sessionInfo}}else{let r={phoneNumber:i.phoneNumber,clientType:"CLIENT_TYPE_WEB"};return(await Be(n,r,"sendVerificationCode",async(c,l)=>{if(l.captchaResponse===We){d(t?.type===dt,c,"argument-error");let u=await fn(c,l,t);return qi(c,u)}return qi(c,l)},"PHONE_PROVIDER").catch(c=>Promise.reject(c))).sessionInfo}}finally{t?._reset()}}async function fn(n,e,t){d(t.type===dt,n,"argument-error");let i=await t.verify();d(typeof i=="string",n,"argument-error");let r={...e};if("phoneEnrollmentInfo"in r){let s=r.phoneEnrollmentInfo.phoneNumber,o=r.phoneEnrollmentInfo.captchaResponse,a=r.phoneEnrollmentInfo.clientType,c=r.phoneEnrollmentInfo.recaptchaVersion;return Object.assign(r,{phoneEnrollmentInfo:{phoneNumber:s,recaptchaToken:i,captchaResponse:o,clientType:a,recaptchaVersion:c}}),r}else if("phoneSignInInfo"in r){let s=r.phoneSignInInfo.captchaResponse,o=r.phoneSignInInfo.clientType,a=r.phoneSignInInfo.recaptchaVersion;return Object.assign(r,{phoneSignInInfo:{recaptchaToken:i,captchaResponse:s,clientType:o,recaptchaVersion:a}}),r}else return Object.assign(r,{recaptchaToken:i}),r}var Qe=class n{constructor(e){this.providerId=n.PROVIDER_ID,this.auth=G(e)}verifyPhoneNumber(e,t){return wa(this.auth,e,j(t))}static credential(e,t){return Ke._fromVerification(e,t)}static credentialFromResult(e){let t=e;return n.credentialFromTaggedObject(t)}static credentialFromError(e){return n.credentialFromTaggedObject(e.customData||{})}static credentialFromTaggedObject({_tokenResponse:e}){if(!e)return null;let{phoneNumber:t,temporaryProof:i}=e;return t&&i?Ke._fromTokenResponse(t,i):null}};Qe.PROVIDER_ID="phone";Qe.PHONE_SIGN_IN_METHOD="phone";function qn(n,e){return e?q(e):(d(n._popupRedirectResolver,n,"argument-error"),n._popupRedirectResolver)}var Ze=class extends oe{constructor(e){super("custom","custom"),this.params=e}_getIdTokenResponse(e){return Te(e,this._buildIdpRequest())}_linkToIdToken(e,t){return Te(e,this._buildIdpRequest(t))}_getReauthenticationResolver(e){return Te(e,this._buildIdpRequest())}_buildIdpRequest(e){let t={requestUri:this.params.requestUri,sessionId:this.params.sessionId,postBody:this.params.postBody,tenantId:this.params.tenantId,pendingToken:this.params.pendingToken,returnSecureToken:!0,returnIdpCredential:!0};return e&&(t.idToken=e),t}};function va(n){return Qo(n.auth,new Ze(n),n.bypassAuthState)}function Ta(n){let{auth:e,user:t}=n;return d(t,e,"internal-error"),Xo(t,new Ze(n),n.bypassAuthState)}async function ba(n){let{auth:e,user:t}=n;return d(t,e,"internal-error"),Yo(t,new Ze(n),n.bypassAuthState)}var Rt=class{constructor(e,t,i,r,s=!1){this.auth=e,this.resolver=i,this.user=r,this.bypassAuthState=s,this.pendingPromise=null,this.eventManager=null,this.isProcessingEvent=!1,this.filter=Array.isArray(t)?t:[t]}execute(){return new Promise(async(e,t)=>{this.pendingPromise={resolve:e,reject:t};try{if(this.eventManager=await this.resolver._initialize(this.auth),!this.pendingPromise||(await this.onExecution(),!this.pendingPromise))return;this.eventManager.registerConsumer(this)}catch(i){this.reject(i)}})}async onAuthEvent(e){if(!this.pendingPromise||this.isProcessingEvent)return;this.isProcessingEvent=!0,this.unregisterConsumer();let{urlResponse:t,sessionId:i,postBody:r,tenantId:s,error:o,type:a}=e;if(o){this.reject(o);return}let c={auth:this.auth,requestUri:t,sessionId:i,tenantId:s||void 0,postBody:r||void 0,user:this.user,bypassAuthState:this.bypassAuthState},l;try{l=await this.getIdpTask(a)(c)}catch(u){this.reject(u);return}this.resolve(l)}onError(e){this.isProcessingEvent||this.reject(e)}getIdpTask(e){switch(e){case"signInViaPopup":case"signInViaRedirect":return va;case"linkViaPopup":case"linkViaRedirect":return ba;case"reauthViaPopup":case"reauthViaRedirect":return Ta;default:P(this.auth,"internal-error")}}resolve(e){if(!this.pendingPromise)return;let{resolve:t}=this.pendingPromise;this.pendingPromise=null,t(e),this.unregisterAndCleanUp()}reject(e){if(!this.pendingPromise)return;let{reject:t}=this.pendingPromise;this.pendingPromise=null,t(e),this.unregisterAndCleanUp()}unregisterConsumer(){this.eventManager&&(this.eventManager.unregisterConsumer(this),this.eventManager=null)}unregisterAndCleanUp(){this.unregisterConsumer(),this.pendingPromise=null,this.cleanUp()}};var Aa=new re(2e3,1e4);async function Gn(n,e,t){if(k(n.app))return Promise.reject(C(n,"operation-not-supported-in-this-environment"));let i=G(n);ar(n,e,Se);let r=qn(i,t);return new kt(i,"signInViaPopup",e,r).executeNotNull()}var kt=class n extends Rt{constructor(e,t,i,r,s){super(e,t,r,s),this.provider=i,this.authWindow=null,this.pollId=null,this.pollStopped=!1,n.currentPopupAction&&n.currentPopupAction.cancel(),n.currentPopupAction=this}async executeNotNull(){let e=await this.execute();return d(e,this.auth,"internal-error"),e}async onExecution(){ie(this.filter.length===1,"Popup operations only handle one event");let e=zn();if(this.authWindow=await this.resolver._openPopup(this.auth,this.provider,this.filter[0],e),this.pollStopped){this.authWindow.close(),this.authWindow=null;return}this.authWindow.associatedEvent=e,this.resolver._originValidation(this.auth).catch(t=>{this.reject(t)}),this.resolver._isIframeWebStorageSupported(this.auth,t=>{t||this.reject(C(this.auth,"web-storage-unsupported"))}),this.pollUserCancellation()}onAuthEvent(e){return this.stopPolling(),super.onAuthEvent(e)}get eventId(){return this.authWindow?.associatedEvent||null}cancel(){this.reject(C(this.auth,"cancelled-popup-request"))}cleanUp(){this.authWindow&&this.authWindow.close(),this.stopPolling(),this.authWindow=null,n.currentPopupAction===this&&(n.currentPopupAction=null)}stopPolling(){this.pollStopped=!0,this.pollId!==null&&(window.clearTimeout(this.pollId),this.pollId=null)}pollUserCancellation(){let e=()=>{if(!this.pollStopped){if(this.authWindow?.window?.closed){this.pollId=window.setTimeout(()=>{this.pollId=null,!this.pollStopped&&this.reject(C(this.auth,"popup-closed-by-user"))},2e3);return}this.pollId=window.setTimeout(e,Aa.get())}};e()}};kt.currentPopupAction=null;var Sa="pendingRedirect",ht=new Map,Nn=class extends Rt{constructor(e,t,i=!1){super(e,["signInViaRedirect","linkViaRedirect","reauthViaRedirect","unknown"],t,void 0,i),this.eventId=null}async execute(){let e=ht.get(this.auth._key());if(!e){try{let i=await Pa(this.resolver,this.auth)?await super.execute():null;e=()=>Promise.resolve(i)}catch(t){e=()=>Promise.reject(t)}ht.set(this.auth._key(),e)}return this.bypassAuthState||ht.set(this.auth._key(),()=>Promise.resolve(null)),e()}async onAuthEvent(e){if(e.type==="signInViaRedirect")return super.onAuthEvent(e);if(e.type==="unknown"){this.resolve(null);return}if(e.eventId){let t=await this.auth._redirectUserForId(e.eventId);if(t)return this.user=t,super.onAuthEvent(e);this.resolve(null)}}async onExecution(){}cleanUp(){}};async function Pa(n,e){let t=Nr(e),i=Or(n);if(!await i._isAvailable())return!1;let r=await i._get(t)==="true";return await i._remove(t),r}async function Ra(n,e){return Or(n)._set(Nr(e),"true")}function ka(n,e){ht.set(n._key(),e)}function Or(n){return q(n._redirectPersistence)}function Nr(n){return ut(Sa,n.config.apiKey,n.name)}function Kn(n,e,t){return Ca(n,e,t)}async function Ca(n,e,t){if(k(n.app))return Promise.reject(Z(n));let i=G(n);ar(n,e,Se),await i._initializationPromise;let r=qn(i,t);return await Ra(r,i),r._openRedirect(i,e,"signInViaRedirect")}async function Jn(n,e){return await G(n)._initializationPromise,Dr(n,e,!1)}async function Dr(n,e,t=!1){if(k(n.app))return Promise.reject(Z(n));let i=G(n),r=qn(i,e),o=await new Nn(i,r,t).execute();return o&&!t&&(delete o.user._redirectEventId,await i._persistUserIfCurrent(o.user),await i._setRedirectUser(null,e)),o}var Oa=600*1e3,Dn=class{constructor(e){this.auth=e,this.cachedEventUids=new Set,this.consumers=new Set,this.queuedRedirectEvent=null,this.hasHandledPotentialRedirect=!1,this.lastProcessedEventTime=Date.now()}registerConsumer(e){this.consumers.add(e),this.queuedRedirectEvent&&this.isEventForConsumer(this.queuedRedirectEvent,e)&&(this.sendToConsumer(this.queuedRedirectEvent,e),this.saveEventToCache(this.queuedRedirectEvent),this.queuedRedirectEvent=null)}unregisterConsumer(e){this.consumers.delete(e)}onEvent(e){if(this.hasEventBeenHandled(e))return!1;let t=!1;return this.consumers.forEach(i=>{this.isEventForConsumer(e,i)&&(t=!0,this.sendToConsumer(e,i),this.saveEventToCache(e))}),this.hasHandledPotentialRedirect||!Na(e)||(this.hasHandledPotentialRedirect=!0,t||(this.queuedRedirectEvent=e,t=!0)),t}sendToConsumer(e,t){if(e.error&&!Lr(e)){let i=e.error.code?.split("auth/")[1]||"internal-error";t.onError(C(this.auth,i))}else t.onAuthEvent(e)}isEventForConsumer(e,t){let i=t.eventId===null||!!e.eventId&&e.eventId===t.eventId;return t.filter.includes(e.type)&&i}hasEventBeenHandled(e){return Date.now()-this.lastProcessedEventTime>=Oa&&this.cachedEventUids.clear(),this.cachedEventUids.has(Zi(e))}saveEventToCache(e){this.cachedEventUids.add(Zi(e)),this.lastProcessedEventTime=Date.now()}};function Zi(n){return[n.type,n.eventId,n.sessionId,n.tenantId].filter(e=>e).join("-")}function Lr({type:n,error:e}){return n==="unknown"&&e?.code==="auth/no-auth-event"}function Na(n){switch(n.type){case"signInViaRedirect":case"linkViaRedirect":case"reauthViaRedirect":return!0;case"unknown":return Lr(n);default:return!1}}async function Da(n,e={}){return T(n,"GET","/v1/projects",e)}var La=/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/,Ma=/^https?/;async function Ua(n){if(n.config.emulator)return;let{authorizedDomains:e}=await Da(n);for(let t of e)try{if(xa(t))return}catch{}P(n,"unauthorized-domain")}function xa(n){let e=mn(),{protocol:t,hostname:i}=new URL(e);if(n.startsWith("chrome-extension://")){let o=new URL(n);return o.hostname===""&&i===""?t==="chrome-extension:"&&n.replace("chrome-extension://","")===e.replace("chrome-extension://",""):t==="chrome-extension:"&&o.hostname===i}if(!Ma.test(t))return!1;if(La.test(n))return i===n;let r=n.replace(/\./g,"\\.");return new RegExp("^(.+\\."+r+"|"+r+")$","i").test(i)}var Fa=new re(3e4,6e4);function er(){let n=H().___jsl;if(n?.H){for(let e of Object.keys(n.H))if(n.H[e].r=n.H[e].r||[],n.H[e].L=n.H[e].L||[],n.H[e].r=[...n.H[e].L],n.CP)for(let t=0;t<n.CP.length;t++)n.CP[t]=null}}function Va(n){return new Promise((e,t)=>{function i(){er(),gapi.load("gapi.iframes",{callback:()=>{e(gapi.iframes.getContext())},ontimeout:()=>{er(),t(C(n,"network-request-failed"))},timeout:Fa.get()})}if(H().gapi?.iframes?.Iframe)e(gapi.iframes.getContext());else if(H().gapi?.load)i();else{let r=Ar("iframefcb");return H()[r]=()=>{gapi.load?i():t(C(n,"network-request-failed"))},br(`${Mo()}?onload=${r}`).catch(s=>t(s))}}).catch(e=>{throw ft=null,e})}var ft=null;function Ha(n){return ft=ft||Va(n),ft}var Wa=new re(5e3,15e3),Ba="__/auth/iframe",$a="emulator/auth/iframe",ja={style:{position:"absolute",top:"-100px",width:"1px",height:"1px"},"aria-hidden":"true",tabindex:"-1"},za=new Map([["identitytoolkit.googleapis.com","p"],["staging-identitytoolkit.sandbox.googleapis.com","s"],["test-identitytoolkit.sandbox.googleapis.com","t"]]);function qa(n){let e=n.config;d(e.authDomain,n,"auth-domain-config-required");let t=e.emulator?Fn(e,$a):`https://${n.config.authDomain}/${Ba}`,i={apiKey:e.apiKey,appName:n.name,v:ve},r=za.get(n.config.apiHost);r&&(i.eid=r);let s=n._getFrameworks();return s.length&&(i.fw=s.join(",")),`${t}?${_e(i).slice(1)}`}async function Ga(n){let e=await Ha(n),t=H().gapi;return d(t,n,"internal-error"),e.open({where:document.body,url:qa(n),messageHandlersFilter:t.iframes.CROSS_ORIGIN_IFRAMES_FILTER,attributes:ja,dontclear:!0},i=>new Promise(async(r,s)=>{await i.restyle({setHideOnLeave:!1});let o=C(n,"network-request-failed"),a=H().setTimeout(()=>{s(o)},Wa.get());function c(){H().clearTimeout(a),r(i)}i.ping(c).then(c,()=>{s(o)})}))}var Ka={location:"yes",resizable:"yes",statusbar:"yes",toolbar:"no"},Ja=500,Ya=600,Xa="_blank",Qa="http://localhost",Ct=class{constructor(e){this.window=e,this.associatedEvent=null}close(){if(this.window)try{this.window.close()}catch{}}};function Za(n,e,t,i=Ja,r=Ya){let s=Math.max((window.screen.availHeight-r)/2,0).toString(),o=Math.max((window.screen.availWidth-i)/2,0).toString(),a="",c={...Ka,width:i.toString(),height:r.toString(),top:s,left:o},l=A().toLowerCase();t&&(a=_r(l)?Xa:t),mr(l)&&(e=e||Qa,c.scrollbars="yes");let u=Object.entries(c).reduce((I,[w,p])=>`${I}${w}=${p},`,"");if(ko(l)&&a!=="_self")return ec(e||"",a),new Ct(null);let m=window.open(e||"",a,u);d(m,n,"popup-blocked");try{m.focus()}catch{}return new Ct(m)}function ec(n,e){let t=document.createElement("a");t.href=n,t.target=e;let i=document.createEvent("MouseEvent");i.initMouseEvent("click",!0,!0,window,1,0,0,0,0,!1,!1,!1,!1,1,null),t.dispatchEvent(i)}var tc="__/auth/handler",nc="emulator/auth/handler",ic=encodeURIComponent("fac");async function tr(n,e,t,i,r,s){d(n.config.authDomain,n,"auth-domain-config-required"),d(n.config.apiKey,n,"invalid-api-key");let o={apiKey:n.config.apiKey,appName:n.name,authType:t,redirectUrl:i,v:ve,eventId:r};if(e instanceof Se){e.setDefaultLanguage(n.languageCode),o.providerId=e.providerId||"",_i(e.getCustomParameters())||(o.customParameters=JSON.stringify(e.getCustomParameters()));for(let[u,m]of Object.entries(s||{}))o[u]=m}if(e instanceof ce){let u=e.getScopes().filter(m=>m!=="");u.length>0&&(o.scopes=u.join(","))}n.tenantId&&(o.tid=n.tenantId);let a=o;for(let u of Object.keys(a))a[u]===void 0&&delete a[u];let c=await n._getAppCheckToken(),l=c?`#${ic}=${encodeURIComponent(c)}`:"";return`${rc(n)}?${_e(a).slice(1)}${l}`}function rc({config:n}){return n.emulator?Fn(n,nc):`https://${n.authDomain}/${tc}`}var pn="webStorageSupport",Ln=class{constructor(){this.eventManagers={},this.iframes={},this.originValidationPromises={},this._redirectPersistence=Pr,this._completeRedirectFn=Dr,this._overrideRedirectResult=ka}async _openPopup(e,t,i,r){ie(this.eventManagers[e._key()]?.manager,"_initialize() not called before _openPopup()");let s=await tr(e,t,i,mn(),r);return Za(e,s,zn())}async _openRedirect(e,t,i,r){await this._originValidation(e);let s=await tr(e,t,i,mn(),r);return aa(s),new Promise(()=>{})}_initialize(e){let t=e._key();if(this.eventManagers[t]){let{manager:r,promise:s}=this.eventManagers[t];return r?Promise.resolve(r):(ie(s,"If manager is not set, promise should be"),s)}let i=this.initAndGetManager(e);return this.eventManagers[t]={promise:i},i.catch(()=>{delete this.eventManagers[t]}),i}async initAndGetManager(e){let t=await Ga(e),i=new Dn(e);return t.register("authEvent",r=>(d(r?.authEvent,e,"invalid-auth-event"),{status:i.onEvent(r.authEvent)?"ACK":"ERROR"}),gapi.iframes.CROSS_ORIGIN_IFRAMES_FILTER),this.eventManagers[e._key()]={manager:i},this.iframes[e._key()]=t,i}_isIframeWebStorageSupported(e,t){this.iframes[e._key()].send(pn,{type:pn},r=>{let s=r?.[0]?.[pn];s!==void 0&&t(!!s),P(e,"internal-error")},gapi.iframes.CROSS_ORIGIN_IFRAMES_FILTER)}_originValidation(e){let t=e._key();return this.originValidationPromises[t]||(this.originValidationPromises[t]=Ua(e)),this.originValidationPromises[t]}get _shouldInitProactively(){return vr()||gr()||Wn()}},Yn=Ln,Ot=class{constructor(e){this.factorId=e}_process(e,t,i){switch(t.type){case"enroll":return this._finalizeEnroll(e,t.credential,i);case"signin":return this._finalizeSignIn(e,t.credential);default:return V("unexpected MultiFactorSessionType")}}},Mn=class n extends Ot{constructor(e){super("phone"),this.credential=e}static _fromCredential(e){return new n(e)}_finalizeEnroll(e,t,i){return Zo(e,{idToken:t,displayName:i,phoneVerificationInfo:this.credential._makeVerificationRequest()})}_finalizeSignIn(e,t){return Ea(e,{mfaPendingCredential:t,phoneVerificationInfo:this.credential._makeVerificationRequest()})}},Nt=class{constructor(){}static assertion(e){return Mn._fromCredential(e)}};Nt.FACTOR_ID="phone";var D=class{static assertionForEnrollment(e,t){return Dt._fromSecret(e,t)}static assertionForSignIn(e,t){return Dt._fromEnrollmentId(e,t)}static async generateSecret(e){let t=e;d(typeof t.user?.auth<"u","internal-error");let i=await ea(t.user.auth,{idToken:t.credential,totpEnrollmentInfo:{}});return Lt._fromStartTotpMfaEnrollmentResponse(i,t.user.auth)}};D.FACTOR_ID="totp";var Dt=class n extends Ot{constructor(e,t,i){super("totp"),this.otp=e,this.enrollmentId=t,this.secret=i}static _fromSecret(e,t){return new n(t,void 0,e)}static _fromEnrollmentId(e,t){return new n(t,e)}async _finalizeEnroll(e,t,i){return d(typeof this.secret<"u",e,"argument-error"),ta(e,{idToken:t,displayName:i,totpVerificationInfo:this.secret._makeTotpVerificationInfo(this.otp)})}async _finalizeSignIn(e,t){d(this.enrollmentId!==void 0&&this.otp!==void 0,e,"argument-error");let i={verificationCode:this.otp};return ya(e,{mfaPendingCredential:t,mfaEnrollmentId:this.enrollmentId,totpVerificationInfo:i})}},Lt=class n{constructor(e,t,i,r,s,o,a){this.sessionInfo=o,this.auth=a,this.secretKey=e,this.hashingAlgorithm=t,this.codeLength=i,this.codeIntervalSeconds=r,this.enrollmentCompletionDeadline=s}static _fromStartTotpMfaEnrollmentResponse(e,t){return new n(e.totpSessionInfo.sharedSecretKey,e.totpSessionInfo.hashingAlgorithm,e.totpSessionInfo.verificationCodeLength,e.totpSessionInfo.periodSec,new Date(e.totpSessionInfo.finalizeEnrollmentTime).toUTCString(),e.totpSessionInfo.sessionInfo,t)}_makeTotpVerificationInfo(e){return{sessionInfo:this.sessionInfo,verificationCode:e}}generateQrCodeUrl(e,t){let i=!1;return(ct(e)||ct(t))&&(i=!0),i&&(ct(e)&&(e=this.auth.currentUser?.email||"unknownuser"),ct(t)&&(t=this.auth.name)),`otpauth://totp/${t}:${e}?secret=${this.secretKey}&issuer=${t}&algorithm=${this.hashingAlgorithm}&digits=${this.codeLength}`}};function ct(n){return typeof n>"u"||n?.length===0}var nr="@firebase/auth",ir="1.13.13";var Un=class{constructor(e){this.auth=e,this.internalListeners=new Map}getUid(){return this.assertAuthConfigured(),this.auth.currentUser?.uid||null}async getToken(e){return this.assertAuthConfigured(),await this.auth._initializationPromise,this.auth.currentUser?{accessToken:await this.auth.currentUser.getIdToken(e)}:null}addAuthTokenListener(e){if(this.assertAuthConfigured(),this.internalListeners.has(e))return;let t=this.auth.onIdTokenChanged(i=>{e(i?.stsTokenManager.accessToken||null)});this.internalListeners.set(e,t),this.updateProactiveRefresh()}removeAuthTokenListener(e){this.assertAuthConfigured();let t=this.internalListeners.get(e);t&&(this.internalListeners.delete(e),t(),this.updateProactiveRefresh())}assertAuthConfigured(){d(this.auth._initializationPromise,"dependent-sdk-initialized-before-auth")}updateProactiveRefresh(){this.internalListeners.size>0?this.auth._startProactiveRefresh():this.auth._stopProactiveRefresh()}};function sc(n){switch(n){case"Node":return"node";case"ReactNative":return"rn";case"Worker":return"webworker";case"Cordova":return"cordova";case"WebExtension":return"web-extension";default:return}}function oc(n){we(new U("auth",(e,{options:t})=>{let i=e.getProvider("app").getImmediate(),r=e.getProvider("heartbeat"),s=e.getProvider("app-check-internal"),{apiKey:o,authDomain:a}=i.options;d(o&&!o.includes(":"),"invalid-api-key",{appName:i.name});let c={apiKey:o,authDomain:a,clientPlatform:n,apiHost:"identitytoolkit.googleapis.com",tokenApiHost:"securetoken.googleapis.com",apiScheme:"https",sdkClientVersion:Tr(n)},l=new yn(i,r,s,c);return Fo(l,t),l},"PUBLIC").setInstantiationMode("EXPLICIT").setInstanceCreatedCallback((e,t,i)=>{e.getProvider("auth-internal").initialize()})),we(new U("auth-internal",e=>{let t=G(e.getProvider("auth").getImmediate());return(i=>new Un(i))(t)},"PRIVATE").setInstantiationMode("EXPLICIT")),X(nr,ir,sc(n)),X(nr,ir,"esm2020")}function ac(){return document.getElementsByTagName("head")?.[0]??document}function cc(n){return new Promise((e,t)=>{let i=document.createElement("script");try{Vi(i,n)}catch(r){t(r);return}i.onload=e,i.onerror=r=>{let s=C("internal-error");s.customData=r,t(s)},i.type="text/javascript",i.charset="UTF-8",ac().appendChild(i)})}var lc=300,Zc=li("authIdTokenMaxAge")||lc;Do({loadJS:cc,gapiScript:"https://apis.google.com/js/api.js",recaptchaV2Script:"https://www.google.com/recaptcha/api.js",recaptchaEnterpriseScript:"https://www.google.com/recaptcha/enterprise.js?render="});oc("Browser");var W,xt,ke,nt;function Mr(n){if(n.code!=="auth/multi-factor-auth-required")throw n;if(ke=jn(W,n),!ke.hints.some(e=>e.factorId===D.FACTOR_ID))throw Error("factor");return"challenge"}async function Ur(){let n=await fetch("/api/config",{cache:"no-store"});if(!n.ok)throw Error("setup");let e=await n.json();if(!e?.projectId||!e.apiKey||!e.authDomain)throw Error("setup");W=Bn(Li(e,"organiser"),{persistence:ze,popupRedirectResolver:Yn}),xt=new le,xt.setCustomParameters({prompt:"select_account"});try{return await Jn(W)?"signed":"ready"}catch(t){return Mr(t)}}async function xr(){try{return await Gn(W,xt),"signed"}catch(n){return n.code==="auth/popup-blocked"?Kn(W,xt):Mr(n)}}function Fr(){return W.currentUser.getIdToken()}async function Vr(){let n=W.currentUser;if(!n?.emailVerified||et(n).enrolledFactors.length)throw Error("factor");return nt=await D.generateSecret(await et(n).getSession()),nt.generateQrCodeUrl(n.email,"Amit Dube Admin")}function Hr(){return ke.hints.filter(n=>n.factorId===D.FACTOR_ID).map(n=>n.displayName||"Authenticator")}async function Wr(n,e){if(nt)return await et(W.currentUser).enroll(D.assertionForEnrollment(nt,n),"Amit Dube Admin"),"registered";let t=ke.hints.filter(i=>i.factorId===D.FACTOR_ID)[e];return await ke.resolveSignIn(D.assertionForSignIn(t.uid,n)),"signed"}async function Br(){nt=null,ke=null,W&&await $n(W)}var h=n=>document.getElementById(n),Xn=["hi","mr","en"].includes(localStorage.language)?localStorage.language:"hi";document.documentElement.lang=Xn;h("lang").value=Xn;h("lang").onchange=()=>{localStorage.language=h("lang").value,location.reload()};var g=(n,e,t)=>({hi:n,mr:e,en:t})[Xn],E=(n,e)=>h(n).textContent=e;function f(n,e,t,i){let r=document.createElement(n);return e!=null&&(r.textContent=e),i&&(r.className=i),t.append(r),r}function L(n,e,t,i){let r=f("button",e,n,i);return r.type="button",r.onclick=t,r}var Ne=g("\u0921\u0947\u091F\u093E \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u0939\u0940\u0902 \u0939\u0948","\u0921\u0947\u091F\u093E \u0909\u092A\u0932\u092C\u094D\u0927 \u0928\u093E\u0939\u0940","Data unavailable"),Qn=g("Access \u0928\u0939\u0940\u0902 \u092E\u093F\u0932\u093E\u0964 \u0906\u092F\u094B\u091C\u0915 \u0938\u0947 \u0938\u0902\u092A\u0930\u094D\u0915 \u0915\u0930\u0947\u0902\u0964","\u092A\u094D\u0930\u0935\u0947\u0936 \u092E\u093F\u0933\u093E\u0932\u093E \u0928\u093E\u0939\u0940. \u0906\u092F\u094B\u091C\u0915\u093E\u0902\u0936\u0940 \u0938\u0902\u092A\u0930\u094D\u0915 \u0915\u0930\u093E.","Access denied. Contact the organiser."),dc=g("Admin \u0938\u0947\u091F\u0905\u092A \u092F\u093E \u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u091A\u0947\u0915 \u0915\u0930\u0947\u0902\u0964","Admin \u0938\u0947\u091F\u0905\u092A \u0915\u093F\u0902\u0935\u093E \u0915\u0928\u0947\u0915\u094D\u0936\u0928 \u0924\u092A\u093E\u0938\u093E.","Check admin setup and connection."),hc=g("\u0915\u094B\u0921 \u0914\u0930 \u0938\u092E\u092F \u091A\u0947\u0915 \u0915\u0930\u0915\u0947 \u092B\u093F\u0930 \u0915\u094B\u0936\u093F\u0936 \u0915\u0930\u0947\u0902\u0964","\u0915\u094B\u0921 \u0906\u0923\u093F \u0935\u0947\u0933 \u0924\u092A\u093E\u0938\u0942\u0928 \u092A\u0941\u0928\u094D\u0939\u093E \u092A\u094D\u0930\u092F\u0924\u094D\u0928 \u0915\u0930\u093E.","Check the code and device time. Try again."),Zn=n=>n?new Date(n).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"})+" IST":"\u2014",ee=n=>Number.isFinite(n)?n.toLocaleString("en-IN"):"\u2014";E("intro",g("\u0938\u093F\u0930\u094D\u092B \u0906\u092F\u094B\u091C\u0915\u094B\u0902 \u0915\u0947 \u0932\u093F\u090F","\u092B\u0915\u094D\u0924 \u0906\u092F\u094B\u091C\u0915\u093E\u0902\u0938\u093E\u0920\u0940","Authorised organisers only"));E("login",g("Google \u0938\u0947 \u0932\u0949\u0917 \u0907\u0928 \u0915\u0930\u0947\u0902","Google \u0928\u0947 \u0932\u0949\u0917 \u0907\u0928 \u0915\u0930\u093E","Sign in with Google"));E("codeLabel",g("Google Authenticator \u0915\u093E 6 \u0905\u0902\u0915\u094B\u0902 \u0935\u093E\u0932\u093E \u0915\u094B\u0921 \u0921\u093E\u0932\u0947\u0902","Google Authenticator \u092E\u0927\u0940\u0932 6 \u0905\u0902\u0915\u0940 \u0915\u094B\u0921 \u091F\u093E\u0915\u093E","Enter your 6-digit Google Authenticator code"));E("home","\u2190 "+g("\u0939\u094B\u092E","\u0939\u094B\u092E","Home"));E("refresh","\u21BB "+g("\u0905\u092A\u0921\u0947\u091F \u0915\u0930\u0947\u0902","\u0905\u092A\u0921\u0947\u091F \u0915\u0930\u093E","Refresh"));E("verify",g("Verify \u0915\u0930\u0947\u0902","Verify \u0915\u0930\u093E","Verify"));E("cancel",g("\u0935\u093E\u092A\u0938","\u092E\u093E\u0917\u0947","Back"));var $r={overview:g("\u0921\u0948\u0936\u092C\u094B\u0930\u094D\u0921","\u0921\u0945\u0936\u092C\u094B\u0930\u094D\u0921","Overview"),members:g("\u091C\u092A \u0915\u0930\u0928\u0947 \u0935\u093E\u0932\u0947","\u091C\u092A \u0915\u0930\u0923\u093E\u0930\u0947","Members"),registrations:g("\u0930\u091C\u093F\u0938\u094D\u091F\u094D\u0930\u0947\u0936\u0928","\u0928\u094B\u0902\u0926\u0923\u0940","Registrations"),ranks:g("\u091F\u0949\u092A \u092D\u0915\u094D\u0924","\u091F\u0949\u092A \u092D\u0915\u094D\u0924","Leaderboard"),certificates:g("\u0938\u0930\u094D\u091F\u093F\u092B\u093F\u0915\u0947\u091F","\u092A\u094D\u0930\u092E\u093E\u0923\u092A\u0924\u094D\u0930\u0947","Certificates"),announcements:g("\u0905\u092A\u0921\u0947\u091F\u094D\u0938","\u0938\u0942\u091A\u0928\u093E","Announcements"),system:g("\u0938\u093F\u0938\u094D\u091F\u092E","\u0938\u093F\u0938\u094D\u091F\u092E","System"),audit:g("\u090F\u0915\u094D\u091F\u093F\u0935\u093F\u091F\u0940","\u0928\u094B\u0902\u0926\u0940","Activity")},J=!1,B=0,K=0,jr,zr,y="overview",O=0,fe="sql",Ce="",Oe="",ei=!1,S=h("view");function qr(){K++,B++,J=!1,clearTimeout(jr),clearInterval(zr),S.replaceChildren(),h("setup").replaceChildren(),h("factor").hidden=!0,h("code").value="",h("desk").hidden=h("logout").hidden=!0,h("gate").hidden=h("login").hidden=!1,E("note",""),E("stamp",""),E("notice",""),O=0,Ce=Oe="",y="overview",fe="sql"}async function pe(n=""){qr(),E("notice",n),h("login").disabled=!0;try{await Br()}finally{h("login").disabled=!ei}}async function De(n,e){let t=B,i=await Fr();if(t!==B)throw Error("stale");let r=await fetch("/api/admin/"+n,{cache:"no-store",method:e?"POST":"GET",headers:{Authorization:"Bearer "+i,...e?{"Content-Type":"application/json"}:{}},body:e?JSON.stringify(e):void 0,signal:AbortSignal.timeout(18e3)});if(t!==B)throw Error("stale");if(r.status===401||r.status===403)throw await pe(Qn),Error("denied");if(!r.ok)throw Error("unavailable");let s=await r.json();if(t!==B)throw Error("stale");return s}async function fc(n){if(ei=!0,n!=="ready"){if(h("setup").replaceChildren(),n==="registered")return pe(g("\u0938\u0947\u091F\u0905\u092A \u0939\u094B \u0917\u092F\u093E\u0964 Owner \u0915\u0940 \u092E\u0902\u091C\u093C\u0942\u0930\u0940 \u0915\u0947 \u092C\u093E\u0926 \u092B\u093F\u0930 \u0932\u0949\u0917 \u0907\u0928 \u0915\u0930\u0947\u0902\u0964","\u0938\u0947\u091F\u0905\u092A \u091D\u093E\u0932\u093E. \u092E\u0902\u091C\u0941\u0930\u0940\u0928\u0902\u0924\u0930 \u092A\u0941\u0928\u094D\u0939\u093E \u0932\u0949\u0917 \u0907\u0928 \u0915\u0930\u093E.","Enrollment complete. Sign in after owner approval."));if(n==="challenge"){let e=Hr();if(e.length>1){let t=f("select",null,h("setup"));t.id="pick",e.forEach((i,r)=>f("option",i+" "+(r+1),t).value=r)}}else{let e=await De("session");if(e.mode==="ok"&&e.expires>Date.now())return J=!0,h("gate").hidden=!0,h("desk").hidden=h("logout").hidden=!1,h("factor").hidden=!0,h("setup").replaceChildren(),jr=setTimeout(()=>pe("Session expired"),Math.min(18e5,e.expires-Date.now())),zr=setInterval(Gr,6e4),Kr("overview");if(e.mode!=="enroll")throw Error("denied");let t=await Vr(),i=window.qrcode(0,"M");i.addData(t),i.make(),f("p",g("Google Authenticator \u092E\u0947\u0902 \u0938\u094D\u0915\u0948\u0928 \u0915\u0930\u0947\u0902","Google Authenticator \u092E\u0927\u094D\u092F\u0947 \u0938\u094D\u0915\u0945\u0928 \u0915\u0930\u093E","Scan in Google Authenticator"),h("setup"));let r=f("img",null,h("setup"));r.src=i.createDataURL(5,20),r.alt="Authenticator setup QR",r.style.width="min(100%,250px)";let s=f("a",g("\u0907\u0938\u0940 \u092B\u094B\u0928 \u092A\u0930 \u0938\u0947\u091F\u0905\u092A","\u092F\u093E\u091A \u092B\u094B\u0928\u0935\u0930 \u0938\u0947\u091F\u0905\u092A","Set up on this phone"),h("setup"));s.href=t,s.style.display="block"}h("login").hidden=!0,h("factor").hidden=!1,h("code").focus()}}async function Gr(){if(!J||document.hidden)return;let n=B;try{if((await De("session")).mode!=="ok")throw Error()}catch{n===B&&await pe(Qn)}}async function ti(n){let e=B;E("notice",""),h("login").disabled=h("verify").disabled=!0;try{let t=await n();e===B&&await fc(t)}catch(t){if(e!==B)return;t.code==="auth/invalid-verification-code"||t.code==="auth/invalid-verification-id"||t.code==="auth/invalid-totp-code"?E("notice",hc):await pe(t.code==="auth/popup-closed-by-user"?"":t.code==="auth/too-many-requests"?"Please try again later.":t.message==="denied"?Qn:dc)}finally{h("login").disabled=!ei,h("verify").disabled=!1}}h("login").onclick=()=>ti(xr);h("factor").onsubmit=n=>{n.preventDefault();let e=h("code").value;h("code").value="",ti(()=>Wr(e,+(h("pick")?.value||0)))};h("logout").onclick=h("cancel").onclick=()=>pe();window.addEventListener("offline",()=>pe("Offline"));window.addEventListener("pagehide",qr);window.addEventListener("pageshow",n=>{n.persisted&&location.reload()});document.addEventListener("visibilitychange",()=>{J&&(h("desk").hidden=document.hidden,document.hidden||(h("desk").hidden=!0,Gr().then(()=>{J&&!document.hidden&&(h("desk").hidden=!1)})))});for(let[n,e]of Object.entries($r))L(h("nav"),e,()=>Kr(n)).dataset.key=n;function Kr(n){y=n,O=0,Oe=Ce="",fe="sql";for(let e of h("nav").children)e.setAttribute("aria-current",String(e.dataset.key===n));E("title",$r[n]),te()}h("refresh").onclick=()=>te();function pc(n){let e=Number.isSafeInteger(n.event),t=f("section",null,S,"hero");f("div",g("\u0938\u093E\u092E\u0942\u0939\u093F\u0915 \u091C\u092A","\u0938\u093E\u092E\u0942\u0939\u093F\u0915 \u091C\u092A","Event Jap")+" \xB7 22\u201330 Jan 2027",t),f("b",e?ee(n.event):Ne,t);let i=f("progress",null,t);i.max=1e7,e?i.value=Math.min(n.event,i.max):i.hidden=!0,f("div",e?ee(Math.floor(n.event/108))+" "+g("\u092E\u093E\u0932\u093E","\u092E\u093E\u0933\u093E","malas")+" + "+n.event%108+" Jap  \xB7  "+(n.event/1e5).toFixed(2)+"%":"Firestore",t);let r=f("div",null,S,"grid");for(let[s,o]of[[g("\u092C\u093E\u0915\u0940 \u091C\u092A","\u0909\u0930\u0932\u0947\u0932\u0947 \u091C\u092A","Remaining"),e?Math.max(0,1e7-n.event):null],[g("\u0905\u092D\u094D\u092F\u093E\u0938","\u0938\u0930\u093E\u0935","Practice"),n.practice],[g("\u092B\u094B\u0928 \u0916\u093E\u0924\u0947","\u092B\u094B\u0928 \u0916\u093E\u0924\u0940","Phone profiles"),n.phones],[g("\u0917\u0947\u0938\u094D\u091F \u0916\u093E\u0924\u0947","\u0917\u0947\u0938\u094D\u091F \u0916\u093E\u0924\u0940","Guest profiles"),n.guests],[g("\u0906\u091C \u0915\u093E \u091C\u092A","\u0906\u091C\u091A\u093E \u091C\u092A","Today \xB7 synced"),n.today],["Sessions \xB7 2 min",n.active],["Pending \xB7 SQL",n.pgPending],["Pending \xB7 Firestore",n.pending],["Goal",1e7]]){let a=f("article",null,r);f("small",s,a),f("b",ee(o),a)}f("p",g("\u0938\u093F\u0930\u094D\u092B \u0938\u093F\u0902\u0915 \u0939\u0941\u0906 \u091C\u092A \u0926\u093F\u0916\u0924\u093E \u0939\u0948\u0964","\u092B\u0915\u094D\u0924 \u0938\u093F\u0902\u0915 \u091D\u093E\u0932\u0947\u0932\u0947 \u091C\u092A \u0926\u093F\u0938\u0924\u093E\u0924.","Only synced counts are included.")+"  \u2014 "+Ne,S)}function mc(n){let e=f("article",null,S);Ft(e,{"Firestore \xB7 Jap":ee(n.event),"Firestore \xB7 Practice":ee(n.practice),"PostgreSQL \xB7 Jap":ee(n.pg?.event),"PostgreSQL \xB7 Practice":ee(n.pg?.practice),IST:n.day,MFA:"Google + TOTP","SMS billing":"Firebase Console"}),n.pg&&n.event!=null&&n.pg.event!==n.event&&f("p","Different totals \xB7 shown separately",e),f("h2","Event \xB7 21\u201331 Jan 2027",S),n.config?Ft(f("article",null,S),n.config):f("p",Ne,S)}function Ft(n,e){let t=f("dl",null,n);for(let[i,r]of Object.entries(e)){if(["id","ref"].includes(i)||r==="")continue;let s=f("div",null,t);f("dt",i,s),f("dd",i==="when"?Zn(r):typeof r=="number"?ee(r):r??"\u2014",s)}}var Jr=()=>"?"+new URLSearchParams({page:O,filter:Ce,search:Oe});function gc(){let n=f("div",null,S,"tools");if(["announcements","registrations"].includes(y))for(let[e,t]of[["sql","PostgreSQL \xB7 Event"],["fire","Firestore"]])L(n,t,()=>{fe=e,O=0,te()},fe===e?"primary":"");if(["members","registrations"].includes(y)){let e=f("select",null,n);e.setAttribute("aria-label","Filter");for(let t of y==="members"?["","Phone","Guest"]:["","pending","confirmed","cancelled"])f("option",t||"All",e).value=t;e.value=Ce,e.onchange=()=>{Ce=e.value,Oe="",O=0,te()}}if(y==="members"){let e=f("input",null,n);e.placeholder=g("\u092A\u0942\u0930\u093E \u0928\u093E\u092E","\u092A\u0942\u0930\u094D\u0923 \u0928\u093E\u0935","Exact name"),e.value=Oe,e.maxLength=70;let t=()=>{Oe=e.value.trim(),Ce="",O=0,te()};L(n,"Search",t),e.onkeydown=i=>{i.key==="Enter"&&t()}}return n}async function it(n,e){if(!confirm(g("\u092F\u0939 \u092C\u0926\u0932\u093E\u0935 \u0938\u0947\u0935 \u0915\u0930\u0947\u0902?","\u0939\u093E \u092C\u0926\u0932 \u0938\u0947\u0935 \u0915\u0930\u093E\u092F\u091A\u093E?","Confirm this change?")))return;let t=K;S.inert=!0;try{await De(n,{source:fe,...e}),t===K&&te()}catch{J&&t===K&&E("note","Check the latest data before retrying.")}finally{S.inert=!1}}function _c(){let n=f("form",null,S,"post"),e=fe==="sql"?["title","message","titleMr","bodyMr","titleEn","bodyEn"]:["title","message"];for(let t of e){let i=f(t.startsWith("title")?"input":"textarea",null,n);i.name=t,i.placeholder=t+(e.indexOf(t)<2?" *":""),i.maxLength=t.startsWith("title")?120:500,i.required=e.indexOf(t)<2}f("button",g("\u092A\u094B\u0938\u094D\u091F \u0915\u0930\u0947\u0902","\u092A\u094B\u0938\u094D\u091F \u0915\u0930\u093E","Publish"),n,"primary"),n.onsubmit=t=>{t.preventDefault(),it("post",Object.fromEntries(new FormData(n)))}}function Ic(n,e,t){let i=f("article",null,n),{name:r,title:s,...o}=e;if(f("h3",(y==="ranks"?"#"+(O*25+t+1)+" \xB7 ":"")+(r||s||e.action||e.kind||"\u2014"),i),y==="certificates"&&f("small",e.id,i),Ft(i,o),y==="members"&&L(i,"History \xB7 90",async a=>{a.target.disabled=!0;try{let c=await De("history"+Jr(),{id:e.ref});Ft(i,Object.fromEntries(c.items.map(l=>[l.date,l.count+" \xB7 "+l.phase]))),c.items.length||f("small","No records",i)}catch{f("small",Ne,i)}}),y==="registrations"){let a=f("select",null,i);a.setAttribute("aria-label","Status");for(let c of["pending","confirmed","cancelled"])f("option",c,a);a.value=e.status,L(i,"Save",()=>it("status",{id:e.id,status:a.value}))}y==="announcements"&&L(i,"Remove",()=>it("remove",{id:e.id})),y==="certificates"&&e.status==="valid"&&L(i,"Revoke",()=>it("revoke",{id:e.id,source:"fire"})),y==="ranks"&&L(i,"Remove from list",()=>it("unlist",{id:e.id,source:"fire"}))}async function Ec(n){let e=K;try{if(await De("export",{}),e!==K)return;let t=Object.keys(n[0]).filter(a=>!["ref","id"].includes(a)),i=a=>'"'+String(a??"").replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""')+'"',r=[t,...n.map(a=>t.map(c=>c==="when"?Zn(a[c]):a[c]))],s=URL.createObjectURL(new Blob(["\uFEFF"+r.map(a=>a.map(i).join(",")).join(`\r
+`)],{type:"text/csv"})),o=document.createElement("a");o.download=y+"-"+(O+1)+".csv",o.href=s,o.click(),setTimeout(()=>URL.revokeObjectURL(s),3e3)}catch{J&&E("note",Ne)}}async function te(){let n=++K;S.replaceChildren(),E("stamp",""),E("note","\u2026");let e=["overview","system"].includes(y),t=e?null:gc(),i=fe==="sql"&&["registrations","announcements"].includes(y)?"sql-":"";try{let r=await De(e?"overview":i+y+Jr());if(n!==K||!J)return;if(E("note",""),E("stamp",Zn(Date.now())),e)return y==="overview"?pc(r):mc(r);y==="announcements"&&_c(),r.items.length||f("p",g("\u0915\u094B\u0908 \u0930\u093F\u0915\u0949\u0930\u094D\u0921 \u0928\u0939\u0940\u0902","\u0928\u094B\u0902\u0926 \u0928\u093E\u0939\u0940","No records"),S),r.items.length&&["members","registrations"].includes(y)&&L(t,"CSV \xB7 Page",()=>Ec(r.items));let s=f("div",null,S,"cards");r.items.forEach((a,c)=>Ic(s,a,c));let o=f("div",null,S,"tools");L(o,"\u2190",()=>{O--,te()}).disabled=!O,f("span",String(O+1),o),L(o,"\u2192",()=>{O++,te()}).disabled=!r.more}catch{J&&n===K&&E("note",Ne)}}ti(Ur);
+/*! Bundled license information:
 
-  let fbAuth = null
-  let allMembers = []
-  let filteredMembers = []
-  let page = 0
-  let currentCerts = []
-  let currentLb = []
-  let currentAnns = []
-  let currentRegs = []
-  let currentLogs = []
-  let activeConfirmKey = ''
-  let toastTimer = null
+@firebase/util/dist/postinstall.mjs:
+@firebase/util/dist/index.esm.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2025 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  const fmt = n => Number(n || 0).toLocaleString('en-IN')
-  const fmtDate = ms => {
-    if (!ms) return '—'
-    try {
-      return new Date(ms).toLocaleString('en-IN', {
-        timeZone: 'Asia/Kolkata',
-        day: '2-digit',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-      })
-    } catch {
-      return '—'
-    }
-  }
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+@firebase/logger/dist/esm/index.esm.js:
+  (**
+   * @license
+   * Copyright 2017 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function maskPhone(raw) {
-    const s = String(raw || '').replace(/[\s()-]/g, '')
-    const digits = s.replace(/^(?:\+91|91)(?=\d{10}$)/, '')
-    if (/^[6-9]\d{9}$/.test(digits)) return '+91 XXXXX X' + digits.slice(6)
-    return raw ? String(raw) : '—'
-  }
+@firebase/util/dist/index.esm.js:
+@firebase/util/dist/index.esm.js:
+  (**
+   * @license
+   * Copyright 2022 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function csvSafeCell(v) {
-    let s = String(v ?? '')
-    if (/^[=+\-@\t\r]/.test(s)) s = "'" + s
-    return '"' + s.replace(/"/g, '""') + '"'
-  }
+@firebase/util/dist/index.esm.js:
+  (**
+   * @license
+   * Copyright 2017 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function showToast(msg, isErr = false) {
-    const el = $('admToast')
-    if (!el) return
-    el.hidden = false
-    el.textContent = msg
-    el.style.color = isErr ? '#8f1d1d' : '#125a34'
-    el.style.background = isErr ? '#fbeaea' : '#e6f6ed'
-    el.style.borderColor = isErr ? '#e2a3a3' : '#9ad4b5'
-    clearTimeout(toastTimer)
-    toastTimer = setTimeout(() => { el.hidden = true }, 3600)
-  }
+@firebase/util/dist/index.esm.js:
+@firebase/component/dist/esm/index.esm.js:
+@firebase/app/dist/esm/index.esm.js:
+@firebase/app/dist/esm/index.esm.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function el(tag, props = {}, text = '') {
-    const node = document.createElement(tag)
-    Object.entries(props).forEach(([k, v]) => {
-      if (k === 'className') node.className = v
-      else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v)
-      else node.setAttribute(k, String(v))
-    })
-    if (text) node.textContent = text
-    return node
-  }
+@firebase/util/dist/index.esm.js:
+firebase/app/dist/esm/index.esm.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function setTab(name) {
-    document.querySelectorAll('.adm-tab').forEach(btn => {
-      const on = btn.dataset.tab === name
-      btn.classList.toggle('is-active', on)
-      btn.setAttribute('aria-selected', on ? 'true' : 'false')
-    })
-    document.querySelectorAll('.adm-pane').forEach(pane => {
-      pane.hidden = pane.dataset.pane !== name
-    })
-  }
+@firebase/util/dist/index.esm.js:
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2025 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  document.querySelectorAll('.adm-tab').forEach(btn => {
-    btn.addEventListener('click', () => setTab(btn.dataset.tab))
-  })
+@firebase/app/dist/esm/index.esm.js:
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2023 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function applyMemberFilters() {
-    const q = String($('admSearch')?.value || '').trim().toLowerCase()
-    const kind = $('admFilterType')?.value || 'all'
-    filteredMembers = allMembers.filter(m => {
-      if (kind === 'verified' && m.isGuest) return false
-      if (kind === 'guest' && !m.isGuest) return false
-      if (!q) return true
-      return (
-        String(m.name || '').toLowerCase().includes(q) ||
-        String(m.phone || '').toLowerCase().includes(q) ||
-        String(m.memberId || '').toLowerCase().includes(q)
-      )
-    })
-    const maxPage = Math.max(0, Math.ceil(filteredMembers.length / PAGE_SIZE) - 1)
-    if (page > maxPage) page = maxPage
-    renderMembersPage()
-  }
+@firebase/app/dist/esm/index.esm.js:
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2026 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function renderMembersPage() {
-    const body = $('admMembersBody')
-    if (!body) return
-    body.replaceChildren()
-    const mask = !!$('admMaskPhones')?.checked
-    const start = page * PAGE_SIZE
-    const slice = filteredMembers.slice(start, start + PAGE_SIZE)
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-    if (!slice.length) {
-      const tr = el('tr')
-      tr.append(el('td', { colSpan: 7, style: { textAlign: 'center', padding: '18px' } }, 'कोई मिलान नहीं मिला।'))
-      body.append(tr)
-    } else {
-      slice.forEach(m => {
-        const tr = el('tr')
-        const phoneText = m.isGuest ? 'अनाम' : mask ? maskPhone(m.phone) : m.phone || '—'
-        const vals = [
-          m.isGuest ? `${m.name || 'अनाम श्रद्धालु'} (अनाम)` : m.name || '—',
-          phoneText,
-          fmt(m.totalJap),
-          fmt(m.completedMalas),
-          fmt(m.eventJap),
-          fmt(m.practiceJap),
-          fmtDate(m.updatedAtMs),
-        ]
-        vals.forEach((v, i) => tr.append(el('td', i === 2 || i === 3 ? { style: { fontWeight: '700' } } : {}, String(v))))
-        body.append(tr)
-      })
-    }
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-    const total = filteredMembers.length
-    const shownEnd = Math.min(total, start + slice.length)
-    if ($('admPageInfo')) $('admPageInfo').textContent = total ? `${start + 1}–${shownEnd} / ${fmt(total)} रिकॉर्ड` : '0 रिकॉर्ड'
-    if ($('admPrevPage')) $('admPrevPage').disabled = page <= 0
-    if ($('admNextPage')) $('admNextPage').disabled = start + PAGE_SIZE >= total
-  }
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2022 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2023 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function renderAnalytics() {
-    const chartBox = $('admTopChart')
-    if (chartBox) {
-      chartBox.replaceChildren()
-      const top = allMembers.slice(0, 10)
-      if (!top.length) {
-        chartBox.append(el('p', { className: 's-muted' }, 'अभी पर्याप्त डेटा नहीं है।'))
-      } else {
-        const maxVal = Math.max(1, ...top.map(x => Number(x.totalJap || 0)))
-        const svgNS = 'http://www.w3.org/2000/svg'
-        const rowH = 30
-        const svg = document.createElementNS(svgNS, 'svg')
-        svg.setAttribute('viewBox', `0 0 560 ${top.length * rowH + 16}`)
-        svg.setAttribute('class', 'adm-svg-chart')
-        top.forEach((m, idx) => {
-          const y = idx * rowH + 10
-          const val = Number(m.totalJap || 0)
-          const w = Math.max(4, Math.round((val / maxVal) * 320))
-          const label = document.createElementNS(svgNS, 'text')
-          label.setAttribute('x', '0'); label.setAttribute('y', String(y + 15))
-          label.setAttribute('fill', '#2d1c16'); label.setAttribute('font-size', '12')
-          label.textContent = `${idx + 1}. ${(m.name || 'भक्त').slice(0, 18)}`
-          const bg = document.createElementNS(svgNS, 'rect')
-          bg.setAttribute('x', '165'); bg.setAttribute('y', String(y + 3))
-          bg.setAttribute('width', '320'); bg.setAttribute('height', '16'); bg.setAttribute('rx', '4'); bg.setAttribute('fill', '#f3e7d2')
-          const bar = document.createElementNS(svgNS, 'rect')
-          bar.setAttribute('x', '165'); bar.setAttribute('y', String(y + 3))
-          bar.setAttribute('width', String(w)); bar.setAttribute('height', '16'); bar.setAttribute('rx', '4')
-          bar.setAttribute('fill', idx === 0 ? '#a83e0e' : idx === 1 ? '#c77c1f' : '#6c182c')
-          const num = document.createElementNS(svgNS, 'text')
-          num.setAttribute('x', '494'); num.setAttribute('y', String(y + 15))
-          num.setAttribute('fill', '#4b1121'); num.setAttribute('font-size', '12'); num.setAttribute('font-weight', '700')
-          num.textContent = fmt(val)
-          svg.append(label, bg, bar, num)
-        })
-        chartBox.append(svg)
-      }
-    }
-    const mGrid = $('admMilestoneGrid')
-    if (mGrid) {
-      mGrid.replaceChildren()
-      MILESTONES.forEach(ms => {
-        const count = allMembers.filter(m => Number(m.completedMalas || 0) >= ms).length
-        const card = el('div', { className: 'adm-stat' })
-        card.append(el('b', {}, fmt(count)), el('span', {}, `${fmt(ms)}+ माला पूर्ण`))
-        mGrid.append(card)
-      })
-    }
-  }
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2022 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function renderLeaderboard() {
-    const body = $('admLbBody')
-    if (!body) return
-    body.replaceChildren()
-    if (!currentLb.length) {
-      const tr = el('tr')
-      tr.append(el('td', { colSpan: 6, style: { textAlign: 'center', padding: '16px' } }, 'अभी किसी ने लिस्ट में नाम दिखाने की अनुमति नहीं दी है।'))
-      body.append(tr)
-      return
-    }
-    currentLb.forEach(row => {
-      const tr = el('tr')
-      tr.append(el('td', {}, row.displayName || 'राम भक्त'))
-      tr.append(el('td', { style: { fontWeight: '700' } }, fmt(row.totalJap)))
-      tr.append(el('td', {}, fmt(row.completedMalas)))
-      tr.append(el('td', {}, fmt(row.todayJap)))
-      tr.append(el('td', {}, row.verified ? 'सत्यापित' : 'सक्रिय'))
-      const tdAct = el('td')
-      const key = `lb:${row.id}`
-      const btn = el('button', { type: 'button', className: 'adm-mini-btn danger' }, activeConfirmKey === key ? 'पुष्टि: हटाएँ?' : 'हटाएँ')
-      btn.onclick = async () => {
-        if (activeConfirmKey !== key) { activeConfirmKey = key; renderLeaderboard(); return }
-        activeConfirmKey = ''
-        try {
-          await fbAuth.withdrawLeaderboardConsent(row.id)
-          await fbAuth.appendAuditLog('leaderboard_remove', `Removed ${row.id} (${row.displayName})`)
-          showToast('लीडरबोर्ड प्रविष्टि हटाई गई।')
-          await loadFirestoreOverview()
-        } catch {
-          showToast('प्रविष्टि हटाने में त्रुटि।', true)
-        }
-      }
-      tdAct.append(btn); tr.append(tdAct); body.append(tr)
-    })
-  }
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function renderCertificates() {
-    const body = $('admCertBody')
-    if (!body) return
-    body.replaceChildren()
-    if (!currentCerts.length) {
-      const tr = el('tr')
-      tr.append(el('td', { colSpan: 7, style: { textAlign: 'center', padding: '16px' } }, 'अभी कोई डिजिटल सर्टिफिकेट जारी नहीं हुआ है।'))
-      body.append(tr)
-      return
-    }
-    currentCerts.forEach(c => {
-      const tr = el('tr')
-      const tdId = el('td')
-      tdId.append(el('a', { href: `verify.html?id=${encodeURIComponent(c.certId || c.id)}`, className: 'adm-link' }, c.certId || c.id))
-      tr.append(tdId, el('td', {}, c.displayName || 'राम भक्त'), el('td', {}, `${fmt(c.milestoneMalas)} माला`), el('td', {}, fmt(c.totalJap)), el('td', {}, c.issuedDate || fmtDate(c.createdAtMs)))
-      const isRev = c.status === 'revoked'
-      const tdSt = el('td')
-      tdSt.append(el('span', { className: `adm-badge ${isRev ? 'cancelled' : 'confirmed'}` }, isRev ? 'निरस्त' : 'वैध'))
-      tr.append(tdSt)
-      const tdAct = el('td')
-      if (!isRev) {
-        const key = `cert:${c.certId || c.id}`
-        const btn = el('button', { type: 'button', className: 'adm-mini-btn danger' }, activeConfirmKey === key ? 'पुष्टि: निरस्त?' : 'निरस्त करें')
-        btn.onclick = async () => {
-          if (activeConfirmKey !== key) { activeConfirmKey = key; renderCertificates(); return }
-          activeConfirmKey = ''
-          try {
-            await fbAuth.revokeCertificate(c.certId || c.id)
-            await fbAuth.appendAuditLog('certificate_revoke', `Revoked ${c.certId || c.id}`)
-            showToast('सर्टिफिकेट रद्द किया गया।')
-            await loadFirestoreOverview()
-          } catch {
-            showToast('निरस्त करने में त्रुटि।', true)
-          }
-        }
-        tdAct.append(btn)
-      } else {
-        tdAct.textContent = '—'
-      }
-      tr.append(tdAct); body.append(tr)
-    })
-  }
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2020 Google LLC.
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function renderAnnouncements() {
-    const list = $('admAnnList')
-    if (!list) return
-    list.replaceChildren()
-    if (!currentAnns.length) {
-      list.append(el('p', { className: 's-muted' }, 'अभी कोई सार्वजनिक घोषणा नहीं है।'))
-      return
-    }
-    currentAnns.forEach(a => {
-      const box = el('div', { className: 'adm-ann' })
-      const head = el('div', { style: { display: 'flex', justifyContent: 'space-between', gap: '8px', alignItems: 'center' } })
-      head.append(el('strong', {}, a.title || 'घोषणा'))
-      const del = el('button', { type: 'button', className: 'adm-mini-btn danger' }, 'हटाएँ')
-      del.onclick = async () => {
-        try {
-          await fbAuth.deleteAnnouncement(a.id)
-          await fbAuth.appendAuditLog('announcement_delete', String(a.title || a.id))
-          showToast('घोषणा हटाई गई।')
-          await loadFirestoreOverview()
-        } catch {
-          showToast('घोषणा हटाने में त्रुटि।', true)
-        }
-      }
-      head.append(del)
-      box.append(head, el('p', { style: { margin: '6px 0 4px', fontSize: '14px' } }, a.body || ''), el('small', { className: 's-muted' }, fmtDate(a.createdAtMs)))
-      list.append(box)
-    })
-  }
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2019 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
 
-  function renderRegistrations() {
-    const body = $('admRegBody')
-    if (!body) return
-    body.replaceChildren()
-    if ($('stKalash')) $('stKalash').textContent = fmt(currentRegs.filter(x => x.kind === 'kalash').length)
-    if ($('stVol')) $('stVol').textContent = fmt(currentRegs.filter(x => x.kind === 'volunteer').length)
-    if (!currentRegs.length) {
-      const tr = el('tr')
-      tr.append(el('td', { colSpan: 5, style: { textAlign: 'center', padding: '16px' } }, 'अभी कोई रजिस्ट्रेशन नहीं है।'))
-      body.append(tr)
-      return
-    }
-    currentRegs.forEach(reg => {
-      const tr = el('tr')
-      ;[reg.kind === 'kalash' ? 'कलश' : 'सेवा', reg.full_name, maskPhone(reg.phone), reg.kind === 'kalash' ? `${reg.members} सदस्य` : reg.role]
-        .forEach(v => tr.append(el('td', {}, String(v))))
-      const tdS = el('td')
-      const sel = el('select', { style: { minHeight: '36px' } })
-      ;['pending', 'confirmed', 'cancelled'].forEach(st => {
-        const o = el('option', { value: st }, st)
-        o.selected = reg.status === st
-        sel.append(o)
-      })
-      sel.onchange = async () => {
-        await fbAuth.updateRegistrationStatus(reg.id, sel.value)
-        await fbAuth.appendAuditLog('registration_status', `${reg.id} → ${sel.value}`)
-        showToast('रजिस्ट्रेशन स्टेटस अपडेट हुआ।')
-      }
-      tdS.append(sel); tr.append(tdS); body.append(tr)
-    })
-  }
-
-  function renderHealthAndAudit(serverHealth, presenceCount) {
-    const grid = $('admHealthGrid')
-    if (grid) {
-      grid.replaceChildren()
-      ;[
-        ['Firestore DB', 'जुड़ा हुआ (लाइव)'],
-        ['Server /api/health', serverHealth?.ok ? 'ऑनलाइन' : 'उपलब्ध नहीं'],
-        ['Postgres Pool', serverHealth?.dbConfigured ? (serverHealth.dbReachable ? 'सक्रिय' : 'अनुपलब्ध') : 'कॉन्फ़िगर नहीं'],
-        ['सक्रिय सत्र (2 मि.)', presenceCount === null ? '—' : fmt(presenceCount)],
-        ['कुल ऑडिट प्रविष्टियाँ', fmt(currentLogs.length)],
-        ['उच्च-जप समीक्षा ध्वज', fmt(allMembers.filter(m => Number(m.totalJap || 0) >= 50000).length)],
-      ].forEach(([label, val]) => {
-        const card = el('div', { className: 'adm-stat' })
-        card.append(el('b', { style: { fontSize: '18px' } }, val), el('span', {}, label))
-        grid.append(card)
-      })
-    }
-    const susBox = $('admSuspiciousBox')
-    if (susBox) {
-      const flagged = allMembers.filter(m => Number(m.totalJap || 0) >= 50000)
-      susBox.replaceChildren()
-      if (!flagged.length) susBox.textContent = 'कोई असामान्य रूप से उच्च जप खाता (≥50,000) नहीं मिला।'
-      else flagged.forEach(m => susBox.append(el('div', { className: 'adm-ann' }, `${m.name || 'अनाम'} (${m.isGuest ? 'अनाम' : maskPhone(m.phone)}) — ${fmt(m.totalJap)} जप · ${fmt(m.completedMalas)} माला`)))
-    }
-    const body = $('admAuditBody')
-    if (body) {
-      body.replaceChildren()
-      if (!currentLogs.length) {
-        const tr = el('tr')
-        tr.append(el('td', { colSpan: 4, style: { textAlign: 'center', padding: '14px' } }, 'अभी कोई प्रशासनिक कार्रवाई दर्ज नहीं है।'))
-        body.append(tr)
-      } else {
-        currentLogs.forEach(log => {
-          const tr = el('tr')
-          tr.append(el('td', {}, fmtDate(log.createdAtMs)), el('td', { style: { fontWeight: '700' } }, log.action || '—'), el('td', {}, log.detail || '—'), el('td', {}, log.actorEmail || '—'))
-          body.append(tr)
-        })
-      }
-    }
-  }
-
-  async function loadFirestoreOverview() {
-    if (!fbAuth) return
-    const [globals, members, regs, lb, certs, anns, logs, presenceCount, serverHealth] = await Promise.all([
-      fbAuth.readGlobals().catch(() => ({ event: 0, practice: 0 })),
-      fbAuth.listAllMembers(),
-      fbAuth.listAllRegistrations().catch(() => []),
-      fbAuth.getPublicLeaderboard('all', 50).catch(() => []),
-      fbAuth.listAllCertificates().catch(() => []),
-      fbAuth.listAnnouncements().catch(() => []),
-      fbAuth.listAuditLogs(50).catch(() => []),
-      fbAuth.countRecentPresence(120000).catch(() => null),
-      fetch('/api/health', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null),
-    ])
-
-    allMembers = members || []
-    currentRegs = regs || []
-    currentLb = lb || []
-    currentCerts = certs || []
-    currentAnns = anns || []
-    currentLogs = logs || []
-
-    if ($('admAuthCard')) $('admAuthCard').hidden = true
-    if ($('admPanel')) $('admPanel').hidden = false
-    if ($('admLastRefresh')) $('admLastRefresh').textContent = 'अंतिम ताज़ा: ' + fmtDate(Date.now())
-
-    const combined = Number(globals?.event || 0)
-    const pct = Math.min(100, (combined / GOAL) * 100)
-    const remaining = Math.max(0, GOAL - combined)
-    if ($('stGoalPct')) $('stGoalPct').textContent = pct.toFixed(2) + '%'
-    if ($('stGoalFill')) $('stGoalFill').style.width = pct.toFixed(2) + '%'
-    if ($('stGoalCombined')) $('stGoalCombined').textContent = `${fmt(combined)} / ${fmt(GOAL)}`
-    if ($('stGoalRemaining')) $('stGoalRemaining').textContent = `शेष: ${fmt(remaining)}`
-    if ($('stEventJap')) $('stEventJap').textContent = fmt(combined)
-    if ($('stCollectiveMalas')) $('stCollectiveMalas').textContent = fmt(Math.floor(combined / 108))
-    if ($('stMembers')) $('stMembers').textContent = fmt(allMembers.length)
-    if ($('stActiveNow')) $('stActiveNow').textContent = presenceCount === null ? '—' : fmt(presenceCount)
-    if ($('stVerified')) $('stVerified').textContent = fmt(allMembers.filter(m => !m.isGuest).length)
-    if ($('stGuests')) $('stGuests').textContent = fmt(allMembers.filter(m => m.isGuest).length)
-    if ($('stMalas')) $('stMalas').textContent = fmt(allMembers.reduce((s, m) => s + Number(m.completedMalas || 0), 0))
-    if ($('stCertCount')) $('stCertCount').textContent = fmt(currentCerts.length)
-
-    applyMemberFilters()
-    renderAnalytics()
-    renderLeaderboard()
-    renderCertificates()
-    renderAnnouncements()
-    renderRegistrations()
-    renderHealthAndAudit(serverHealth, presenceCount)
-  }
-
-  async function onAuth(u) {
-    if (!u) {
-      if ($('admAuthCard')) $('admAuthCard').hidden = false
-      if ($('admPanel')) $('admPanel').hidden = true
-      return
-    }
-    if ($('admActorEmail')) $('admActorEmail').textContent = u.email || 'अधिकृत व्यवस्थापक'
-    try {
-      await loadFirestoreOverview()
-      if (status) status.textContent = ''
-    } catch {
-      if ($('admPanel')) $('admPanel').hidden = true
-      if ($('admAuthCard')) $('admAuthCard').hidden = false
-      if (status) status.textContent = `यह Google खाता (${u.email || ''}) अधिकृत व्यवस्थापक सूची में नहीं है।`
-    }
-  }
-
-  try {
-    let cfg = await fetch('/api/config', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-    if (!cfg || !cfg.apiKey) cfg = await fetch('./firebase-applet-config.json', { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-    if (!cfg || !cfg.apiKey || !cfg.projectId) {
-      if ($('admConfigNote')) $('admConfigNote').textContent = 'Firebase कॉन्फ़िगरेशन उपलब्ध नहीं है।'
-      if ($('admGoogleBtn')) $('admGoogleBtn').disabled = true
-      return
-    }
-    if ($('admConfigNote')) $('admConfigNote').textContent = 'अधिकृत Google खाते से सुरक्षित लॉग इन करें।'
-    const authMod = await import('./auth.js')
-    fbAuth = authMod.login(cfg, onAuth, typeof lang !== 'undefined' ? lang : 'hi')
-  } catch {
-    if ($('admConfigNote')) $('admConfigNote').textContent = 'वेरिफिकेशन सेवा अभी उपलब्ध नहीं है।'
-  }
-
-  $('admGoogleBtn')?.addEventListener('click', async () => {
-    if (!fbAuth) return
-    if (status) status.textContent = 'Google साइन-इन खुल रहा है…'
-    try {
-      await fbAuth.signInGoogle()
-    } catch (err) {
-      if (status) status.textContent = err?.code === 'auth/unauthorized-domain' ? 'इस डोमेन को Firebase Console → Authorized domains में जोड़ें।' : 'साइन-इन रद्द या विफल रहा।'
-    }
-  })
-
-  $('admSignOut')?.addEventListener('click', async () => {
-    await fbAuth?.leave()
-    if ($('admPanel')) $('admPanel').hidden = true
-    if ($('admAuthCard')) $('admAuthCard').hidden = false
-  })
-
-  $('admRefreshBtn')?.addEventListener('click', () => {
-    loadFirestoreOverview().then(() => showToast('डेटा ताज़ा हो गया।')).catch(() => showToast('ताज़ा करने में त्रुटि।', true))
-  })
-  $('admSearch')?.addEventListener('input', () => { page = 0; applyMemberFilters() })
-  $('admFilterType')?.addEventListener('change', () => { page = 0; applyMemberFilters() })
-  $('admMaskPhones')?.addEventListener('change', renderMembersPage)
-  $('admPrevPage')?.addEventListener('click', () => { if (page > 0) { page--; renderMembersPage() } })
-  $('admNextPage')?.addEventListener('click', () => { if ((page + 1) * PAGE_SIZE < filteredMembers.length) { page++; renderMembersPage() } })
-
-  $('admExportCsv')?.addEventListener('click', () => {
-    const header = ['Name', 'Phone', 'Guest', 'Total Jap', 'Completed Malas', 'Sankalp Jap', 'Practice Jap', 'Last Updated IST']
-    const lines = [header.map(csvSafeCell).join(',')]
-    const mask = !!$('admMaskPhones')?.checked
-    filteredMembers.forEach(m => {
-      lines.push([
-        csvSafeCell(m.name),
-        csvSafeCell(m.isGuest ? '' : mask ? maskPhone(m.phone) : m.phone),
-        csvSafeCell(m.isGuest ? 'Yes' : 'No'),
-        csvSafeCell(m.totalJap),
-        csvSafeCell(m.completedMalas),
-        csvSafeCell(m.eventJap),
-        csvSafeCell(m.practiceJap),
-        csvSafeCell(fmtDate(m.updatedAtMs)),
-      ].join(','))
-    })
-    const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url; a.download = 'ram-naam-jap-members.csv'
-    document.body.append(a); a.click(); a.remove()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-    fbAuth?.appendAuditLog('csv_export', `Exported ${filteredMembers.length} rows (masked=${mask})`)
-  })
-
-  $('admAnnForm')?.addEventListener('submit', async e => {
-    e.preventDefault()
-    if (!fbAuth) return
-    const title = String($('admAnnTitle')?.value || '').trim()
-    const body = String($('admAnnBody')?.value || '').trim()
-    if (!title || !body) return
-    try {
-      await fbAuth.createAnnouncement({ title, body })
-      await fbAuth.appendAuditLog('announcement_create', title)
-      $('admAnnForm').reset()
-      showToast('घोषणा प्रकाशित की गई।')
-      await loadFirestoreOverview()
-    } catch {
-      showToast('घोषणा सहेजने में त्रुटि।', true)
-    }
-  })
-})()
+@firebase/auth/dist/esm/index-C5ZymWcx.js:
+  (**
+   * @license
+   * Copyright 2020 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2020 Google LLC.
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2021 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+  (**
+   * @license
+   * Copyright 2026 Google LLC
+   *
+   * Licensed under the Apache License, Version 2.0 (the "License");
+   * you may not use this file except in compliance with the License.
+   * You may obtain a copy of the License at
+   *
+   *   http://www.apache.org/licenses/LICENSE-2.0
+   *
+   * Unless required by applicable law or agreed to in writing, software
+   * distributed under the License is distributed on an "AS IS" BASIS,
+   * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   * See the License for the specific language governing permissions and
+   * limitations under the License.
+   *)
+*/

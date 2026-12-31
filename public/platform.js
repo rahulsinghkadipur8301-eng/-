@@ -545,7 +545,7 @@ window.japPlatform = (() => {
       ? trLocal('आपका फिर से स्वागत है। चलिए वहीं से जप आगे बढ़ाएं।', 'तुमचे पुन्हा स्वागत आहे. चला तिथूनच जप पुढे नेऊया.', 'Welcome back. Let us continue your Jap.')
       : isEventWindow
         ? trLocal('एक करोड़ राम नाम जप में जुड़ने के लिए धन्यवाद।', 'एक कोटी रामनाम जपात सहभागी झाल्याबद्दल धन्यवाद.', 'Thank you for joining the 1 Crore Ram Naam Jap.')
-        : trLocal('अभी अभ्यास चल रहा है। 22 जनवरी से मुख्य जप शुरू होगा।', 'सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.', 'Practice is open now. Official counting starts on 22 Jan.')
+        : trLocal('राम नाम जप में आपका स्वागत है।', 'सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.', 'Practice is open now. Official counting starts on 22 Jan.')
 
     const progressHtml = isReturning
       ? `<div class="v19-wel-stats"><div><b>${fmt(totalJap)}</b><span>${trLocal('आपके अब तक के जप', 'तुमचे आतापर्यंतचे जप', 'Your Jap so far')}</span></div><div><b>${fmt(malas)}</b><span>${trLocal('पूरी माला', 'पूर्ण माळा', 'Malas done')}</span></div></div>`

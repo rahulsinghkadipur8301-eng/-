@@ -1,0 +1,43 @@
+import assert from 'node:assert/strict'
+import {randomUUID} from 'node:crypto'
+import {initializeApp} from 'firebase-admin/app'
+import {getFirestore} from 'firebase-admin/firestore'
+import {profileTxn} from './profile.mjs'
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:8787')
+const db=getFirestore(initializeApp({projectId:'demo-japprofiles'}))
+const now=Date.parse('2027-01-22T01:00:00Z')
+const account=(phone,uid=randomUUID())=>({uid,phone_number:phone,auth_time:now/1000,firebase:{sign_in_provider:phone?'phone':'anonymous'}})
+const phone='+919000000001',a=account(phone),b=account(phone),g=account()
+const device=randomUUID(),other=randomUUID(),ticket=randomUUID(),day='2027-01-22'
+const call=(u,op,v={})=>profileTxn(db,u,{device,op,...v},now)
+const legacy=db.doc('japMembers/'+phone.slice(3))
+await legacy.set({name:'Asha',totalJap:107,practiceJap:107,phone})
+await legacy.collection('days').doc('2027-01-21').set({count:107})
+await db.doc('counters/global').set({practiceTotal:107,eventTotal:0})
+const recovered=await call(a,'restore')
+assert.equal(recovered.totalJap,107);assert.equal(recovered.phone.includes(phone.slice(3)),false)
+await assert.rejects(call(b,'join',{name:'Anil'}),e=>e.status===409)
+const results=await Promise.all([call(a,'count',{day,upto:1}),call(a,'count',{day,upto:1})])
+assert.equal(results[1].totalJap,108)
+assert.equal((await call(a,'count',{device:other,day,upto:3})).totalJap,111)
+assert.equal((await call(a,'restore',{device:other})).days[day],4)
+assert.equal((await call(a,'settings',{prefs:{name:'Other',rank:true,goal:3,language:'mr',sound:true}})).name,'Asha')
+assert.equal((await call(a,'restore')).prefs.goal,3)
+await assert.rejects(call({...a,auth_time:now/1000-600},'correct',{name:'New'}))
+assert.equal((await call(a,'correct',{name:'Asha Singh'})).name,'Asha Singh')
+await call(g,'join')
+await call(g,'count',{day,upto:5})
+await call(g,'ticket',{destination:phone,ticket})
+for(let i=0;i<2;i++)assert.equal((await call(a,'join',{ticket})).totalJap,116)
+await assert.rejects(call(g,'count',{day,upto:6}))
+assert.equal((await db.doc('counters/global').get()).data().eventTotal,9)
+assert.equal((await legacy.get()).data().totalJap,107)
+await assert.rejects(call(a,'count',{day,upto:10000}))
+const c=account('+919000000002')
+assert.equal((await call(c,'join',{name:'Dev'})).totalJap,0)
+const url='http://127.0.0.1:8787/v1/projects/demo-japprofiles/databases/(default)/documents/'
+assert.equal((await fetch(url+'japProfiles/'+a.uid)).status,403)
+assert.equal((await fetch(url+'counters/global')).status,200)
+assert.equal((await fetch(url+'counters/global',{method:'PATCH',body:JSON.stringify({fields:{eventTotal:{integerValue:0}}})})).status,403)
+console.log('PASS Firestore emulator: registration, legacy recovery, phone collision, concurrent replay, second device, settings, locked name, recent login, guest merge, preserved totals, public access restrictions')
+await db.terminate()

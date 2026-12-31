@@ -1,0 +1,31 @@
+const name = 'amit-dube-v26.1.1-4077f17e1c';
+const files = ["admin.html","admin.js","amit-new.webp","amit-organiser.png","art-source.webp","auth.js","bead-0.png","bead-1.png","bead-2.png","challenge.js","client.js","common.css","darbar.css","dawn.webp","eczar-devanagari-700-normal.woff2","eczar-latin-700-normal.woff2","gallery.html","gallery.js","ghat.png","home.css","home.js","icon180.png","icon192.png","icon512.png","index.html","invitation.html","invite.css","invite.html","invite.js","jap-auth.js","jap.css","jap.html","katha-art.webp","language.js","live.html","live.js","lotus.svg","mala.js","manifest.webmanifest","noto-sans-devanagari-devanagari-500-normal.woff2","noto-sans-devanagari-latin-500-normal.woff2","parivar.webp","platform.js","pledge.js","portrait.webp","poster.webp","qr.js","rajan.png","ram-darbar.png","ramkatha-banner.webp","ramkatha.html","ramkatha.js","rudraksha.webp","sadhana.js","scene-10.webp","scene-11.webp","scene-12.webp","scene-13.webp","scene-14.webp","scene-15.webp","scene-16.webp","scene-17.webp","scene-18.webp","scene-19.webp","scene-2.webp","scene-20.webp","scene-3.webp","scene-4.webp","scene-5.webp","scene-6.webp","scene-7.webp","scene-8.webp","scene-9.webp","seva.html","shrine.css","site-nav.js","site.css","v17-ui.js","v17.css","verify.html","verify.js","voice-config.js"];
+const isHtmlFile = f => f.endsWith('.html');
+self.addEventListener('install', e => e.waitUntil(caches.open(name).then(c => c.addAll(files)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('amit-dube-v') && k !== name).map(k => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  if (u.pathname.startsWith('/api/') || u.pathname === '/firebase-applet-config.json' || u.pathname.startsWith('/Kit/') || u.pathname.startsWith('/assets/') || u.pathname.startsWith('/__/auth/')) return;
+  const file = u.pathname === '/' ? 'index.html' : u.pathname.slice(1);
+  if (e.request.mode === 'navigate' || isHtmlFile(file)) {
+    const htmlKey = files.includes(file) ? file : (files.includes(file + '.html') ? file + '.html' : '');
+    if (htmlKey) {
+      e.respondWith(
+        fetch(e.request)
+          .then(res => {
+            if (res && res.ok) {
+              const copy = res.clone();
+              caches.open(name).then(c => c.put(htmlKey, copy)).catch(() => {});
+            }
+            return res;
+          })
+          .catch(() => caches.open(name).then(c => c.match(htmlKey)))
+      );
+    }
+    return;
+  }
+  if (files.includes(file)) {
+    e.respondWith(caches.open(name).then(c => c.match(file)).then(r => r || fetch(e.request)));
+  }
+});

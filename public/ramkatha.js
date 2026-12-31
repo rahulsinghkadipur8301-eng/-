@@ -60,12 +60,6 @@ txt('rkVolP', tr(
   'कलश यात्रा, पाणी, मार्गदर्शन, ज्येष्ठ सहाय्य किंवा महाप्रसाद सेवेत सहभागी व्हा.',
   'Support procession guidance, drinking water, senior assistance, or Mahaprasad seva.'
 ))
-txt('rkCardH', tr('अपने नाम का कार्ड बनाएँ', 'आपले वैयक्तिक आमंत्रण पत्र तयार करा', 'Create your personalised invitation'))
-txt('rkCardP', tr(
-  'अपना शुभ नाम लिखकर 2000×3000 HD श्री रामकथा 2027 आमंत्रण पत्र (PNG) बनाएँ। यह पूरी तरह आपके फ़ोन/कंप्यूटर पर ही बनता है।',
-  'तुमचे शुभ नाव लिहून 2000×3000 उच्च-दर्जाचे श्रीरामकथा 2027 आमंत्रण पत्र तयार करा.',
-  'Enter your name to create a high-resolution 2000×3000 personalised invitation card locally on your device.'
-))
 txt('rkFaqH', tr('अक्सर पूछे जाने वाले प्रश्न (FAQ)', 'नेहमीचे प्रश्न (FAQ)', 'Frequently asked questions'))
 
 txt('kfNameL', tr('पूरा नाम', 'पूर्ण नाव', 'Full name'))
@@ -81,15 +75,6 @@ txt('vfRoleL', tr('सेवा का काम', 'सेवेचे क्ष
 txt('vfNotesL', tr('कब आ सकते हैं / नोट (जरूरी नहीं)', 'उपलब्धता / टीप (ऐच्छिक)', 'Availability / notes (optional)'))
 txt('vfConsentL', tr('सेवा के लिए संपर्क करने हेतु मेरा नाम-नंबर सुरक्षित रखा जाए।', 'मी सेवा समन्वयासाठी तपशील देण्यास सहमत आहे.', 'I consent to sharing my details for volunteer coordination.'))
 txt('vfSubmit', tr('सेवा के लिए भेजें', 'सेवा नोंदणी पाठवा', 'Register as volunteer'))
-txt('invNameL', tr('अपना नाम लिखें', 'तुमचे शुभ नाव लिहा', 'Enter your auspicious name'))
-$id('invName').placeholder = tr('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma')
-txt('invGenBtn', tr('कार्ड बनाएँ', 'आमंत्रण पत्र तयार करा', 'Create invitation'))
-txt('invDlBtn', tr('आमंत्रण डाउनलोड करें', 'आमंत्रण डाउनलोड करा', 'Download invitation'))
-txt('invWaBtn', tr('WhatsApp पर शेयर करें', 'WhatsApp वर शेअर करा', 'Share on WhatsApp'))
-txt('invCopyBtn', tr('लिंक कॉपी करें', 'आमंत्रण लिंक कॉपी करा', 'Copy invitation link'))
-txt('invResetBtn', tr('फिर बनाएँ', 'पुन्हा तयार करा', 'Reset'))
-txt('invJapLink', tr('राम नाम जप करें', 'रामनाम जप करा', 'Start Ram Jap'))
-
 const roleSelect = $id('vfRole')
 const roleOpts = [
   ['general', tr('सामान्य सेवा', 'सामान्य सेवा', 'General seva')],
@@ -377,115 +362,7 @@ $id('volForm').onsubmit = async e => {
   if (ok) e.target.reset()
 }
 
-// Personalized Animated & Downloadable Invitation Card (local-only 2000x3000 canvas)
-const invCanvas = $id('invCanvas')
-const rkPatra = $id('rkPatra')
-const invNameInput = $id('invName')
-const invGenBtn = $id('invGenBtn')
-const invDlBtn = $id('invDlBtn')
-const invWaBtn = $id('invWaBtn')
-const invCopyBtn = $id('invCopyBtn')
-const pausePatraBtn = $id('pausePatra')
-const invResetBtn = $id('invResetBtn')
-const invStatus = $id('invStatus')
-
-const reducedInvite = matchMedia('(prefers-reduced-motion: reduce)').matches
-if (reducedInvite && rkPatra) rkPatra.classList.add('paused')
-if (pausePatraBtn) {
-  pausePatraBtn.setAttribute('aria-pressed', String(reducedInvite))
-  pausePatraBtn.textContent = reducedInvite
-    ? tr('एनिमेशन चलाएँ', 'गती सुरू करा', 'Play motion')
-    : tr('एनिमेशन रोकें', 'गती थांबवा', 'Pause motion')
-}
-
-function getInviteUrl(name) {
-  const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 50)
-  return location.origin + '/invite.html' + (clean ? '?name=' + encodeURIComponent(clean) : '')
-}
-
-function updateInviteLinks(name) {
-  const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 50)
-  const link = getInviteUrl(clean)
-  const shareText = clean
-    ? tr(
-        `प्रिय ${clean} जी, आप सपरिवार श्री रामकथा 2027 में सादर आमंत्रित हैं। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी कथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। `,
-        `प्रिय ${clean} जी, आपण सपरिवार श्रीरामकथा 2027 साठी सस्नेह निमंत्रित आहात. 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या. `,
-        `Dear ${clean}, you and your family are warmly invited to Shri Ramkatha 2027 (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha. `
-      )
-    : tr(
-        '॥ श्री रामकथा 2027 · आपका स्वागत है ॥ 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। ',
-        '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या. ',
-        'Shri Ramkatha 2027 · Cordial Invitation (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha. '
-      )
-  if (invWaBtn) invWaBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + link)
-  return link
-}
-
-async function makeCard(showMessage = false) {
-  const name = invNameInput ? invNameInput.value.trim() : ''
-  updateInviteLinks(name)
-  if (!window.invitation || !invCanvas || !rkPatra) return
-  try {
-    await window.invitation.render(invCanvas, name)
-    window.invitation.animate(rkPatra)
-    if (invDlBtn) invDlBtn.hidden = false
-    if (showMessage && invStatus) {
-      invStatus.className = 's-status ok'
-      invStatus.textContent = name
-        ? tr('आपका इनवाइट कार्ड तैयार है।', 'तुमचे वैयक्तिक आमंत्रण पत्र तयार आहे.', 'Your personalised invitation card is ready.')
-        : tr('आमंत्रण पत्र तैयार है। अपना नाम लिखकर फिर बना सकते हैं।', 'आमंत्रण पत्र तयार आहे.', 'Invitation card is ready.')
-    }
-  } catch {
-    if (invStatus) {
-      invStatus.className = 's-status'
-      invStatus.textContent = tr('कार्ड बनाने में दिक्कत आई। कृपया फिर कोशिश करें।', 'पत्रक तयार करताना त्रुटी आली.', 'Could not render invitation card.')
-    }
-  }
-}
-
-if (invGenBtn) invGenBtn.onclick = () => makeCard(true)
-if (invDlBtn) invDlBtn.onclick = async () => {
-  if (invCanvas.width < 1365) await makeCard(false)
-  const clean = (invNameInput?.value || '').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 30)
-  const a = document.createElement('a')
-  a.download = 'shri-ramkatha-2027' + (clean ? '-' + clean : '') + '.png'
-  a.href = invCanvas.toDataURL('image/png')
-  document.body.append(a)
-  a.click()
-  a.remove()
-}
-if (invCopyBtn) invCopyBtn.onclick = async () => {
-  const url = updateInviteLinks(invNameInput?.value || '')
-  if (navigator.clipboard) {
-    try {
-      await navigator.clipboard.writeText(url)
-      if (invStatus) {
-        invStatus.className = 's-status ok'
-        invStatus.textContent = tr('आमंत्रण लिंक कॉपी हो गया है।', 'आमंत्रण लिंक कॉपी झाली आहे.', 'Invitation link copied.')
-      }
-      return
-    } catch {}
-  }
-  if (invStatus) {
-    invStatus.className = 's-status'
-    invStatus.textContent = url
-  }
-}
-if (pausePatraBtn) pausePatraBtn.onclick = () => {
-  if (!rkPatra) return
-  const paused = rkPatra.classList.toggle('paused')
-  pausePatraBtn.setAttribute('aria-pressed', String(paused))
-  pausePatraBtn.textContent = paused
-    ? tr('एनिमेशन चलाएँ', 'गती सुरू करा', 'Play motion')
-    : tr('एनिमेशन रोकें', 'गती थांबवा', 'Pause motion')
-}
-if (invResetBtn) invResetBtn.onclick = () => {
-  if (invNameInput) invNameInput.value = ''
-  if (invStatus) invStatus.textContent = ''
-  makeCard(false)
-}
-makeCard(false)
-
+if(location.hash==='#inviteCardSection')location.replace('/invite.html'+location.search)
 // FAQ
 const faqs = [
   {

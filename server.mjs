@@ -102,25 +102,6 @@ function envEventDefaults() {
   }
 }
 
-function parseAllowlist(raw) {
-  return new Set(
-    (raw || '')
-      .split(',')
-      .map(s => s.trim().toLowerCase())
-      .filter(Boolean)
-  )
-}
-
-function isAuthorizedAdmin(user) {
-  if (!user) return false
-  if (user.admin === true) return true
-  const phoneAllow = parseAllowlist(process.env.ADMIN_PHONES)
-  const emailAllow = parseAllowlist(process.env.ADMIN_EMAILS)
-  if (user.phone_number && phoneAllow.has(String(user.phone_number).toLowerCase())) return true
-  if (user.email && user.email_verified && emailAllow.has(String(user.email).toLowerCase())) return true
-  return false
-}
-
 // Simple bounded rate limiter (per key per window)
 const rateBuckets = new Map()
 function checkRateLimit(key, maxHits = 8, windowMs = 600_000) {
@@ -306,6 +287,19 @@ export async function handleApiRequest(req, res, verify = async token => getFire
       }
     }
 
+    if (p.startsWith('api/admin/')) {
+      if (!web || process.env.ADMIN_PANEL_ENABLED !== '1') return out(503,{error:'setup'})
+      const {panel}=await import('./panel.mjs')
+      return await panel({web,req,out,path:p.slice(10),url:reqUrl,readJsonBody,isJsonContentType})
+    }
+
+    if (p === 'api/profile') {
+      if (!web) return out(503, { error: 'profile_unavailable' })
+      if (!isJsonContentType(req.headers['content-type'])) return out(415, { error: 'profile_unavailable' })
+      const { profileRoute } = await import('./profile.mjs')
+      return await profileRoute(req, out, web, { verifyIdToken: verify }, readJsonBody)
+    }
+
     if (!dbConfigured) {
       return out(503, { error: 'Service unavailable' })
     }
@@ -353,89 +347,6 @@ export async function handleApiRequest(req, res, verify = async token => getFire
         kind: row.kind,
         status: row.status,
       })
-    }
-
-    // Admin management routes (reuse existing Firebase Auth + server-side allowlist)
-    if (p.startsWith('api/admin/')) {
-      if (!web) return out(503, { error: 'Auth not configured' })
-      const token = req.headers.authorization?.match(/^Bearer (.+)$/)?.[1]
-      if (!token) return out(401, { error: 'Missing token' })
-      let user
-      try {
-        user = await verify(token)
-      } catch {
-        return out(401, { error: 'Invalid token' })
-      }
-      if (!isAuthorizedAdmin(user)) {
-        return out(403, { error: 'Admin access required' })
-      }
-
-      if (p === 'api/admin/overview' && req.method === 'GET') {
-        const [regs, anns, cfg, jTotals] = await Promise.all([
-          listRegistrations(),
-          listAnnouncements(false),
-          getEventConfigMap(),
-          totals().catch(() => null),
-        ])
-        return out(200, {
-          ok: true,
-          registrations: regs,
-          announcements: anns,
-          config: cfg,
-          japTotals: jTotals,
-        })
-      }
-
-      if (req.method !== 'POST' || !isJsonContentType(req.headers['content-type'])) {
-        return out(405, { error: 'Method not allowed' })
-      }
-      const data = await readJsonBody(req, 4096)
-
-      if (p === 'api/admin/announcements') {
-        const titleHi = sanitizeText(data.titleHi, 160)
-        const bodyHi = sanitizeText(data.bodyHi, 600)
-        if (!titleHi || !bodyHi) return out(400, { error: 'Hindi title and message required' })
-        const created = await createAnnouncement({
-          titleHi,
-          titleMr: sanitizeText(data.titleMr, 160),
-          titleEn: sanitizeText(data.titleEn, 160),
-          bodyHi,
-          bodyMr: sanitizeText(data.bodyMr, 600),
-          bodyEn: sanitizeText(data.bodyEn, 600),
-        })
-        return out(201, { ok: true, announcement: created })
-      }
-
-      if (p === 'api/admin/announcements/delete') {
-        const id = Number(data.id)
-        if (!Number.isSafeInteger(id) || id <= 0) return out(400, { error: 'Invalid id' })
-        const ok = await deleteAnnouncement(id)
-        return out(ok ? 200 : 404, ok ? { ok: true } : { error: 'Not found' })
-      }
-
-      if (p === 'api/admin/event-config') {
-        for (const key of EVENT_CONFIG_KEYS) {
-          if (!(key in data)) continue
-          const rawVal = sanitizeText(data[key], 800)
-          if (rawVal && URL_CONFIG_KEYS.has(key) && !isHttpsUrl(rawVal)) {
-            return out(400, { error: `Invalid HTTPS URL for ${key}` })
-          }
-          await setEventConfigEntry(key, rawVal)
-        }
-        return out(200, { ok: true, config: await getEventConfigMap() })
-      }
-
-      if (p === 'api/admin/registrations/status') {
-        const id = Number(data.id)
-        const status = sanitizeText(data.status, 20)
-        if (!Number.isSafeInteger(id) || id <= 0 || !REG_STATUSES.has(status)) {
-          return out(400, { error: 'Invalid registration update' })
-        }
-        const updated = await updateRegistrationStatus(id, status)
-        return out(updated ? 200 : 404, updated ? { ok: true, registration: updated } : { error: 'Not found' })
-      }
-
-      return out(404, { error: 'Not found' })
     }
 
     if (!web) {

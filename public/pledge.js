@@ -24,7 +24,9 @@ window.sankalp=(()=>{
  const event=q('#kathaLink')
  head.prepend(event)
  head.querySelector('strong')?.remove()
- event.innerHTML='<span class="sky"></span><span class="raj" role="img" aria-label="'+raj+'"></span><span class="mast"><small class="v17-loc-pill">✦ '+city+' ✦</small><b>'+invitation+'</b><em>'+raj+'</em><span class="v17-mast-date">'+kathaDates+'</span></span>'
+ if(document.documentElement.lang==='hi')head.classList.add('kathaHindi')
+ event.innerHTML='<span class="sky"></span><span class="raj" role="img" aria-label="'+raj+'"></span><span class="mast"><small class="v17-loc-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 23Q3 13 3 9A9 9 0 1 1 21 9Q21 13 12 23M8 9a4 4 0 1 0 8 0a4 4 0 1 0-8 0"/></svg>' +city+ '</small><b>'+invitation+'</b><em>'+raj+'</em><span class="v17-mast-date"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="17" rx="2"/><path d="M2 10H22M7 2V7M17 2V7M7 14H8M12 14H13M17 14H18M7 18H8M12 18H13"/></svg>'+kathaDates+'</span></span>'
+ event.dataset.japDate=kathaDates
  // Bottom 01-jap-108 portrait band: large Amit Dube on left + vertical gold divider + right lotus CTA
  const ctaRow=document.createElement('div')
  ctaRow.className='v19-organiser-cta'
@@ -37,7 +39,8 @@ window.sankalp=(()=>{
  const tapEl=q('#tap')
  if(tapEl)ctaSlot.append(tapEl)
  if(noteEl)ctaSlot.append(noteEl)
- ctaSlot.prepend(signature.querySelector('.v19-sign-meta')); ctaRow.append(signature,ctaSlot)
+ ctaRow.append(signature,ctaSlot)
+ ctaRow.append(signature.querySelector('.v19-sign-meta'))
  root.insertBefore(ctaRow,q('nav'))
 
  const section=q('main section')
@@ -52,11 +55,12 @@ window.sankalp=(()=>{
 
  const shrine=document.createElement('div');shrine.className='sanctum'
  root.insertBefore(shrine,q('#ring'));shrine.append(q('#ring'))
+ const lights=q('.aartiLights'); if(lights)shrine.append(lights)
  const rays=Array.from({length:54},(_,i)=>'<path transform="rotate('+i*360/54+' 200 200)" d="M200 30Q183 4 200 -22Q217 4 200 30M200 14L200 -12"/>').join('')
  const filigree='<svg class="wheel" aria-hidden="true" viewBox="0 0 400 400">'+rays+'</svg>'
  const pillars='<svg class="arch" aria-hidden="true" viewBox="0 0 400 350" preserveAspectRatio="none"><defs><g id="halfArch"><path d="M14 350V178Q-6 157 24 133Q11 94 55 81Q56 50 100 46Q145 37 200 3" fill="none"/><path d="M19 350V178Q0 156 30 134Q16 99 60 85Q60 55 100 51Q145 42 200 9" fill="none"/><path d="M0 181H27V186H0M0 198H21V201H0M8 205V350M0 310H28V317H0"/><path d="M12 8H108Q55 19 26 65Q12 45 12 8Z" fill="none"/><path d="M24 19Q49 24 27 48Q14 25 67 19Q39 40 24 19Z" fill="none"/></g></defs><use href="#halfArch"/><use href="#halfArch" transform="translate(400 0) scale(-1 1)"/></svg>'
  const diya='<svg viewBox="0 0 80 160" class="deep" aria-hidden="true"><path d="M40 0V60M40 46L9 104M40 46L71 104" stroke="#f4cd85" stroke-dasharray="1 4" stroke-linecap="round" stroke-width="2"/><path fill="#ecae4c" d="M40 34L46 43L40 51L34 43ZM5 103Q40 113 75 103Q40 147 5 103M30 126H50L55 131H25ZM40 133L44 141L40 148L36 141Z"/><path class="wick" fill="#fff5ba" d="M40 103Q25 100 40 69Q56 100 40 103Z"/></svg>'
- shrine.insertAdjacentHTML('afterbegin','<div class="ghat22" aria-hidden="true"></div><div class="sanctum-rays" aria-hidden="true"></div><div class="ring-aura" aria-hidden="true"></div>'+pillars+diya+diya+filigree+Array.from({length:24},(_,j)=>'<i aria-hidden="true" style="left:'+(j*37%100)+'%;top:'+(j*29%100)+'%;animation-delay:-'+(j*.43)+'s"></i>').join(''))
+ shrine.insertAdjacentHTML('afterbegin','<div class="sanctum-rays" aria-hidden="true"></div><div class="ring-aura" aria-hidden="true"></div>'+pillars+diya+diya+filigree+Array.from({length:24},(_,j)=>'<i aria-hidden="true" style="left:'+(j*37%100)+'%;top:'+(j*29%100)+'%;animation-delay:-'+(j*.43)+'s"></i>').join(''))
 
  const aura=q('.wheel')
  const board=q('#board'),pct=q('#percent'),bar=q('.meter'),sync=q('#syncLine'),prLine=q('#practiceLine')
@@ -105,12 +109,9 @@ window.sankalp=(()=>{
        : t('सभी का अभ्यास: कनेक्ट हो रहा है…','सर्वांचा सराव: जोडले जात आहे…','All practice: connecting…')
    if(prText!==lastPr && prLine){prLine.textContent=prText;lastPr=prText;practiceSeen=pr}
 
-   const status=data.local?t('ऑफलाइन अभ्यास','ऑफलाइन सराव','Offline practice'):connected?t('● लाइव','● थेट','● Live'):n===null?connecting:t('आखिरी अपडेट','शेवटची नोंद','Last known')
-   const extra=data.local
-     ?t('इंटरनेट के बिना अभ्यास','इंटरनेटशिवाय सराव','No sync needed')
-     :phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):phase==='practice'?t('अभी अभ्यास चल रहा है। 22 जनवरी से मुख्य जप शुरू होगा।','सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.','Practice active. Main count begins 22 Jan.'):t('एक करोड़ जप का संकल्प','श्रीरामकथा महासंकल्प','Collective Sankalp')
-   const mode=status+' · '+extra
-   if(mode!==lastMode && sync){sync.textContent=data.local?status:connected?mode:t('अपडेट बाकी','पुष्टी बाकी','Awaiting confirmation');lastMode=mode}
+   const status=phase==='practice'?t('अभ्यास','सराव','Practice'):phase==='after'?t('कथा समाप्त','कथा समाप्त','Katha ended'):t('लाइव','थेट','Live')
+   const mode=data.local?t('स्थानीय अभ्यास','स्थानिक सराव','Local practice'):!connected?t('पुष्टि बाकी','पुष्टी बाकी','Awaiting confirmation'):status
+   if(mode!==lastMode && sync){sync.textContent=mode;lastMode=mode}
 
    if(mine&&mine!==prior&&prior!==-1){
      const bloom=mine%108===0

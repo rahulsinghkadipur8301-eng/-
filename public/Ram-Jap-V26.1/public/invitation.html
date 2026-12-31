@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>सादर आमंत्रण • श्री रामकथा 2027 | जय ॐ सेवा संस्था</title>
+<meta name="description" content="जय ॐ सेवा संस्था, दुबे एस्टेट, नालासोपारा (पूर्व) — श्री रामकथा 2027, पूज्य श्री राजन जी महाराज के श्रीमुख से।">
+<link rel="icon" href="lotus.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="invite.css">
+<link rel="stylesheet" href="v17.css">
+<style>
+*{box-sizing:border-box}
+body{background:#30020b;margin:0;color:#fff1c8;min-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+main{max-width:520px;margin:auto;padding:12px}
+.patra{max-width:min(100%,56dvh)}
+nav{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:14px auto}
+button,a{min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#ffd58a;color:#5b0812;border:0;padding:10px 16px;font:600 15px Jai;text-decoration:none;border-radius:24px;cursor:pointer}
+button.ghost,a.ghost{background:transparent;color:#ffe6aa;border:1px solid #ffd58a99}
+</style>
+</head>
+<body>
+<main>
+  <div class="patra" id="patraWrap"><canvas id="patra"></canvas></div>
+  <nav>
+    <button type="button" id="motion" aria-pressed="false">गति रोकें</button>
+    <button type="button" id="save">पत्र डाउनलोड करें</button>
+    <a id="waShare" class="ghost" target="_blank" rel="noopener noreferrer" href="https://wa.me/">WhatsApp</a>
+    <a href="jap.html">राम नाम जप</a>
+    <a href="index.html" class="ghost">होम</a>
+  </nav>
+</main>
+<script src="invite.js"></script>
+<script>
+const card = document.querySelector('#patraWrap')
+const c = document.querySelector('#patra')
+const guest = new URLSearchParams(location.search).get('name') || ''
+invitation.render(c, guest).then(() => invitation.animate(card))
+const motionEl = document.querySelector('#motion')
+if (motionEl) {
+  motionEl.onclick = e => {
+    const paused = card.classList.toggle('paused')
+    e.currentTarget.setAttribute('aria-pressed', String(paused))
+    e.currentTarget.textContent = paused ? 'गति चलाएँ' : 'गति रोकें'
+  }
+}
+const saveEl = document.querySelector('#save')
+if (saveEl) {
+  saveEl.onclick = async () => {
+    await invitation.render(c, guest)
+    const a = document.createElement('a')
+    a.href = c.toDataURL('image/png')
+    a.download = 'shri-ramkatha-2027-invitation.png'
+    a.click()
+  }
+}
+const waEl = document.querySelector('#waShare')
+if (waEl) {
+  waEl.href =
+    'https://wa.me/?text=' +
+    encodeURIComponent(
+      (guest ? 'प्रिय ' + guest + ' जी, ' : '') +
+        'आप सपरिवार श्री रामकथा 2027 (21–31 जनवरी, नालासोपारा पूर्व) में सादर आमंत्रित हैं। आयोजक: अमित ओमप्रकाश दुबे। ' +
+        location.href
+    )
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+Updated public/aarti24.css
+Updated public/bead-0.png
+Updated public/bead-1.png
+Updated public/bead-2.png
+Updated public/client.js
+Updated public/darshan.css
+Updated public/invite.html
+Updated public/invite.js
+Updated public/jap.html
+Updated public/katha-art.webp
+Updated public/mala.js
+Updated public/platform.js
+Updated public/pledge.js
+Updated public/rajan-original-5bb44421.png
+Updated public/ram-e7851087b04f.wav
+Updated public/ramkatha-banner.webp
+Updated public/ramkatha.html
+Updated public/ramkatha.js
+Verified cache revision f94a5ebb872b
+✔ IST date and phase boundary checks (2.634094ms)
+✔ validDay accepts only today and yesterday in IST (0.308513ms)
+✔ Mala progress handles 0, 1, 107, 108, 109, 216, 217 cleanly (11.454115ms)
+✔ 10 million goal preserves counts above target while capping visual bar (0.555815ms)
+✔ computeDailyHistory separates phases and computes cumulative rounds (44.00527ms)
+✔ Indian phone normalization and validation (1.46532ms)
+✔ Poster archival cutoff after 31 January 2027 IST (0.175132ms)
+✔ Validation helpers reject unsafe names, URLs, and device IDs (1.17896ms)
+HTTP route, /api/jap, assets & honest-unconfigured-env checks PASS
+Serverless import check without public/ directory PASS
+In-memory contribute() + contribute_guest() idempotency, replay, range & 1-crore boundary simulation PASS (not live Postgres)
+STAGE PASSED ui
+Updated firestore.rules
+Updated panel-login.js
+Updated panel-owner.mjs
+Updated panel-ui.js
+Updated panel.mjs
+Updated public/admin.css
+Updated public/admin.html
+Updated public/admin.js
+Updated public/home.js
+Updated public/site-nav.js
+Updated public/v17-ui.js
+Updated server.mjs
+Updated test-panel-data.mjs
+Updated test-panel.mjs
+Verified cache revision e3073d7072aa
+Verified cache revision e3073d7072aa
+✔ IST date and phase boundary checks (2.97386ms)
+✔ validDay accepts only today and yesterday in IST (0.4394ms)
+✔ Mala progress handles 0, 1, 107, 108, 109, 216, 217 cleanly (0.664918ms)
+✔ 10 million goal preserves counts above target while capping visual bar (0.515344ms)
+✔ computeDailyHistory separates phases and computes cumulative rounds (10.019422ms)
+✔ Indian phone normalization and validation (0.667072ms)
+✔ Poster archival cutoff after 31 January 2027 IST (0.262735ms)
+✔ Validation helpers reject unsafe names, URLs, and device IDs (1.638069ms)
+HTTP route, /api/jap, assets & honest-unconfigured-env checks PASS
+Serverless import check without public/ directory PASS
+In-memory contribute() + contribute_guest() idempotency, replay, range & 1-crore boundary simulation PASS (not live Postgres)
+✔ isolated HTTP session, Firestore, SQL and write contracts (199.90525ms)
+✔ active owner, verified Google and pinned TOTP required (1.217929ms)
+✔ enrollment is temporary and cannot read private data (0.168063ms)
+✔ only last four digits survive (0.174382ms)
+✔ admin routes reject missing tokens even without SQL, flag defaults to locked (227.231751ms)
+STAGE PASSED admin

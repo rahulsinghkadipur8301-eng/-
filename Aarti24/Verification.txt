@@ -1,0 +1,17 @@
+Local verification on the saved V24 source, using Chromium mobile emulation.
+
+The regular V24 and female-voice V24 builds both reached the same cache revision amit-dube-v20-f94a5ebb872b. The female-voice baseline passed installer check, apply, build, verification, lint, 8 domain tests, HTTP checks and in-memory API tests. The regular V24 baseline passed check, apply, build and cache verification.
+
+Changed on female V24
+jap.html loads the isolated page stylesheet and preloads the Aarti banner.
+client.js changes the Hindi share button label only. The silent baseline also receives V24 female audio playback and the WAV.
+pledge.js adapts header, organiser and flame placement and shortens the main screen status.
+mala.js uses the supplied Aarti bead geometry and lighting. Counting stays in the existing client.
+Added aarti24.css, bead-0.png, bead-1.png, bead-2.png, katha-art.webp, ramkatha-banner.webp.
+No Firebase, database, destination page, dialog content, service worker source or deployment edits. Build generates public/sw.js.
+
+The 27-bead preview uses local practice. It is not production data. The date is overlaid on the unedited banner using the confirmed Jap range. The sound toggle starts muted. At short heights the artwork narrows to preserve the circle and fit the buttons. Tall screens allow extra bottom navigation space.
+
+Verified the three existing dialogs opened in local practice without changing the count. Four flames had matching animation times and reduced motion stopped them. The 108th tap completed the outer and inner rings and the next-mala control appeared after the burst. Tap 109 lit outer bead one. Three enabled taps started three audio playbacks online and offline at both widths tested, and no playback started while muted. A cached V24 page upgraded to the new revision and reopened offline with its local practice count.
+
+No production deployment, real SMS, live database writes or physical iOS/Android device tests. Real speaker audibility and installed OS-level PWA behavior need device testing.
