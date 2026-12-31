@@ -1,0 +1,1 @@
+window.screensList=["01-jap-108.png","01-jap.png","02A-join.png","02B-registration.png","03A-sankalp.png","03B-qr-filled.png","03B-qr.png","04-home.png","05A-event.png","05B-poster.png","05C-programme.png","06A-contact.png","06B-menu.png","07A-gallery.png","07B-invitation.png","08A-goal.png","08B-leaderboard.png"]

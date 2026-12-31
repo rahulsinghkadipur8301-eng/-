@@ -504,32 +504,36 @@ q('#installDialog button').textContent = tr('ठीक है', 'ठीक आ�
   const rotatingSlogans =
     lang === 'mr'
       ? [
-          'जनसेवा हीच <em>ईश्वरसेवा</em>',
-          'श्रद्धेची <em>साथ</em> · सेवेचा <em>संकल्प</em>',
+          'जय <em>श्री राम</em> · सदा सुख धाम',
+          '<em>मंगल भवन</em> अमंगल हारी',
+          '<em>रघुकुल रीत</em> सदा चली आई',
           'हर मनक्यात <em>श्री राम</em> · हर कार्यात सेवा',
           'श्रीरामकथा <em>२०२७</em> · नालासोपारा',
-          'सबका साथ · <em>सबका सन्मान</em> · जनसेवा',
         ]
       : lang === 'en'
         ? [
-            'Serving people, <em>serving God</em>',
-            'Rooted in <em>faith</em> · United in <em>service</em>',
+            'Jai <em>Shri Ram</em> · Peace & Grace',
+            'Victory to <em>Raghunandan</em> Shri Ram',
             'Every bead <em>Shri Ram</em> · Every act of seva',
+            'Ram Naam is the <em>path of light</em>',
             'Shri Ramkatha <em>2027</em> · Nalasopara',
-            'Together in <em>devotion</em> & community care',
           ]
         : [
-            'जनसेवा ही <em>प्रभु सेवा</em>',
-            'आस्था का <em>साथ</em> · सेवा का <em>संकल्प</em>',
+            'जय <em>श्री राम</em> · सबका कल्याण',
+            '<em>मंगल भवन</em> अमंगल हारी',
             'हर मनके में <em>श्री राम</em> · हर कार्य में सेवा',
+            '<em>सियावर रामचंद्र</em> की जय',
             'श्री रामकथा <em>२०२७</em> · नालासोपारा',
-            'सबका साथ · <em>सबका सम्मान</em> · जनसेवा',
           ]
   let sloganIndex = 0
   mSlogan.classList.add('slogan-rotator')
   mSlogan.innerHTML = rotatingSlogans[0]
+  if (mSubtitle) {
+    mSubtitle.classList.add('slogan-rotator')
+    mSubtitle.innerHTML = rotatingSlogans[0]
+  }
   const applySlogan = html => {
-    for (const el of [mSlogan, desktopSloganEl]) {
+    for (const el of [mSlogan, mSubtitle, desktopSloganEl]) {
       if (!el) continue
       el.classList.add('is-fading')
       setTimeout(() => {

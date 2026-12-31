@@ -1,0 +1,266 @@
+{
+  "screens": {
+    "01-jap": {
+      "reference": 1,
+      "left": 0,
+      "top": 0,
+      "width": 887,
+      "height": 1774
+    },
+    "02A-join": {
+      "reference": 2,
+      "left": 0,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "02B-registration": {
+      "reference": 2,
+      "left": 627,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "03A-sankalp": {
+      "reference": 3,
+      "left": 0,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "03B-qr": {
+      "reference": 3,
+      "left": 627,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "04-home": {
+      "reference": 4,
+      "left": 0,
+      "top": 0,
+      "width": 852,
+      "height": 1847
+    },
+    "05A-event": {
+      "reference": 5,
+      "left": 0,
+      "top": 0,
+      "width": 512,
+      "height": 1024
+    },
+    "05B-poster": {
+      "reference": 5,
+      "left": 512,
+      "top": 0,
+      "width": 512,
+      "height": 1024
+    },
+    "05C-programme": {
+      "reference": 5,
+      "left": 1024,
+      "top": 0,
+      "width": 512,
+      "height": 1024
+    },
+    "06A-contact": {
+      "reference": 6,
+      "left": 0,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "06B-menu": {
+      "reference": 6,
+      "left": 627,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "07A-gallery": {
+      "reference": 7,
+      "left": 0,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "07B-invitation": {
+      "reference": 7,
+      "left": 627,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "08A-goal": {
+      "reference": 8,
+      "left": 0,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    },
+    "08B-leaderboard": {
+      "reference": 8,
+      "left": 627,
+      "top": 0,
+      "width": 627,
+      "height": 1254
+    }
+  },
+  "assets": {
+    "amit-home": {
+      "width": 852,
+      "height": 814,
+      "kind": "portrait mask, lower navy fade baked in"
+    },
+    "amit-organiser": {
+      "width": 367,
+      "height": 327,
+      "kind": "portrait mask"
+    },
+    "rajan": {
+      "width": 375,
+      "height": 259,
+      "kind": "portrait mask, fade at bottom"
+    },
+    "ram-darbar": {
+      "width": 386,
+      "height": 386,
+      "kind": "artwork"
+    },
+    "bead-0": {
+      "width": 30,
+      "height": 30,
+      "kind": "artwork"
+    },
+    "bead-1": {
+      "width": 30,
+      "height": 30,
+      "kind": "artwork"
+    },
+    "bead-2": {
+      "width": 30,
+      "height": 30,
+      "kind": "artwork"
+    },
+    "bead-3": {
+      "width": 30,
+      "height": 30,
+      "kind": "artwork"
+    },
+    "bead-4": {
+      "width": 30,
+      "height": 30,
+      "kind": "artwork"
+    },
+    "bead-5": {
+      "width": 30,
+      "height": 30,
+      "kind": "artwork"
+    },
+    "diya": {
+      "width": 177,
+      "height": 127,
+      "kind": "artwork"
+    },
+    "temple-lotus": {
+      "width": 363,
+      "height": 292,
+      "kind": "artwork"
+    },
+    "modal-backdrop": {
+      "width": 625,
+      "height": 184,
+      "kind": "extend with burgundy gradient below"
+    },
+    "kalash": {
+      "width": 149,
+      "height": 164,
+      "kind": "artwork"
+    },
+    "poster-art": {
+      "width": 444,
+      "height": 250,
+      "kind": "artwork"
+    },
+    "event-top": {
+      "width": 510,
+      "height": 340,
+      "kind": "decorative banner with baked heading, reference only"
+    },
+    "temple-contact": {
+      "width": 178,
+      "height": 145,
+      "kind": "artwork"
+    },
+    "corner": {
+      "width": 24,
+      "height": 44,
+      "kind": "artwork"
+    },
+    "jap-qr": {
+      "width": 370,
+      "height": 370,
+      "kind": "artwork"
+    },
+    "lamp": {
+      "width": 83,
+      "height": 300,
+      "kind": "artwork"
+    },
+    "ghat": {
+      "width": 150,
+      "height": 243,
+      "kind": "artwork"
+    },
+    "ram-glow": {
+      "width": 135,
+      "height": 136,
+      "kind": "artwork"
+    },
+    "gallery-1": {
+      "width": 399,
+      "height": 278,
+      "kind": "original screenshot thumbnail, prefer full project photo"
+    },
+    "gallery-2": {
+      "width": 302,
+      "height": 278,
+      "kind": "original screenshot thumbnail, prefer full project photo"
+    },
+    "gallery-3": {
+      "width": 360,
+      "height": 300,
+      "kind": "original screenshot thumbnail, prefer full project photo"
+    },
+    "gallery-4": {
+      "width": 347,
+      "height": 299,
+      "kind": "original screenshot thumbnail, prefer full project photo"
+    },
+    "gallery-5": {
+      "width": 426,
+      "height": 283,
+      "kind": "original screenshot thumbnail, prefer full project photo"
+    },
+    "gallery-6": {
+      "width": 286,
+      "height": 283,
+      "kind": "original screenshot thumbnail, prefer full project photo"
+    },
+    "logo": {
+      "width": 72,
+      "height": 74,
+      "kind": "visual tracing sample"
+    },
+    "title-amit": {
+      "width": 498,
+      "height": 163,
+      "kind": "visual tracing sample"
+    },
+    "nav-mala": {
+      "width": 117,
+      "height": 117,
+      "kind": "visual tracing sample"
+    }
+  }
+}

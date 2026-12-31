@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import path from 'node:path'
-import { initializeApp, getApps } from 'firebase-admin/app'
+import { initializeApp, getApps, cert } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import {
   totals,
@@ -31,10 +31,14 @@ import getWebConfig from "./web-config.cjs"
 function getFirebaseAuth() {
   const web = getWebConfig()
   if (!web) throw new Error('Firebase auth not configured')
-  if (!getApps().length) {
-    initializeApp({ projectId: web.projectId })
+  let app = getApps().find(a => a.name === 'jap-api')
+  if (!app) {
+    const options = {projectId:web.projectId}
+    const key = process.env.PROFILE_SERVICE_ACCOUNT || process.env.PANEL_SERVICE_ACCOUNT
+    if (key) options.credential = cert(JSON.parse(key))
+    app = initializeApp(options, 'jap-api')
   }
-  return getAuth()
+  return getAuth(app)
 }
 
 const canonicalHttpsUrl = isHttpsUrl(process.env.CANONICAL_ORIGIN)
@@ -159,7 +163,12 @@ function isJsonContentType(header) {
 
 async function readJsonBody(req, maxBytes = 4096) {
   if (req.body && typeof req.body === 'object' && !Buffer.isBuffer(req.body)) {
+    if (Buffer.byteLength(JSON.stringify(req.body)) > maxBytes) throw Object.assign(Error('Payload too large'),{status:413})
     return req.body
+  }
+  if (Buffer.isBuffer(req.body) || typeof req.body === 'string') {
+    if (Buffer.byteLength(req.body) > maxBytes) throw Object.assign(Error('Payload too large'),{status:413})
+    return JSON.parse(String(req.body))
   }
   let body = ''
   req.setEncoding('utf8')
@@ -194,7 +203,7 @@ function clientIp(req) {
   return req.socket?.remoteAddress || 'unknown'
 }
 
-export async function handleApiRequest(req, res, verify = async token => getFirebaseAuth().verifyIdToken(token)) {
+export async function handleApiRequest(req, res, verify = async (token, revoked=false) => getFirebaseAuth().verifyIdToken(token, revoked)) {
   const out = (status, v = {}) => writeJson(res, status, v)
 
   try {
@@ -440,7 +449,7 @@ export async function handleApiRequest(req, res, verify = async token => getFire
   }
 }
 
-export function serve(verify = async token => getFirebaseAuth().verifyIdToken(token)) {
+export function serve(verify = async (token, revoked=false) => getFirebaseAuth().verifyIdToken(token, revoked)) {
   loadPublicFiles()
   return createServer(async (req, res) => {
     try {

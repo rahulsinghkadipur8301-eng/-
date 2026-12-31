@@ -1,0 +1,18 @@
+AMIT DUBE  /  UI REFERENCE KIT
+
+1. Extract the ZIP. Open compare.html in a browser to view each of the 15 panels and two functional alternatives. Select a screenshot from your build to compare. Match aspect ratios first. Black in Difference mode means equal pixels. Try component/demo.html for the local bead test.
+2. Give the existing project and the extracted kit to your coding workspace. Keep the kit in a non-public reference directory. If archive import is unavailable, add the extracted folders directly. Attach the 8 numbered WebP images in order for visual context. Paste Google_AI_Studio_Prompt.txt.
+3. Use original high-resolution project photos, logo vectors, fonts and poster templates when available. The kit does not contain the existing website, original design layers or its backend. Do not overwrite the existing project with this folder.
+
+references/    8 exact uploaded WebP files
+screens/       15 PNG panels plus the 108-bead and filled QR variants
+assets/        31 extracted files. See manifest.json for dimensions and usage
+geometry.txt   Approximate reference landmarks
+component/     Working standalone 108-bead web component. No database writes
+tools/         Local viewer index
+
+SOURCE LIMITS
+The portrait masks are manually outlined screenshot extracts. Inspect edges against the final background. They retain some baked lighting and fades. The six gallery thumbnails come from the earlier website screenshot. Use original project photos for full-screen viewing. Decorative slices retain background colours and are useful for matching or blending. The logo, title and nav-mala samples are tracing references. The event-top sample contains text. Never turn these into flat screen UI. Missing layers include the full unobstructed river and sky, full mandala, uncut event artwork, original fonts and photo masters. No AI image regeneration is needed for the supplied files.
+
+INTEGRATION
+Keep component/ and assets/ as siblings. Include component/mala.js as a classic script then add <ram-mala count="27"></ram-mala>. Set count to a cumulative integer. By default taps increment locally. For app-controlled state handle jap-request on the host, call preventDefault(), commit exactly once and reflect the new count attribute. The demo controls are for testing only. Production persistence and effects belong to the existing application.

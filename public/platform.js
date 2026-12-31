@@ -46,17 +46,19 @@ window.japPlatform = (() => {
   }
 
   // Timestamp-based 60-second resend cooldown (accurate across backgrounding/refresh)
+  let fallbackUntil=0
   function getOtpResendRemainingSec() {
     try {
-      const until = Number(localStorage.getItem(OTP_RESEND_UNTIL_KEY) || 0)
+      const until = Math.max(fallbackUntil,Number(localStorage.getItem(OTP_RESEND_UNTIL_KEY))||0)
       if (!Number.isFinite(until) || until <= Date.now()) return 0
       return Math.ceil((until - Date.now()) / 1000)
     } catch {
-      return 0
+      return Math.max(0,Math.ceil((fallbackUntil-Date.now())/1000))
     }
   }
 
   function startOtpResendCooldown(ms = OTP_COOLDOWN_MS) {
+    fallbackUntil=Date.now()+ms
     try {
       localStorage.setItem(OTP_RESEND_UNTIL_KEY, String(Date.now() + ms))
     } catch {}
@@ -370,20 +372,13 @@ window.japPlatform = (() => {
     const lbChk = $('#pfLbConsent')
     if (lbChk) {
       lbChk.onchange = async () => {
-        setLeaderboardConsent(lbChk.checked)
-        if (auth?.upsertLeaderboardEntry && memberId && !local) {
-          if (lbChk.checked) {
-            await auth.upsertLeaderboardEntry(memberId, {
-              displayName: person.guest ? trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
-              totalJap: person.totalJap,
-              todayJap: todayCount,
-              day: todayKey,
-              verified: !person.guest,
-              consent: true,
-            }).catch(() => {})
-          } else {
-            await auth.withdrawLeaderboardConsent(memberId).catch(() => {})
-          }
+        lbChk.disabled=true
+        const ok=!person?.guest && memberId && !local && await window.saveJapPrefs?.({rank:lbChk.checked})
+        lbChk.disabled=false
+        if(!ok){
+          lbChk.checked=getLeaderboardConsent()
+          if($('#pfDashMsg')) $('#pfDashMsg').textContent=trLocal('सेव नहीं हुआ। फिर कोशिश करें।','पुन्हा प्रयत्न करा.','Unable to save. Retry.')
+          return
         }
         if ($('#pfDashMsg')) {
           $('#pfDashMsg').textContent = lbChk.checked
@@ -495,7 +490,7 @@ window.japPlatform = (() => {
         ])
         if (tab === 'me') {
           const stats = my()
-          const rankId = memberId ? await auth.rankKey().catch(() => '') : ''
+          const rankId = memberId ? person?.rankId : ''
           const idx = rankId ? rows.findIndex(r => r.id === rankId) : -1
           box.innerHTML =
             `<div class="pf-kpi-grid">` +
@@ -594,26 +589,134 @@ window.japPlatform = (() => {
     if ($('#v19WelSkip')) $('#v19WelSkip').onclick = done
   }
 
-  function openOtpModal({ modal, $, auth, reconnect, local, onJoined, onAnon, clockOffset = 0, soundEnabled = false }) {
-    const savedName = localStorage.getItem('jaiMemberName') || ''
-    const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
-    let confirmation = null
-    let pendingName = savedName
-    let pendingPhone10 = normalizePhone10Local(savedPhone)
-    let pendingConsent = false
-    let cooldownTimer = null
-    let verifyBusy = false
-    let resendBusy = false
-
-    const stopTimer = () => {
-      if (cooldownTimer) {
-        clearInterval(cooldownTimer)
-        cooldownTimer = null
+  let endLogin = () => {}
+  function openOtpModal({ modal, $, auth, reconnect, local, prepare, onJoined, onAnon, clockOffset = 0, soundEnabled = false }) {
+    endLogin()
+    const t=trLocal, dialog=$('dialog'), article=$('article')
+    let confirmation, pendingName='', pendingPhone10='', pendingConsent=false, screen, timer, slow, active=true
+    let state='IDLE', sent=false, owner=''
+    const live=()=>active && dialog.open && screen?.isConnected
+    const busy=()=>['INITIALIZING_AUTH','SENDING_OTP','VERIFYING_OTP','SYNCING_PROFILE'].includes(state)
+    const resize=()=>{
+      const v=window.visualViewport
+      if(!v)return
+      dialog.style.setProperty('--phone-height',v.height+'px')
+      dialog.style.setProperty('--phone-y',v.offsetTop+'px')
+    }
+    resize()
+    window.visualViewport?.addEventListener('resize',resize)
+    function finish(){
+      if(state==='SENDING_OTP')auth?.clearRecaptcha()
+      window.visualViewport?.removeEventListener('resize',resize)
+      dialog.style.removeProperty('--phone-height')
+      dialog.style.removeProperty('--phone-y')
+      active=false
+      clearInterval(timer)
+      clearTimeout(slow)
+      observer.disconnect()
+      dialog.removeEventListener('close',finish)
+      window.removeEventListener('offline',network)
+      window.removeEventListener('online',network)
+      document.removeEventListener('visibilitychange',tick)
+      if(screen?.isConnected && !dialog.open) article.replaceChildren()
+      confirmation=null
+    }
+    const observer=new MutationObserver(()=>{if(!screen?.isConnected) finish()})
+    observer.observe(article,{childList:true})
+    endLogin=finish
+    dialog.addEventListener('close',finish)
+    document.addEventListener('visibilitychange',tick)
+    window.addEventListener('offline',network)
+    window.addEventListener('online',network)
+    function network(){
+      if(!live() || busy())return
+      if(!navigator.onLine) return failure({code:'auth/network-request-failed'})
+      if(state==='OFFLINE') transition(owner?'ERROR':sent?'AWAITING_OTP':'IDLE')
+    }
+    const sendLabel=t('OTP भेजें','OTP पाठवा','Send OTP')
+    const checkLabel=t('OTP चेक करें','OTP तपासा','Verify OTP')
+    const sendWait=t('OTP भेज रहे हैं…','OTP पाठवत आहोत…','Sending OTP…')
+    function tick(){
+      if(!live())return
+      const left=getOtpResendRemainingSec()
+      const btn=$('#pfResend') || $('#pfSendOtp')
+      if(btn && !busy()){
+        btn.disabled=left>0 || !navigator.onLine
+        const text=left ? t('फिर भेजें','पुन्हा पाठवा','Resend')+' '+String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0') : sent?t('नया OTP भेजें','नवीन OTP पाठवा','Resend OTP'):sendLabel
+        if(btn.textContent!==text)btn.textContent=text
+        btn.classList.toggle('cooling',left>0)
+        btn.style.setProperty('--arc', (left*6)+'deg')
       }
     }
-
-    const showStep1 = (prefillErr = '') => {
-      stopTimer()
+    function transition(next,msg=''){
+      if(!live())return
+      state=next
+      screen.dataset.stage=next
+      const lock=busy()
+      screen.setAttribute('aria-busy',String(lock))
+      const err=screen.querySelector('[role=alert]')
+      if(err)err.textContent=msg
+      clearTimeout(slow)
+      screen.querySelectorAll('button,input').forEach(el=>{
+        el.disabled=lock
+        el.classList.remove('waiting')
+      })
+      const back=$('.join-back')
+      if(back)back.disabled=lock
+      if($('#pfVerBtn')){
+        $('#pfVerBtn').textContent=checkLabel
+        $('#pfVerBtn').disabled=lock || !confirmation || $('#pfCode').value.length!==6
+        $('#pfCode').disabled=lock || !confirmation
+      }
+      if(lock){
+        const btn=$('#pfRetry') || (next==='VERIFYING_OTP'?$('#pfVerBtn'):$('#pfResend') || $('#pfSendOtp'))
+        btn.classList.add('waiting')
+        btn.textContent=next==='SYNCING_PROFILE'?t('प्रोफ़ाइल सेव हो रही है…','प्रोफाइल सेव्ह होत आहे…','Syncing profile…'):
+          next==='VERIFYING_OTP'?t('OTP चेक हो रहा है…','OTP तपासत आहोत…','Verifying OTP…'):sendWait
+        slow=setTimeout(()=>{
+          if(live() && busy()){
+            err.textContent=t('समय लग रहा है। नेटवर्क चेक करें या इसे बंद करके फिर खोलें।','वेळ लागत आहे. नेटवर्क तपासा किंवा पुन्हा उघडा.','Taking longer than usual. Check your connection or close and reopen.')
+            btn.classList.remove('waiting')
+          }
+        },15000)
+      }
+      tick()
+    }
+    function failure(e){
+      if(!live())return
+      const code=e?.code
+      const expired=['auth/code-expired','auth/session-expired','auth/invalid-verification-id'].includes(code)
+      const rate=['auth/quota-exceeded','auth/too-many-requests'].includes(code)
+      if(expired)confirmation=null
+      const phase=expired?'EXPIRED':rate?'RATE_LIMITED':!navigator.onLine?'OFFLINE':'ERROR'
+      const msg=owner ? (e?.status===409?t('यह नंबर दूसरे खाते से जुड़ा है। संपर्क करें।','हे खाते तपासण्यासाठी संपर्क करा.','Account conflict. Please contact support.'):
+        t('नंबर चेक हो गया। प्रोफ़ाइल सेव नहीं हुई। फिर कोशिश करें।','नंबर तपासला. प्रोफाइल पुन्हा सेव्ह करा.','Phone verified. Retry saving your profile.')) :
+        auth?.mapAuthError?.(expired?{code:'auth/code-expired'}:e,typeof lang==='undefined'?'hi':lang) || t('नेटवर्क चेक करें।','नेटवर्क तपासा.','Check your connection.')
+      console.warn('Jap login',state,e?.status || (/^auth\/[a-z-]+$/.test(code)?code:'unavailable'))
+      transition(phase,msg)
+      if(owner && $('#pfRetry'))$('#pfRetry').textContent=t('फिर से सेव करें','पुन्हा सेव्ह करा','Retry save')
+    }
+    async function send(){
+      if(!live() || busy() || getOtpResendRemainingSec())return
+      if(!navigator.onLine)return network()
+      transition('INITIALIZING_AUTH')
+      try{
+        if(!auth)auth=await reconnect()
+        if(!live())return
+        const container=$('#recaptcha-container')
+        if(!auth?.sendPhoneOtp || !container)throw {code:'auth/operation-not-allowed'}
+        transition('SENDING_OTP')
+        const result=await auth.sendPhoneOtp(pendingPhone10,container)
+        startOtpResendCooldown()
+        if(!live())return
+        confirmation=result
+        transition('OTP_SENT')
+        showStep2()
+      }catch(e){failure(e)}
+    }
+    function showStep1(){
+      sent=false
+      confirmation=null
       modal(
         diyaHeaderSvg() +
         `<h2>${trLocal('श्री राम नाम जप से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number')}</h2>` +
@@ -621,18 +724,17 @@ window.japPlatform = (() => {
         `<form id="pfOtpForm" novalidate>` +
           `<label>${trLocal('आपका नाम', 'तुमचे नाव', 'Your name')}<input id="pfName" required maxlength="70" autocomplete="name" value="${esc(pendingName)}" placeholder="${trLocal('अपना पूरा नाम लिखें', 'तुमचे पूर्ण नाव लिहा', 'Enter your full name')}"></label>` +
           `<label>${trLocal('मोबाइल नंबर', 'मोबाईल नंबर', 'Mobile number')}` +
-            `<div class="v19-phone-wrap"><span class="v19-cc" aria-hidden="true">+91</span><input id="pfPhone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="10" value="${esc(pendingPhone10)}" placeholder="${trLocal('10 अंकों का नंबर', '10 अंकी नंबर', '10-digit number')}"></div>` +
+            `<div class="v19-phone-wrap"><span class="v19-cc" aria-hidden="true">+91</span><input id="pfPhone" type="tel" autocomplete="tel-national" inputmode="numeric" maxlength="24" value="${esc(pendingPhone10)}" placeholder="${trLocal('10 अंकों का नंबर', '10 अंकी नंबर', '10-digit number')}"></div>` +
           `</label>` +
           `<label class="pf-consent"><input type="checkbox" id="pfConsent" ${pendingConsent ? 'checked' : ''}><span>${trLocal('मैं प्राइवेसी नियमों से सहमत हूँ। मेरा नंबर पब्लिक नहीं दिखेगा।', 'मी गोपनीयता नियमांशी सहमत आहे. माझा नंबर कोणालाही दिसणार नाही.', 'I agree to the privacy terms. My mobile number will never be shown publicly.')} <button type="button" id="pfPrivacyBtn" class="v19-inline-link">${trLocal('पढ़ें', 'वाचा', 'Read')}</button></span></label>` +
           `<div id="pfPrivacyBox" class="v19-privacy-box" hidden>${trLocal('आपका मोबाइल नंबर सिर्फ आपके जप को सुरक्षित रखने और दूसरे फोन पर वापस पाने के लिए उपयोग होता है। यह किसी विज्ञापन या पब्लिक लिस्ट में कभी नहीं दिखाया जाता।', 'तुमचा नंबर फक्त तुमचा जप जतन करण्यासाठी वापरला जातो. तो सार्वजनिक यादीत कधीही दिसत नाही.', 'Your mobile number is only used to verify and restore your Jap across devices. It is never displayed publicly or sold.')}</div>` +
           `<p class="v19-fb-note">${trLocal('OTP किसी के साथ शेयर न करें।', 'OTP पाठवण्यासाठी सुरक्षित मोबाईल वेरिफिकेशन वापरले जाईल.', 'Secure phone verification is used to send your OTP.')}</p>` +
-          `<div id="pfOtpErr" class="auth-err-text" role="alert">${esc(prefillErr)}</div>` +
+          `<div id="pfOtpErr" class="auth-err-text" role="alert"></div>` +
           `<button type="submit" id="pfSendOtp" class="primary v19-btn-full">${trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')}</button>` +
           `<button type="button" id="pfAnonJoin" class="v19-link-btn">${trLocal('बिना नंबर के जप करें', 'नंबरशिवाय जप करा', 'Chant without number')}</button>` +
         `</form>`
       )
 
-      const errEl = $('#pfOtpErr')
       const privBtn = $('#pfPrivacyBtn')
       const privBox = $('#pfPrivacyBox')
       if (privBtn && privBox) {
@@ -643,102 +745,35 @@ window.japPlatform = (() => {
         }
       }
 
-      const phoneEl = $('#pfPhone')
-      if (phoneEl) {
-        phoneEl.addEventListener('input', () => {
-          const digits = phoneEl.value.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '').slice(0, 10)
-          if (phoneEl.value !== digits) phoneEl.value = digits
-        })
+      const form=screen=$('#pfOtpForm')
+      transition('IDLE')
+      $('#pfPhone').oninput=e=>{
+        const digits=e.target.value.replace(/\D/g,'').replace(/^91(?=\d{10}$)/,'').replace(/^0(?=\d{10}$)/,'')
+        e.target.value=digits
       }
-
-      if ($('#pfAnonJoin')) {
-        $('#pfAnonJoin').onclick = async () => {
-          if (typeof onAnon === 'function') return onAnon()
-          try {
-            if (!auth) auth = await reconnect()
-            if (!local && !auth) throw Error('offline')
-            const gid = 'guest_' + (crypto?.randomUUID ? crypto.randomUUID().replace(/-/g, '') : Date.now().toString(36) + Math.random().toString(36).slice(2, 10))
-            if (local || !auth?.upsertMember) {
-              onJoined({ memberId: gid, name: trLocal('बिना नाम के जप', 'नावाशिवाय जप', 'Anonymous Jap'), phone: '', guest: true, acks: {}, days: {} })
-              return
-            }
-            const mem = await auth.upsertMember({ name: trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt'), phone: '', guestId: gid })
-            onJoined(mem)
-          } catch {
-            if (errEl) errEl.textContent = trLocal('अभी शुरू नहीं हो पाया। फिर कोशिश करें।', 'आत्ता सुरू झाले नाही. पुन्हा प्रयत्न करा.', 'Could not start right now. Please retry.')
-          }
-        }
+      $('#pfAnonJoin').onclick=()=>{if(!busy())onAnon()}
+      form.onsubmit=e=>{
+        e.preventDefault()
+        if(!live() || busy())return
+        transition('VALIDATING_PHONE')
+        pendingName=$('#pfName').value.trim().replace(/\s+/g,' ')
+        pendingPhone10=normalizePhone10Local($('#pfPhone').value)
+        pendingConsent=$('#pfConsent').checked
+        const invalid=(selector,msg)=>{transition('ERROR',msg);$(selector).focus()}
+        if(!/^[\p{L}\p{M} .’'-]{2,70}$/u.test(pendingName)||! /\p{L}/u.test(pendingName))
+          return invalid('#pfName',t('अपना पूरा नाम लिखें।','पूर्ण नाव लिहा.','Enter your full name.'))
+        if(!pendingPhone10)return invalid('#pfPhone',t('सही 10 अंकों का नंबर डालें।','योग्य नंबर टाका.','Enter a valid 10-digit number.'))
+        if(!pendingConsent)return invalid('#pfConsent',t('सहमति के लिए टिक करें।','संमती द्या.','Tick the consent box.'))
+        send()
       }
-
-      const form = $('#pfOtpForm')
-      if (form) {
-        form.onsubmit = async e => {
-          e.preventDefault()
-          pendingName = String($('#pfName')?.value || '').replace(/\s+/g, ' ').trim().slice(0, 70)
-          pendingPhone10 = normalizePhone10Local($('#pfPhone')?.value || '')
-          pendingConsent = !!$('#pfConsent')?.checked
-
-          if (!/\p{L}/u.test(pendingName)) {
-            if (errEl) errEl.textContent = trLocal('अपना सही नाम लिखें।', 'कृपया तुमचे योग्य नाव लिहा.', 'Please enter your name.')
-            $('#pfName')?.focus()
-            return
-          }
-          if (!pendingPhone10) {
-            if (errEl) errEl.textContent = trLocal('सही 10 अंकों का मोबाइल नंबर डालें।', 'योग्य 10 अंकी मोबाईल नंबर टाका.', 'Please enter a valid 10-digit mobile number.')
-            $('#pfPhone')?.focus()
-            return
-          }
-          if (!pendingConsent) {
-            if (errEl) errEl.textContent = trLocal('अगर आप सहमत हैं तो बॉक्स पर टिक करें।', 'पुढे जाण्यासाठी संमती बॉक्सवर टिक करा.', 'Please tick the privacy agreement box.')
-            return
-          }
-
-          const rem = getOtpResendRemainingSec()
-          if (rem > 0) {
-            if (errEl) errEl.textContent = trLocal(`${rem} सेकंड बाद फिर OTP ले सकते हैं।`, `${rem} सेकंदांनंतर नवीन OTP मागवता येईल.`, `Please wait ${rem}s before requesting another OTP.`)
-            return
-          }
-
-          if (form.dataset.busy) return
-          form.dataset.busy = '1'
-          const sendBtn = $('#pfSendOtp')
-          if (sendBtn) {
-            sendBtn.disabled = true
-            sendBtn.textContent = trLocal('OTP भेज रहे हैं…', 'OTP पाठवत आहोत…', 'Sending OTP…')
-          }
-          if (errEl) errEl.textContent = ''
-          try {
-            if (!auth) auth = await reconnect()
-            const container = document.getElementById('recaptcha-container')
-            if (!auth?.sendPhoneOtp || !container) throw Object.assign(new Error('no-otp'), { code: 'auth/operation-not-allowed' })
-            confirmation = await auth.sendPhoneOtp(pendingPhone10, container)
-            startOtpResendCooldown()
-            showStep2()
-          } catch (err) {
-            if (sendBtn) {
-              sendBtn.disabled = false
-              sendBtn.textContent = trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')
-            }
-            const l = typeof lang !== 'undefined' ? lang : 'hi'
-            const msg = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('OTP नहीं जा पाया। फिर कोशिश करें।', 'OTP गेला नाही. पुन्हा प्रयत्न करा.', 'Could not send OTP. Please retry.')
-            if (errEl) errEl.textContent = msg
-          } finally {
-            delete form.dataset.busy
-          }
-        }
-      }
+      network()
     }
-
-    const showStep2 = () => {
-      stopTimer()
-      verifyBusy = false
-      const remNow = getOtpResendRemainingSec()
-      const initSecs = remNow > 0 ? remNow : 60
-
+    function showStep2(){
+      sent=true
       modal(
         diyaHeaderSvg() +
         `<h2>${trLocal('OTP डालें', 'OTP टाका', 'Enter OTP')}</h2>` +
-        `<p class="v17-dlg-sub">${trLocal('इस नंबर पर 6 अंकों का OTP भेजा है', '6 अंकी कोड या नंबरवर पाठवला:', 'We sent a 6-digit code to:')}<br><strong class="v19-otp-phone">+91 ${esc(pendingPhone10.slice(0, 5))} ${esc(pendingPhone10.slice(5))}</strong></p>` +
+        `<p class="v17-dlg-sub">${trLocal('इस नंबर पर 6 अंकों का OTP भेजा है', '6 अंकी कोड या नंबरवर पाठवला:', 'We sent a 6-digit code to:')}<br><strong class="v19-otp-phone">${maskPhone(pendingPhone10)}</strong></p>` +
         `<form id="pfVerifyForm" novalidate>` +
           `<div class="v19-otp-boxes" id="pfOtpBoxes">` +
             `<input id="pfCode" class="v19-otp-real" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="${trLocal('6 अंकों का OTP', '6 अंकी OTP', '6-digit OTP')}">` +
@@ -747,7 +782,7 @@ window.japPlatform = (() => {
           `<div id="pfVerErr" class="auth-err-text" role="alert"></div>` +
           `<button type="submit" id="pfVerBtn" class="primary v19-btn-full">${trLocal('OTP चेक करें', 'वेरिफाय करा', 'Verify OTP')}</button>` +
           `<div class="v19-otp-links">` +
-            `<button type="button" id="pfResend" ${initSecs > 0 ? 'disabled' : ''}>${initSecs > 0 ? trLocal(`फिर भेजें (${initSecs} सेकंड)`, `पुन्हा पाठवा (${initSecs}s)`, `Resend (${initSecs}s)`) : trLocal('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')}</button>` +
+            `<button type="button" id="pfResend" disabled></button>` +
             `<span aria-hidden="true">·</span>` +
             `<button type="button" id="pfBack">${trLocal('नंबर बदलें', 'नंबर बदला', 'Change number')}</button>` +
           `</div>` +
@@ -757,7 +792,6 @@ window.japPlatform = (() => {
       const codeInput = $('#pfCode')
       const boxesWrap = $('#pfOtpBoxes')
       const slots = Array.from(document.querySelectorAll('.v19-otp-visual span'))
-      const verErr = $('#pfVerErr')
       const verBtn = $('#pfVerBtn')
       const resendBtn = $('#pfResend')
 
@@ -771,137 +805,88 @@ window.japPlatform = (() => {
         })
       }
 
-      const startTimer = () => {
-        stopTimer()
-        const tick = () => {
-          const left = getOtpResendRemainingSec()
-          const r = $('#pfResend')
-          if (!r) return stopTimer()
-          if (left <= 0) {
-            stopTimer()
-            r.disabled = false
-            r.textContent = trLocal('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')
-          } else {
-            r.disabled = true
-            r.textContent = trLocal(`फिर भेजें (${left} सेकंड)`, `पुन्हा पाठवा (${left}s)`, `Resend (${left}s)`)
-          }
-        }
-        tick()
-        cooldownTimer = setInterval(tick, 1000)
+      screen=$('#pfVerifyForm')
+      transition('AWAITING_OTP')
+      function submit(){
+        if(!live() || busy() || !confirmation || codeInput.value.length!==6)return
+        if(!navigator.onLine)return network()
+        verify()
       }
-      startTimer()
-
-      const submitCode = async () => {
-        if (verifyBusy) return
-        const code = String(codeInput?.value || '').replace(/\D/g, '').slice(0, 6)
-        if (!confirmation?.verified && code.length !== 6) {
-          if (verErr) verErr.textContent = trLocal('6 अंकों का पूरा OTP डालें।', 'पूर्ण 6 अंकी OTP टाका.', 'Please enter all 6 digits.')
-          return
-        }
-        verifyBusy = true
-        if (verBtn) {
-          verBtn.disabled = true
-          verBtn.textContent = trLocal('जांच रहे हैं…', 'तपासत आहोत…', 'Verifying…')
-        }
-        if (verErr) verErr.textContent = ''
-        try {
-          if (!confirmation.verified) {
-            await auth.confirmPhoneOtp(confirmation, code)
-            confirmation.verified = true
-          }
-          const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
-          if (!mem) throw new Error('profile-missing')
-          localStorage.setItem('jaiMemberName', mem.name || pendingName)
-          localStorage.setItem('jaiMemberPhone', pendingPhone10)
-          stopTimer()
-          showWelcomeScreen({
-            modal,
-            $,
-            member: mem,
-            clockOffset,
-            soundEnabled,
-            onContinue: () => onJoined(mem),
-          })
-        } catch (err) {
-          verifyBusy = false
-          if (verBtn) {
-            verBtn.disabled = false
-            verBtn.textContent = confirmation?.verified
-              ? trLocal('फिर से सेव करें', 'पुन्हा सेव्ह करा', 'Retry save')
-              : trLocal('OTP चेक करें', 'वेरिफाय करा', 'Verify OTP')
-          }
-          if (boxesWrap && !confirmation?.verified) {
-            boxesWrap.classList.remove('is-shake')
-            void boxesWrap.offsetWidth
-            boxesWrap.classList.add('is-shake')
-          }
-          const l = typeof lang !== 'undefined' ? lang : 'hi'
-          if (confirmation?.verified) {
-            if (verErr) verErr.textContent = trLocal('OTP सही है, पर अकाउंट सेव नहीं हुआ। फिर से सेव करें दबाएं।', 'OTP बरोबर आहे, पण खाते सेव्ह झाले नाही. पुन्हा प्रयत्न करा.', 'OTP verified, but profile save failed. Tap Retry save.')
-          } else {
-            if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('गलत OTP है। फिर कोशिश करें।', 'चुकीचा OTP आहे. पुन्हा प्रयत्न करा.', 'Wrong OTP. Please try again.')
-          }
-        }
-      }
-
-      if (codeInput) {
-        codeInput.addEventListener('input', () => {
+      async function verify(){
+        transition('VERIFYING_OTP')
+        try{
+          const result=await auth.confirmPhoneOtp(confirmation,codeInput.value)
+          if(!live())return
+          const u=result.user
+          if(!u?.uid || auth.identity()!==u.uid || u.phoneNumber!=='+91'+pendingPhone10)throw {code:'auth/session-expired'}
+          owner=u.uid
+          confirmation=null
+          codeInput.value=''
+          transition('PHONE_VERIFIED')
+          modal('<div id="pfSync" role="status"><svg class="verifiedSeal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44"/><path d="M27 51l15 15 31-34"/></svg><h2>'+t('नंबर चेक हो गया','नंबर तपासला','Phone verified')+'</h2><div role="alert" class="auth-err-text"></div><button type="button" class="primary v19-btn-full" id="pfRetry"></button></div>')
+          screen=$('#pfSync')
+          $('#pfRetry').onclick=()=>save()
+          const animation=screen.querySelector('.verifiedSeal').getAnimations?.()[0]?.finished.catch(()=>{})
+          await save(animation)
+        }catch(e){
+          if(!live())return
+          failure(e)
+          if(owner)return
+          if(e?.code==='auth/invalid-verification-code'||!confirmation)codeInput.value=''
           paintBoxes()
-          if (codeInput.value.length === 6 && !confirmation?.verified) submitCode()
-        })
-        codeInput.addEventListener('focus', paintBoxes)
-        codeInput.addEventListener('blur', paintBoxes)
-        codeInput.addEventListener('paste', () => setTimeout(() => {
-          paintBoxes()
-          if (codeInput.value.length === 6 && !confirmation?.verified) submitCode()
-        }, 0))
-        setTimeout(() => { codeInput.focus(); paintBoxes() }, 80)
-      }
-
-      if ($('#pfBack')) {
-        $('#pfBack').onclick = () => {
-          stopTimer()
-          showStep1()
+          verBtn.disabled=!confirmation || codeInput.value.length!==6
+          codeInput.setAttribute('aria-invalid','true')
+          boxesWrap.classList.remove('is-shake')
+          void boxesWrap.offsetWidth
+          boxesWrap.classList.add('is-shake')
+          codeInput.focus()
+          tick()
         }
       }
-
-      if (resendBtn) {
-        resendBtn.onclick = async () => {
-          if (resendBusy || getOtpResendRemainingSec() > 0) return
-          resendBusy = true
-          resendBtn.disabled = true
-          resendBtn.textContent = trLocal('भेज रहे हैं…', 'पाठवत आहोत…', 'Sending…')
-          if (verErr) verErr.textContent = ''
-          try {
-            if (!auth) auth = await reconnect()
-            const container = document.getElementById('recaptcha-container')
-            if (!auth?.sendPhoneOtp || !container) throw Object.assign(new Error('no-otp'), { code: 'auth/operation-not-allowed' })
-            confirmation = await auth.sendPhoneOtp(pendingPhone10, container)
-            startOtpResendCooldown()
-            if (codeInput) { codeInput.value = ''; paintBoxes(); codeInput.focus() }
-            if (verErr) verErr.textContent = trLocal('नया OTP भेज दिया गया है।', 'नवीन OTP पाठवला आहे.', 'New OTP sent.')
-            startTimer()
-          } catch (err) {
-            const l = typeof lang !== 'undefined' ? lang : 'hi'
-            if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('OTP फिर से नहीं जा पाया।', 'OTP पुन्हा गेला नाही.', 'Could not resend OTP.')
-            resendBtn.disabled = false
-            resendBtn.textContent = trLocal('नया OTP भेजें', 'नवीन OTP पाठवा', 'Resend OTP')
-          } finally {
-            resendBusy = false
-          }
-        }
+      codeInput.addEventListener('focus',paintBoxes)
+      codeInput.addEventListener('blur',paintBoxes)
+      codeInput.oninput=()=>{
+        if(busy())return
+        codeInput.removeAttribute('aria-invalid')
+        boxesWrap.classList.remove('is-shake')
+        paintBoxes()
+        verBtn.disabled=codeInput.value.length!==6
+        if(!verBtn.disabled)submit()
       }
-
-      const vf = $('#pfVerifyForm')
-      if (vf) {
-        vf.onsubmit = e => {
-          e.preventDefault()
-          submitCode()
-        }
+      codeInput.onpaste=e=>{
+        const value=e.clipboardData?.getData('text')?.replace(/\D/g,'')
+        if(value?.length===6){e.preventDefault();codeInput.value=value;codeInput.oninput()}
+      }
+      $('#pfBack').onclick=()=>{if(!busy())showStep1()}
+      resendBtn.onclick=send
+      screen.onsubmit=e=>{e.preventDefault();submit()}
+      codeInput.focus()
+      paintBoxes()
+    }
+    async function save(animation){
+      if(!live() || busy())return
+      transition('SYNCING_PROFILE')
+      try{
+        if(auth.identity()!==owner)throw Error('Session changed')
+        const mem=await auth.upsertMember({name:pendingName,phone:pendingPhone10})
+        if(!live())return
+        if(!mem || mem.uid!==owner || auth.identity()!==owner)throw Error('Profile changed')
+        await prepare(mem)
+        await animation
+        if(!live())return
+        if(auth.identity()!==owner)throw Error('Session changed')
+        transition('AUTHENTICATED')
+        transition('REDIRECTING')
+        finish()
+        showWelcomeScreen({modal,$,member:mem,clockOffset,soundEnabled,onContinue:()=>onJoined(mem)})
+      }catch(e){
+        if(!live())return
+        if(auth.identity()!==owner){owner='';showStep1();return}
+        failure(e)
       }
     }
-
     showStep1()
+    timer=setInterval(tick,500)
   }
 
   function maybeCelebrateOneCrore(total, modalFn) {
@@ -920,6 +905,7 @@ window.japPlatform = (() => {
     isLargeTextEnabled,
     setLargeTextEnabled,
     getOtpResendRemainingSec,
+    startOtpResendCooldown,
     getLeaderboardConsent,
     openDashboard,
     openSankalp,

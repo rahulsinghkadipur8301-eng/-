@@ -1,0 +1,649 @@
+import { initializeApp, getApps } from 'firebase/app'
+import {
+  getAuth,
+  GoogleAuthProvider,
+  RecaptchaVerifier,
+  signInWithPhoneNumber,
+  linkWithPhoneNumber,
+  reauthenticateWithPhoneNumber,
+  signInAnonymously,
+  signInWithPopup,
+  onAuthStateChanged,
+  setPersistence,
+  browserLocalPersistence,
+  signOut,
+} from 'firebase/auth'
+import {
+  getFirestore,
+  doc,
+  getDoc,
+  getDocFromServer,
+  getDocs,
+  setDoc,
+  updateDoc,
+  deleteDoc,
+  collection,
+  query,
+  where,
+  orderBy,
+  limit,
+  onSnapshot,
+  runTransaction,
+  serverTimestamp,
+  addDoc,
+} from 'firebase/firestore'
+
+const OperationType = {
+  CREATE: 'create',
+  UPDATE: 'update',
+  DELETE: 'delete',
+  LIST: 'list',
+  GET: 'get',
+  WRITE: 'write',
+}
+
+function makeFirestoreErrorHandler(auth) {
+  return function handleFirestoreError(error, operationType, path) {
+    console.error('Firestore request failed',operationType,error?.code||'unknown')
+    throw error
+  }
+}
+
+function phaseForDay(d) {
+  return d < '2027-01-22' ? 'practice' : d <= '2027-01-30' ? 'event' : 'after'
+}
+
+export function normalizePhone10(raw) {
+  const digits = String(raw || '').replace(/[\s()-]/g, '').replace(/^(?:\+91|91)(?=\d{10}$)/, '')
+  return /^[6-9]\d{9}$/.test(digits) ? digits : ''
+}
+
+export function maskPhoneIN(raw) {
+  const p = normalizePhone10(raw)
+  if (!p) return ''
+  return '+91 XXXXX X' + p.slice(6)
+}
+
+function cleanName(raw, fallback = 'Ram Bhakt') {
+  return String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 70) || fallback
+}
+
+function timestampToMs(ts) {
+  if (!ts) return 0
+  if (typeof ts.toMillis === 'function') return ts.toMillis()
+  if (typeof ts.seconds === 'number') return ts.seconds * 1000
+  return 0
+}
+
+export function mapAuthError(err, lang = 'hi') {
+  const code = err?.code || ''
+  const msgs = {
+    'auth/invalid-api-key': {
+      hi: 'कनेक्शन सेटिंग में दिक्कत है। थोड़ी देर बाद फिर कोशिश करें।',
+      mr: 'जोडणी सेटिंगमध्ये अडचण आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'Connection setup issue. Please try again later.',
+    },
+    'auth/invalid-phone-number': {
+      hi: 'सही 10 अंकों का मोबाइल नंबर डालें।',
+      mr: 'योग्य 10 अंकी मोबाईल नंबर टाका.',
+      en: 'Please enter a valid 10-digit mobile number.',
+    },
+    'auth/too-many-requests': {
+      hi: 'अभी बहुत बार कोशिश हुई है। थोड़ी देर बाद फिर कोशिश करें।',
+      mr: 'आत्ता खूप वेळा प्रयत्न झाले आहेत. थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'Too many attempts right now. Please wait a bit and try again.',
+    },
+    'auth/quota-exceeded': {
+      hi: 'अभी SMS भेजने की सीमा पूरी हो गई है। थोड़ी देर बाद फिर कोशिश करें या बिना नंबर के जप करें।',
+      mr: 'आत्ता SMS मर्यादा पूर्ण झाली आहे. थोड्या वेळाने पुन्हा प्रयत्न करा किंवा नंबरशिवाय जप करा.',
+      en: 'SMS limit reached for now. Please try again later or chant without a number.',
+    },
+    'auth/invalid-verification-code': {
+      hi: 'गलत OTP है। फिर कोशिश करें।',
+      mr: 'चुकीचा OTP आहे. पुन्हा प्रयत्न करा.',
+      en: 'Wrong OTP. Please try again.',
+    },
+    'auth/code-expired': {
+      hi: 'OTP का समय खत्म हो गया। नया OTP मंगाएं।',
+      mr: 'OTP ची वेळ संपली. नवीन OTP मागवा.',
+      en: 'OTP expired. Please request a new OTP.',
+    },
+    'auth/captcha-check-failed': {
+      hi: 'सुरक्षा जांच पूरी नहीं हुई। फिर कोशिश करें।',
+      mr: 'सुरक्षा तपासणी पूर्ण झाली नाही. पुन्हा प्रयत्न करा.',
+      en: 'Security check did not finish. Please try again.',
+    },
+    'auth/network-request-failed': {
+      hi: 'इंटरनेट चेक करें और फिर कोशिश करें।',
+      mr: 'इंटरनेट तपासा आणि पुन्हा प्रयत्न करा.',
+      en: 'Please check your internet connection and try again.',
+    },
+    'auth/credential-already-in-use': {
+      hi: 'यह नंबर पहले से जुड़ा है। सीधे इस नंबर से OTP लेकर जुड़ें।',
+      mr: 'हा नंबर आधीच जोडलेला आहे. थेट OTP घेऊन जोडा.',
+      en: 'This number is already linked. Please sign in directly with OTP.',
+    },
+    'auth/operation-not-allowed': {
+      hi: 'SMS OTP अभी चालू नहीं है। अभी आप बिना नंबर के जप कर सकते हैं।',
+      mr: 'SMS OTP आत्ता सुरू नाही. सध्या तुम्ही नंबरशिवाय जप करू शकता.',
+      en: 'SMS OTP is not enabled yet. You can chant without a number for now.',
+    },
+    'auth/billing-not-enabled': {
+      hi: 'SMS OTP अभी तैयार हो रहा है। अभी आप बिना नंबर के जप कर सकते हैं।',
+      mr: 'SMS OTP आत्ता तयार होत आहे. सध्या तुम्ही नंबरशिवाय जप करू शकता.',
+      en: 'SMS OTP is not ready yet. You can chant without a number for now.',
+    },
+    'auth/unauthorized-domain': {
+      hi: 'इस वेबसाइट से OTP अभी जुड़ नहीं पाया। थोड़ी देर बाद फिर कोशिश करें।',
+      mr: 'या वेबसाइटवरून OTP आत्ता जोडता आला नाही. थोड्या वेळाने पुन्हा प्रयत्न करा.',
+      en: 'OTP is not authorised on this domain yet. Please try again later.',
+    },
+  }
+  const hit = msgs[code==='auth/session-expired'?'auth/code-expired':code]
+  if (hit) return hit[lang] || hit.hi
+  if (lang === 'en') return 'Could not verify right now. Please try again or chant without a number.'
+  if (lang === 'mr') return 'वेरिफिकेशन पूर्ण झाले नाही. पुन्हा प्रयत्न करा किंवा नंबरशिवाय जप करा.'
+  return 'वेरिफिकेशन पूरा नहीं हो पाया। फिर कोशिश करें या बिना नंबर के जप करें।'
+}
+
+export function login(config, cb, language) {
+  const app = getApps().length ? getApps()[0] : initializeApp(config)
+  const auth = getAuth(app)
+  const db = config.firestoreDatabaseId
+    ? getFirestore(app, config.firestoreDatabaseId)
+    : getFirestore(app)
+  if (language) auth.languageCode = language
+
+  const ready = setPersistence(auth,browserLocalPersistence).catch(()=>console.warn('Local persistence unavailable')).then(()=>auth.authStateReady())
+  const handleFirestoreError = makeFirestoreErrorHandler(auth)
+  function identity(){
+    return auth.currentUser?.uid || ''
+  }
+  if (typeof cb === 'function') onAuthStateChanged(auth, cb)
+  const logoutKey = 'japLogout:'+config.projectId
+  const onLogout = event => {
+    if (event.key===logoutKey && event.newValue && identity()) {
+      sessionStorage.removeItem('japTransfer')
+      signOut(auth).catch(()=>console.warn('Session cleanup failed'))
+    }
+  }
+  window.addEventListener('storage',onLogout)
+  async function leave() {
+    clearRecaptcha()
+    await signOut(auth)
+    sessionStorage.removeItem('japTransfer')
+    localStorage.setItem(logoutKey, crypto.randomUUID())
+  }
+
+  let activeRecaptcha = null
+
+  function clearRecaptcha() {
+    if (activeRecaptcha) {
+      try {
+        activeRecaptcha.clear()
+      } catch {}
+      activeRecaptcha = null
+    }
+  }
+
+  function setupRecaptcha(containerEl) {
+    clearRecaptcha()
+    activeRecaptcha = new RecaptchaVerifier(auth, containerEl, { size: 'invisible' })
+    return activeRecaptcha
+  }
+
+  let sendingOtp = false
+
+  async function sendPhoneOtp(phone10, containerEl) {
+    if (sendingOtp) {
+      const e = new Error('OTP send already in progress')
+      e.code = 'auth/too-many-requests'
+      throw e
+    }
+    const clean = normalizePhone10(phone10)
+    if (!clean) {
+      const e = new Error('Invalid phone')
+      e.code = 'auth/invalid-phone-number'
+      throw e
+    }
+    sendingOtp = true
+    try {
+      const verifier = setupRecaptcha(containerEl)
+      if (auth.currentUser?.isAnonymous) {
+        await window.flushGuest?.()
+        const ticket = crypto.randomUUID()
+        await profile('ticket', { ticket, destination: '+91' + clean })
+        sessionStorage.japTransfer = ticket
+      }
+      return await signInWithPhoneNumber(auth, '+91' + clean, verifier)
+    } finally {
+      clearRecaptcha()
+      sendingOtp = false
+    }
+  }
+
+  async function linkPhoneOtp(phone10, containerEl) {
+    const clean = normalizePhone10(phone10)
+    if (!clean) {
+      const e = new Error('Invalid phone')
+      e.code = 'auth/invalid-phone-number'
+      throw e
+    }
+    if (!auth.currentUser) throw new Error('No anonymous session')
+    const verifier = setupRecaptcha(containerEl)
+    return linkWithPhoneNumber(auth.currentUser, '+91' + clean, verifier)
+  }
+
+  async function confirmPhoneOtp(confirmationResult, code) {
+    const cleanCode = String(code || '').replace(/\D/g, '')
+    if (cleanCode.length !== 6) {
+      const e = new Error('Invalid code')
+      e.code = 'auth/invalid-verification-code'
+      throw e
+    }
+    return confirmationResult.confirm(cleanCode)
+  }
+
+  async function signInAnonFirebase() {
+    await ready
+    if(auth.currentUser?.isAnonymous)return {user:auth.currentUser}
+    return signInAnonymously(auth)
+  }
+
+  async function readGlobals() {
+    const path = 'counters/global'
+    try {
+      const snap = await getDoc(doc(db, 'counters', 'global'))
+      const data = snap.exists() ? snap.data() : {}
+      return {
+        event: Number.isSafeInteger(data.eventTotal) ? data.eventTotal : 0,
+        practice: Number.isSafeInteger(data.practiceTotal) ? data.practiceTotal : 0,
+        now: Date.now(),
+      }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.GET, path)
+    }
+  }
+
+  function subscribeGlobals(onData, onErr) {
+    const path = 'counters/global'
+    return onSnapshot(
+      doc(db, 'counters', 'global'),
+      snap => {
+        const data = snap.exists() ? snap.data() : {}
+        onData({
+          event: Number.isSafeInteger(data.eventTotal) ? data.eventTotal : 0,
+          practice: Number.isSafeInteger(data.practiceTotal) ? data.practiceTotal : 0,
+          now: Date.now(),
+        })
+      },
+      err => {
+        if (onErr) onErr(err)
+        else handleFirestoreError(err, OperationType.GET, path)
+      }
+    )
+  }
+
+  async function loadMemberDays(memberId) {
+    const path = `japMembers/${memberId}/days`
+    try {
+      const q = query(collection(db, 'japMembers', memberId, 'days'), where('memberId', '==', memberId), limit(365))
+      const snap = await getDocs(q)
+      const days = {}
+      const acks = {}
+      snap.forEach(d => {
+        const row = d.data()
+        const cnt = Number.isSafeInteger(row.count) ? row.count : 0
+        days[d.id] = cnt
+        acks[d.id] = cnt
+      })
+      return { days, acks }
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, path)
+    }
+  }
+
+  async function profile(op, fields = {}, refreshed = false) {
+    const u = auth.currentUser
+    if (!u) throw Error('Signed out')
+    const token = await u.getIdToken(refreshed)
+    if (u.uid !== identity()) throw Error('Session changed')
+    const controller = new AbortController()
+    const timeout = setTimeout(()=>controller.abort(),15000)
+    try {
+    const result = await fetch('/api/profile', {
+      signal:controller.signal,
+      method: 'POST',
+      cache: 'no-store',
+      headers: {
+        Authorization: 'Bearer ' + token,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ ...fields, op, device: localStorage.jaiDevice }),
+    })
+    if (u.uid !== identity()) throw Error('Session changed')
+    const data = await result.json().catch(()=>null)
+    if (u.uid !== identity()) throw Error('Session changed')
+    if (result.status === 401 && data?.error==='session_invalid') {
+      if (!refreshed) return profile(op, fields, true)
+      await signOut(auth)
+    }
+    if (!result.ok || !data || (!data.uid && !(data.needsName && op==='restore'))) {
+      throw Object.assign(Error('Profile unavailable'), { status: result.status, code:'profile/request' })
+    }
+    if (data.uid && data.uid !== u.uid) throw Error('Profile mismatch')
+    if (data.uid && !data.guest && ['join', 'restore'].includes(op)) {
+      sessionStorage.removeItem('japTransfer')
+    }
+    return data
+    } finally {clearTimeout(timeout)}
+  }
+
+  async function getMember(id) {
+    if (identity() !== id) throw Error('Profile mismatch')
+    return profile('restore', { ticket: sessionStorage.japTransfer })
+  }
+
+  async function upsertMember({ name, phone }) {
+    await ready
+    if (!phone && !auth.currentUser) await signInAnonFirebase()
+    if (phone && normalizePhone10(auth.currentUser?.phoneNumber) !== normalizePhone10(phone)) {
+      throw Error('Phone mismatch')
+    }
+    const result = await profile('join', {
+      name: name?.trim(),
+      ticket: sessionStorage.japTransfer,
+    })
+    if (!result.uid) throw Error('Valid name required')
+    return result
+  }
+
+  async function recordMemberCount(id, d, upto) {
+    if (id !== identity()) throw Error('Profile mismatch')
+    return profile('count', { day: d, upto })
+  }
+
+  async function recheck(container) {
+    const u = auth.currentUser
+    if (!u?.phoneNumber) throw Error('Phone required')
+    if(sendingOtp) throw Object.assign(Error('Busy'),{code:'auth/too-many-requests'})
+    sendingOtp=true
+    try {return await reauthenticateWithPhoneNumber(u, u.phoneNumber, setupRecaptcha(container))}
+    finally {clearRecaptcha();sendingOtp=false}
+  }
+
+  const updateMemberName = async () => {
+    throw Error('Reauthentication required')
+  }
+
+  const deleteGuestMember = async () => {
+    throw Error('History is protected')
+  }
+
+  async function getPublicLeaderboard(period = 'all', maxItems = 10) {
+    try {
+      const field = period === 'today' ? 'todayJap' : 'totalJap'
+      const snap = await getDocs(
+        query(collection(db, 'publicRanks'),
+          ...(period==='today' ? [where('day','==',new Date(Date.now()+19800000).toISOString().slice(0,10))] : []),
+          orderBy(field, 'desc'), limit(Math.min(50,maxItems)))
+      )
+      const rows = []
+      snap.forEach(d => {
+        const x = d.data()
+        if (x.consent !== true) return
+        rows.push({
+          id: d.id,
+          displayName: cleanName(x.displayName, 'राम भक्त'),
+          totalJap: Number(x.totalJap || 0),
+          completedMalas: Number(x.completedMalas || Math.floor(Number(x.totalJap || 0) / 108)),
+          todayJap: Number(x.todayJap || 0),
+          day: String(x.day || ''),
+          verified: !!x.verified,
+        })
+      })
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function saveCertificateRecord({ certId, displayName, totalJap, completedMalas, milestoneMalas, issuedDate, verified = false }) {
+    if (!certId || !/^RNJ-[A-Z0-9-]{8,40}$/.test(certId)) throw new Error('Invalid certId')
+    const ref = doc(db, 'certificates', certId)
+    await setDoc(ref, {
+      certId,
+      displayName: cleanName(displayName, 'राम भक्त'),
+      totalJap: Math.max(0, Math.floor(Number(totalJap || 0))),
+      completedMalas: Math.max(0, Math.floor(Number(completedMalas || 0))),
+      milestoneMalas: Math.max(1, Math.floor(Number(milestoneMalas || 1))),
+      issuedDate: String(issuedDate || ''),
+      verified: !!verified,
+      status: 'valid',
+      createdAt: serverTimestamp(),
+    })
+  }
+
+  async function getCertificateById(certId) {
+    if (!certId || !/^RNJ-[A-Z0-9-]{8,40}$/.test(certId)) return null
+    const snap = await getDoc(doc(db, 'certificates', certId))
+    if (!snap.exists()) return null
+    return snap.data()
+  }
+
+  async function listAllCertificates() {
+    const snap = await getDocs(query(collection(db, 'certificates'), limit(500)))
+    const rows = []
+    snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+    rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
+    return rows
+  }
+
+  async function revokeCertificate(certId) {
+    if (!certId) return
+    await updateDoc(doc(db, 'certificates', certId), { status: 'revoked' })
+  }
+
+  async function recordActivityMilestone({ displayName, milestoneMalas, day }) {
+    if (!displayName || !milestoneMalas) return
+    try {
+      await addDoc(collection(db, 'activityFeed'), {
+        displayName: cleanName(displayName, 'राम भक्त'),
+        milestoneMalas: Math.max(1, Math.floor(Number(milestoneMalas))),
+        day: String(day || ''),
+        createdAt: serverTimestamp(),
+      })
+    } catch {}
+  }
+
+  async function getRecentActivity(maxItems = 8) {
+    try {
+      const snap = await getDocs(query(collection(db, 'activityFeed'), orderBy('createdAt', 'desc'), limit(maxItems)))
+      const rows = []
+      snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function sendPresenceHeartbeat(sessionId, page = 'jap') {
+    if (!sessionId || !/^[a-zA-Z0-9_-]{8,48}$/.test(sessionId)) return
+    try {
+      await setDoc(doc(db, 'presence', sessionId), {
+        sessionId,
+        page: String(page).slice(0, 16),
+        lastSeenMs: Date.now(),
+        updatedAt: serverTimestamp(),
+      })
+    } catch {}
+  }
+
+  async function countRecentPresence(windowMs = 120000) {
+    try {
+      const cutoff = Date.now() - windowMs
+      const snap = await getDocs(query(collection(db, 'presence'), where('lastSeenMs', '>=', cutoff), limit(500)))
+      return snap.size
+    } catch {
+      return null
+    }
+  }
+
+  async function listAnnouncements() {
+    try {
+      const snap = await getDocs(query(collection(db, 'announcements'), limit(30)))
+      const rows = []
+      snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+      rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function createAnnouncement({ title, body }) {
+    return addDoc(collection(db, 'announcements'), {
+      title: String(title || '').trim().slice(0, 120),
+      body: String(body || '').trim().slice(0, 500),
+      active: true,
+      createdAt: serverTimestamp(),
+    })
+  }
+
+  async function deleteAnnouncement(id) {
+    if (!id) return
+    await deleteDoc(doc(db, 'announcements', id))
+  }
+
+  async function listAllMembers() {
+    const path = 'japMembers'
+    try {
+      const snap = await getDocs(query(collection(db, 'japMembers'), limit(1000)))
+      const rows = []
+      snap.forEach(item => {
+        const d = item.data()
+        const totalJap = Number(d.totalJap || 0)
+        rows.push({
+          memberId: d.memberId || item.id,
+          name: d.name || '',
+          phone: d.phone || '',
+          isGuest: !!d.isGuest,
+          totalJap,
+          eventJap: Number(d.eventJap || 0),
+          practiceJap: Number(d.practiceJap || 0),
+          completedMalas: Number(d.completedMalas ?? Math.floor(totalJap / 108)),
+          updatedAtMs: timestampToMs(d.updatedAt),
+        })
+      })
+      rows.sort((a, b) => b.totalJap - a.totalJap || b.updatedAtMs - a.updatedAtMs)
+      return rows
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, path)
+    }
+  }
+
+  async function listAllRegistrations() {
+    const path = 'registrations'
+    try {
+      const snap = await getDocs(query(collection(db, 'registrations'), limit(1000)))
+      const rows = []
+      snap.forEach(item => {
+        const d = item.data()
+        rows.push({
+          id: item.id,
+          kind: d.kind || 'kalash',
+          full_name: d.fullName || '',
+          phone: d.phone || '',
+          members: Number(d.members || 1),
+          role: d.role || '',
+          area: d.area || '',
+          notes: d.notes || '',
+          status: d.status || 'pending',
+          createdAtMs: timestampToMs(d.createdAt),
+        })
+      })
+      rows.sort((a, b) => b.createdAtMs - a.createdAtMs)
+      return rows
+    } catch (err) {
+      handleFirestoreError(err, OperationType.LIST, path)
+    }
+  }
+
+  async function updateRegistrationStatus(regId, nextStatus) {
+    if (!regId || !['pending', 'confirmed', 'cancelled'].includes(nextStatus)) return
+    const path = `registrations/${regId}`
+    try {
+      await updateDoc(doc(db, 'registrations', regId), { status: nextStatus })
+    } catch (err) {
+      handleFirestoreError(err, OperationType.UPDATE, path)
+    }
+  }
+
+  async function appendAuditLog(action, detail = '') {
+    try {
+      await addDoc(collection(db, 'auditLogs'), {
+        action: String(action || '').slice(0, 80),
+        detail: String(detail || '').slice(0, 240),
+        actorEmail: String(auth.currentUser?.email || ''),
+        createdAt: serverTimestamp(),
+      })
+    } catch {}
+  }
+
+  async function listAuditLogs(maxItems = 50) {
+    try {
+      const snap = await getDocs(query(collection(db, 'auditLogs'), orderBy('createdAt', 'desc'), limit(maxItems)))
+      const rows = []
+      snap.forEach(d => rows.push({ id: d.id, ...d.data(), createdAtMs: timestampToMs(d.data().createdAt) }))
+      return rows
+    } catch {
+      return []
+    }
+  }
+
+  async function signInGoogle() {
+    const provider = new GoogleAuthProvider()
+    provider.setCustomParameters({ prompt: 'select_account' })
+    return signInWithPopup(auth, provider)
+  }
+
+  return {
+    signInGoogle, ready, identity,
+    leave,
+    clear: () => {},
+    currentUser: () => auth.currentUser,
+    hasFirestore: true,
+    sendPhoneOtp,
+    linkPhoneOtp,
+    confirmPhoneOtp,
+    signInAnonFirebase,
+    clearRecaptcha,
+    mapAuthError,
+    readGlobals,
+    subscribeGlobals,
+    profile,
+    recheck,
+    getMember,
+    upsertMember,
+    updateMemberName,
+    recordMemberCount,
+    deleteGuestMember,
+    getPublicLeaderboard,
+    recordActivityMilestone,
+    getRecentActivity,
+    saveCertificateRecord,
+    getCertificateById,
+    listAllCertificates,
+    revokeCertificate,
+    sendPresenceHeartbeat,
+    countRecentPresence,
+    listAnnouncements,
+    createAnnouncement,
+    deleteAnnouncement,
+    listAllMembers,
+    listAllRegistrations,
+    updateRegistrationStatus,
+    appendAuditLog,
+    listAuditLogs,
+  }
+}

@@ -1,7 +1,6 @@
 import {randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
-process.env.FIREBASE_WEB_CONFIG='{"projectId":"local-qa"}'
 if(!process.env.DATABASE_URL?.includes('@127.0.0.1:25432/'))throw Error('isolated local test db required')
 const {pool,today}=await import('./data.mjs')
 await pool.query(readFileSync('schema.sql','utf8'))

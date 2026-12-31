@@ -1,0 +1,18 @@
+<!doctype html><html lang="hi" translate="no"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="theme-color" content="#30091a">
+<title>Restricted Access · जय ॐ सेवा संस्था</title><link rel="stylesheet" href="admin.css"><link rel="icon" href="lotus.svg">
+<script defer src="qr.js"></script><script type="module" src="admin.js"></script></head>
+<body><header><a href="/" id="home">← Home</a><strong>जय ॐ सेवा संस्था</strong><select aria-label="Language" id="lang"><option value="hi">हिन्दी</option><option value="mr">मराठी</option><option value="en">EN</option></select><button hidden id="logout">Logout</button></header>
+<main id="gate"><section class="login">
+<svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="40" cy="40" r="38"/><path d="M40 63S9 49 24 20Q40 18 40 13Q40 18 56 20Q68 49 40 63Z"/><rect x="32" y="34" width="16" height="13" rx="3"/><path d="M35 34V30a5 5 0 0 1 10 0V34M40 39v4"/></svg>
+<small>RAMKATHA &nbsp; / &nbsp; 2027</small><h1>Restricted Access</h1>
+<p id="intro">सिर्फ आयोजकों के लिए</p>
+<button id="login" class="primary" disabled>Google से लॉग इन करें</button>
+<form id="factor" hidden><div id="setup"></div>
+<label for="code" id="codeLabel">Google Authenticator</label>
+<input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+<button class="primary" id="verify">Verify</button><button type="button" id="cancel">Cancel</button></form>
+<p id="notice" role="status"></p></section></main>
+<div hidden id="desk"><nav id="nav"></nav><main id="content"><div class="line"><h1 id="title"></h1><button id="refresh">↻ Refresh</button></div><small id="stamp"></small><p id="note" role="status"></p><div id="view"></div></main></div>
+<noscript>JavaScript is required.</noscript></body></html>

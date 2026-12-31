@@ -372,35 +372,47 @@
 
     if ($('#sd-request')) {
       $('#sd-request').onclick = async () => {
+        const left=window.japPlatform.getOtpResendRemainingSec()
+        if(left)return note(copy('फिर कोशिश करें','पुन्हा प्रयत्न करा','Retry in')+' · '+left+'s')
+        const request=$('#sd-request')
+        const uid=auth.identity()
         const review = $('#sd-review').checked
         const name = $('#sd-name').value.trim()
         if (!review && name.length < 2) {
           return note(copy('सही पूरा नाम लिखें', 'योग्य पूर्ण नाव लिहा', 'Enter your corrected full name'))
         }
         try {
+          request.disabled=true
           const challenge = await auth.recheck($('#sd-captcha'))
+          window.japPlatform.startOtpResendCooldown()
+          if(!request.isConnected || uid!==auth.identity())return
+          let confirmed=false
           $('#sd-confirm').innerHTML =
             `<input autocomplete="one-time-code" inputmode="numeric" placeholder="6-digit OTP" maxlength="6">` +
             `<button type="button" style="width:100%;margin-top:8px;min-height:42px">${copy('पुष्टि करें', 'पुष्टी करा', 'Confirm')}</button>`
           $('#sd-confirm button').onclick = async () => {
+            const submit=$('#sd-confirm button')
             try {
+              submit.disabled=true
               const input = $('#sd-confirm input')
               const value = input.value
               input.value = ''
-              await challenge.confirm(value)
+              if(!confirmed){await challenge.confirm(value);confirmed=true}
+              if(uid!==auth.identity() || !submit.isConnected)return
               await auth.currentUser().getIdToken(true)
               const updated = await auth.profile('correct', { name, requestPhoneReview: review })
+              if(uid!==auth.identity() || !submit.isConnected)return
               person = updated
               await window.cacheJapProfile?.(updated)
               if (review) note(copy('समीक्षा अनुरोध भेजा गया।', 'विनंती पाठवली.', 'Review request submitted.'))
               else openSadhana(targetMonth, false)
             } catch {
-              fail()
-            }
+              if(submit.isConnected)fail()
+            } finally {submit.disabled=false}
           }
         } catch {
-          fail()
-        }
+          if(request.isConnected)fail()
+        } finally {request.disabled=false}
       }
     }
   }

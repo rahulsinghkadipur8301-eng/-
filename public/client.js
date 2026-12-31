@@ -18,9 +18,9 @@ let sound = false
 
 let error = ''
 let apiMode = 'auto'
-let unsubGlobals = null
+let unsubGlobals = null, lastGlobal = 0, nextFlush
 
-const device = localStorage.jaiDevice || crypto.randomUUID()
+const device = /^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(localStorage.jaiDevice||'') ? localStorage.jaiDevice : crypto.randomUUID()
 localStorage.jaiDevice = device
 
 const getOrCreateGuestId = () => {
@@ -52,7 +52,7 @@ const read = () => {
 let restoring = !local && !led
 let restoreFailed = false
 let changes = Promise.resolve()
-let currentProfileLoad = null
+let currentProfileLoad = null, loadingUid = ''
 const storeKey = uid => uid + ':' + device
 
 function idb(uid, update) {
@@ -129,9 +129,9 @@ function askNameInApp() {
 }
 
 async function adopt(mem) {
-  if (!mem?.uid || auth?.identity() !== mem.uid) return
+  if (local || !mem?.uid || auth?.identity() !== mem.uid) return
   const row = await idb(mem.uid).catch(() => null)
-  if (auth.identity() !== mem.uid) return
+  if (local || auth.identity() !== mem.uid) return
   memberId = mem.uid
   if (row?.profile?.totalJap > mem.totalJap) mem = row.profile
   person = mem
@@ -161,13 +161,14 @@ async function adopt(mem) {
       localStorage.removeItem(oldKey)
     } catch {}
   }
-  if (auth.identity() !== mem.uid) return
+  if (local || auth.identity() !== mem.uid) return
   for (const [k, n] of Object.entries(row?.queue || {})) q[k] = Math.max(q[k] || 0, n)
   localStorage.setItem(cache(), JSON.stringify(q))
   localStorage.jaiMemberId = memberId
   const pref = mem.prefs || {}
   localStorage.removeItem('jaiMemberPhone')
   localStorage.removeItem('jaiMemberName')
+  localStorage.setItem('jaiConsent:'+memberId, pref.rank && !mem.guest ? '1':'0')
   if (pref.goal) localStorage.setItem('sankalp-daily-v1:' + cache(), String(pref.goal))
   if (typeof pref.vibration === 'boolean') localStorage.setItem('jaiVibeEnabled', pref.vibration ? '1' : '0')
   if (pref.sankalp) {
@@ -190,6 +191,7 @@ window.saveJapPrefs = async prefs => {
     const res = await auth.profile('settings', { prefs })
     if (uid !== memberId || !person) return false
     person.prefs = res.prefs
+    localStorage.setItem('jaiConsent:'+uid,res.prefs?.rank && !person.guest ? '1':'0')
     await cacheProfile(person)
     return true
   } catch {
@@ -213,26 +215,29 @@ window.flushGuest = async () => {
 
 async function restoreUser() {
   if (!auth?.identity() || local || led) return
-  if (currentProfileLoad) return currentProfileLoad
   const uid = auth.identity()
+  if (currentProfileLoad && uid===loadingUid) return currentProfileLoad
+  loadingUid = uid
   restoring = true
   currentProfileLoad = (async () => {
     try {
+      if (!navigator.onLine) throw Error('offline')
       let mem = await auth.getMember(uid)
+      if (uid!==auth.identity() || local) return
       if (mem?.needsName) {
         const name = await askNameInApp()
-        if (!name) throw Error('Name required')
+        if (!name || uid!==auth.identity() || local) throw Error('Name required')
         mem = await auth.profile('join', { name, ticket: sessionStorage.japTransfer })
       }
       if (!mem?.uid) throw Error('Profile unavailable')
       await adopt(mem)
     } catch {
+      if (uid!==auth.identity() || local) return
       const saved = await idb(uid).catch(() => null)
       if (!navigator.onLine && saved?.profile && uid === auth.identity()) await adopt(saved.profile)
       else restoreFailed = !!auth.identity()
     } finally {
-      restoring = false
-      currentProfileLoad = null
+      if (loadingUid===uid) {restoring = false; currentProfileLoad = null}
       paint()
     }
   })()
@@ -627,10 +632,9 @@ function registration() {
       clockOffset: offset,
       soundEnabled: sound,
       onAnon: () => joinAnonymously($('#pfOtpErr')),
+      prepare: adopt,
       onJoined: mem => {
-        memberId = mem.memberId
-        person = mem
-        if (!local) localStorage.setItem('jaiMemberId', memberId)
+        if (memberId !== mem.uid || auth?.identity() !== mem.uid) return
         apiMode = 'firestore'
         $('dialog')?.close()
         paint()
@@ -655,6 +659,10 @@ function enter() {
     '</div>' +
     '<p id="warn" role="status"></p>'
   )
+  if (!local && auth?.currentUser()?.phoneNumber && !person) {
+    $('#member').textContent = t('प्रोफ़ाइल फिर से लोड करें','प्रोफाइल पुन्हा लोड करा','Retry profile sync')
+    $('#guest').hidden=true
+  }
   const warnEl = $('#warn')
   const warn = () => {
     if (warnEl) warnEl.textContent = t('कनेक्शन नहीं हुआ। फिर कोशिश करें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
@@ -676,7 +684,16 @@ function enter() {
     warnEl.after(retry)
   }
   if ($('#member')) {
-    $('#member').onclick = () => registration()
+    $('#member').onclick = async () => {
+      if (!auth?.currentUser()?.phoneNumber || person) return registration()
+      const btn = $('#member')
+      btn.disabled=true
+      warnEl.textContent=t('प्रोफ़ाइल लोड हो रही है…','प्रोफाइल लोड होत आहे…','Loading profile…')
+      await restoreUser()
+      if (person && auth.identity()===person.uid) $('dialog')?.close()
+      else if (btn.isConnected && auth.identity()) {btn.disabled=false;warn()}
+      else if (!$('dialog')?.open || btn.isConnected) enter()
+    }
   }
   if ($('#guest')) {
     $('#guest').onclick = async () => {
@@ -689,6 +706,7 @@ function enter() {
   if ($('#practice')) {
     $('#practice').onclick = () => {
       local = true
+      unsubGlobals?.();unsubGlobals=null
       person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
       $('dialog')?.close()
       paint()
@@ -698,16 +716,16 @@ function enter() {
 }
 
 async function runSyncLocked() {
-  if (local || busy || document.hidden || Date.now() < (sync.retry || 0)) return
+  if (local || busy || !navigator.onLine || document.hidden || Date.now() < (sync.retry || 0)) return
   busy = true
   try {
     if (auth?.hasFirestore) {
       apiMode = 'firestore'
-      const result = await auth.readGlobals()
-      if (local) return
-      shared = result
-      offset = shared.now - Date.now()
-      online = true
+      // Never block queued counts on the global counter.
+      if (!unsubGlobals && Date.now()-lastGlobal>30000) {
+        lastGlobal=Date.now()
+        auth.readGlobals().then(data=>{if(!local && data){shared=data; online=true; paint()}}).catch(()=>{})
+      }
       if (person && memberId && !local) {
         const queue = read()
         const yesterdayIST = new Date(Date.now() + offset + 19800000 - 86400000).toISOString().slice(0, 10)
@@ -719,20 +737,12 @@ async function runSyncLocked() {
           const updated = await auth.recordMemberCount(memberId, d, upto)
           if (updated && person && updated.memberId===memberId) {
             const prevMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
+            online=true
             person = updated
             cacheProfile(person)
             const nextMalas = Number(person.completedMalas || Math.floor(Number(person.totalJap || 0) / 108))
-            if (window.japPlatform?.getLeaderboardConsent?.() && auth.upsertLeaderboardEntry) {
-              auth.upsertLeaderboardEntry(memberId, {
-                displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
-                totalJap: Number(person.totalJap || 0),
-                todayJap: Number(person.days?.[d] || 0),
-                day: d,
-                verified: !person.guest,
-                consent: true,
-              }).catch(() => {})
-            }
-            if (window.japPlatform?.getLeaderboardConsent?.() && nextMalas > prevMalas && auth.recordActivityMilestone && (nextMalas === 1 || nextMalas % 11 === 0 || nextMalas % 108 === 0)) {
+            // The profile transaction is the only writer of publicRanks.
+            if (!person.guest && person.prefs?.rank && nextMalas > prevMalas && auth.recordActivityMilestone && (nextMalas === 1 || nextMalas % 11 === 0 || nextMalas % 108 === 0)) {
               auth.recordActivityMilestone({
                 displayName: person.guest ? t('राम भक्त', 'राम भक्त', 'Ram Bhakt') : person.name,
                 milestoneMalas: nextMalas,
@@ -810,9 +820,10 @@ function count(evtOrX, maybeY) {
   if (memberId && !local) {
     const savedDay = d
     const savedVal = queue[d]
-    changes = changes.then(() => idb(memberId, row => { row.queue[savedDay] = savedVal })).catch(() => {})
+    const owner = memberId
+    changes = changes.then(() => idb(owner, row => { row.queue[savedDay] = savedVal })).catch(() => {})
   }
-  window.japPlatform?.idbPutDay?.(d, queue[d])
+  if (!memberId) window.japPlatform?.idbPutDay?.(d, queue[d])
   paint()
   spawnFloatingRam(fx, fy)
   if (nextSum > 0 && nextSum % 108 === 0) {
@@ -822,7 +833,7 @@ function count(evtOrX, maybeY) {
     navigator.vibrate?.(nextSum % 108 === 0 ? [28, 35, 45] : 10)
   }
   if (sound) ramVoice.play()
-  if (!local && online) sync()
+  if (!local && online && !nextFlush) nextFlush=setTimeout(()=>{nextFlush=null;sync()},1600)
 }
 
 // Tap button counts with button center coordinates
@@ -1174,6 +1185,7 @@ async function initializeJap() {
   try {
     const valid=c=>c?.apiKey && c?.appId && c?.projectId==='gen-lang-client-0902016057' && c?.firestoreDatabaseId==='ai-studio-b0448c73-0ffa-421e-baaf-f24d3b06a5c9'
     let c=await fetch('./firebase-applet-config.json',{cache:'no-store',signal:AbortSignal.timeout?.(6500)}).then(r=>r.ok?r.json():null).catch(()=>null)
+    if(!valid(c) && !navigator.onLine)c=(await import('./jap-auth.js')).offlineConfig
     if(!valid(c))c=await request('config')
     if(!valid(c))throw Error('Missing Firebase settings')
     if (c) {
@@ -1184,9 +1196,21 @@ async function initializeJap() {
       }
       if (c.apiKey && c.projectId) {
         const next=(await import('./jap-auth.js')).login(c,()=>{
+          if(auth && !local && !auth.identity()){
+            const previous=memberId
+            if(previous)idb(previous,row=>{delete row.profile}).catch(()=>{})
+            localStorage.removeItem('jaiMemberId')
+            localStorage.removeItem('jaiMemberPhone')
+            localStorage.removeItem('jaiMemberName')
+            sessionStorage.removeItem('japTransfer')
+            if($('#pfSync'))$('dialog')?.close()
+          }
+          if(auth && !local && auth.identity() && !$('#pfCode') && !$('#pfSync') && !$('#pfOtpForm') && memberId!==auth.identity()) {
+            queueMicrotask(()=>{if(!local && !person && auth.identity()) restoreUser()})
+          }
           if(auth && person && !local && memberId!==auth.identity()){
             memberId='';person=null;restoreFailed=false
-            localStorage.removeItem('jaiMemberId')
+            if (!auth.identity()) localStorage.removeItem('jaiMemberId')
             if(!auth.identity()||!$('#pfCode'))$('dialog')?.close()
             paint()
           }
@@ -1196,16 +1220,22 @@ async function initializeJap() {
         auth=next
         if (auth.hasFirestore) {
           apiMode = 'firestore'
-          if (unsubGlobals) unsubGlobals()
-          unsubGlobals = auth.subscribeGlobals(
-            data => {
-              shared = data
-              offset = shared.now - Date.now()
-              online = true
+          const watch=()=>{
+            if (document.hidden || local || unsubGlobals) return
+            unsubGlobals=auth.subscribeGlobals(data=>{
+              lastGlobal=Date.now()
+              shared=data
+              offset=shared.now-Date.now()
+              online=navigator.onLine
               paint()
-            },
-            () => {}
-          )
+            },()=>{unsubGlobals=null;lastGlobal=0})
+          }
+          const stop=()=>{unsubGlobals?.();unsubGlobals=null}
+          document.addEventListener('visibilitychange',()=>document.hidden?stop():watch())
+          window.addEventListener('pagehide',stop)
+          window.addEventListener('pageshow',watch)
+          window.addEventListener('online',watch)
+          watch()
           // Restore only the authenticated identity
           if (auth.identity() && !person) await restoreUser()
           sync.retry = 0
@@ -1221,14 +1251,15 @@ if (local && !led) person = { memberId:'', guest:true, name:guestName, phone:'',
 reconnect().finally(()=>{restoring=false;paint();sync()})
 addEventListener('online', async () => {
   await reconnect()
-  if (auth?.identity() && !local) await restoreUser()
+  if (auth?.identity() && !local && !$('dialog[open]')) await restoreUser()
 })
 if (!local) setInterval(() => { if (!document.hidden) reconnect() }, 30000)
 
+addEventListener('offline',()=>{online=false;paint()})
 addEventListener('storage', paint)
 addEventListener('online', sync)
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !local && auth?.identity() && !busy && !$('#pfCode')) restoreUser()
+  if (!document.hidden && !local && auth?.identity() && !busy && !$('dialog[open]')) restoreUser()
   sync()
 })
 paint()
@@ -1241,7 +1272,7 @@ if (!local && !led) {
     return id
   })()
   const beat = () => {
-    if (!document.hidden && auth?.sendPresenceHeartbeat) auth.sendPresenceHeartbeat(sessionKey, 'jap')
+    if (!local && !document.hidden && navigator.onLine && auth?.sendPresenceHeartbeat) auth.sendPresenceHeartbeat(sessionKey, 'jap')
   }
   setTimeout(beat, 2500)
   setInterval(beat, 60000)

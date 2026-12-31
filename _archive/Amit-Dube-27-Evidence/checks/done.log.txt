@@ -1,0 +1,65 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> react-example@0.0.0 build
+> esbuild auth.js --bundle --format=esm --minify --outfile=public/auth.js && node package-assets.cjs
+
+
+  public/auth.js  682.2kb
+
+⚡ Done in 433ms
+Generated cache: amit-dube-v20-e4c34f7aac5e
+verify passed 0 
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> react-example@0.0.0 lint
+> tsc --noEmit
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> react-example@0.0.0 test
+> node --test test-domain.mjs
+
+✔ IST date and phase boundary checks (2.210531ms)
+✔ validDay accepts only today and yesterday in IST (0.337389ms)
+✔ Mala progress handles 0, 1, 107, 108, 109, 216, 217 cleanly (1.789947ms)
+✔ 10 million goal preserves counts above target while capping visual bar (0.554013ms)
+✔ computeDailyHistory separates phases and computes cumulative rounds (13.810627ms)
+✔ Indian phone normalization and validation (0.982893ms)
+✔ Poster archival cutoff after 31 January 2027 IST (0.621299ms)
+✔ Validation helpers reject unsafe names, URLs, and device IDs (1.495849ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 304.890212
+HTTP route, /api/jap, assets & honest-unconfigured-env checks PASS
+Serverless import check without public/ directory PASS
+In-memory contribute() + contribute_guest() idempotency, replay, range & 1-crore boundary simulation PASS (not live Postgres)
+✔ isolated HTTP session, Firestore, SQL and write contracts (216.990484ms)
+✔ active owner, verified Google and pinned TOTP required (2.351584ms)
+✔ enrollment is temporary and cannot read private data (0.529117ms)
+✔ only last four digits survive (0.494983ms)
+✔ admin routes reject missing tokens even without SQL, flag defaults to locked (260.502396ms)
+✔ registration asks for name if missing, masks phone, and blocks duplicate phone owner (22.278844ms)
+✔ legacy japMembers recovery imports historical day counts once (1.044698ms)
+✔ device-scoped count sync is idempotent and supports second device (8.655607ms)
+✔ guest transfer ticket merges once into verified account (1.635849ms)
+✔ settings saves custom daily goal, vibration, language, sound, and public rank consent (1.116612ms)
+✔ profile name correction and phone review require fresh OTP within 5 min (5.406389ms)
+✔ computeAchievements unlocks all 7 thresholds accurately (0.314787ms)
+Profile service server_access setup-or-transport
+✔ Indian phone normalization, rejection, expiry language (2.705193ms)
+✔ verified endpoint requires bearer and revocation check; provider outages are not logouts (2.473451ms)
+✔ HTTP profile rejects unauthorized or malformed requests without caching (401.500595ms)
+✔ Docker copies server modules and production login has no emulator hooks (1.596095ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3212.015376

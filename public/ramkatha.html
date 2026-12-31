@@ -17,6 +17,8 @@
 <link rel="stylesheet" href="v17.css">
 <script src="language.js"></script>
 <link rel="stylesheet" href="darshan.css">
+<link rel="stylesheet" href="fit26.css"><script defer src="fit26.js"></script>
+<link rel="stylesheet" href="motion-utsav.css">
 </head>
 <body data-page="ramkatha">
 <main class="s-wrap">
@@ -155,22 +157,64 @@
     </section>
 
     <!-- Interactive Daily Schedule -->
-    <section class="s-card">
-      <h2 id="rkSchedH">दैनिक कार्यक्रम तालिका</h2>
+    <section class="s-card" id="rkScheduleCard">
+      <div class="rkx-head">
+        <div class="rkx-crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="17" rx="3"/><path d="M8 2v4M16 2v4M3 10h18M8 14h3M13 14h3M8 17.5h5"/>
+          </svg>
+        </div>
+        <div class="rkx-head-text">
+          <span class="rkx-kicker" id="rkSchedKicker">21–31 जनवरी 2027 · नालासोपारा पूर्व</span>
+          <h2 id="rkSchedH">दैनिक कार्यक्रम तालिका</h2>
+        </div>
+      </div>
       <div class="s-schedule-tabs" id="rkSchedTabs" role="tablist"></div>
       <div class="s-schedule-panel" id="rkSchedPanel" role="tabpanel"></div>
-      <p class="s-muted" id="rkTimingNote" style="margin-top:10px"></p>
+      <p class="rkx-timing-note" id="rkTimingNoteWrap">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+        </svg>
+        <span id="rkTimingNote"></span>
+      </p>
     </section>
 
     <!-- Directions, Rail, Parking & Accessibility (configurable, never fabricated) -->
-    <section class="s-card">
-      <h2 id="rkVenueH">स्थान, मार्ग, पार्किंग और सुविधाएँ</h2>
-      <ul class="s-list" id="rkVenueList"></ul>
-      <div class="s-btn-row" id="rkVenueActions"></div>
-      <div class="s-btn-row">
-        <a class="s-btn saffron" href="tel:+917769998917">+91 77699 98917</a>
-        <a class="s-btn saffron" href="tel:+918087926626">+91 80879 26626</a>
+    <section class="s-card" id="rkVenueCard">
+      <div class="rkx-head">
+        <div class="rkx-crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/>
+          </svg>
+        </div>
+        <div class="rkx-head-text">
+          <span class="rkx-kicker" id="rkVenueKicker">पता, मार्ग और सहायता</span>
+          <h2 id="rkVenueH">स्थान, मार्ग, पार्किंग और सुविधाएँ</h2>
+        </div>
       </div>
+      <ul class="rkx-venue-grid" id="rkVenueList"></ul>
+      <div class="s-btn-row" id="rkVenueActions"></div>
+      <div class="rkx-call-grid">
+        <div class="rkx-call-card">
+          <a class="rkx-call-link" href="tel:+917769998917">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.86.3 1.7.54 2.5a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.58-1.11a2 2 0 0 1 2.11-.45c.8.24 1.64.42 2.5.54A2 2 0 0 1 22 16.92z"/></svg>
+            <span>+91 77699 98917</span>
+          </a>
+          <button type="button" class="rkx-copy-btn" data-rkx-copy="+917769998917" aria-label="नंबर कॉपी करें +91 77699 98917">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+        <div class="rkx-call-card">
+          <a class="rkx-call-link" href="tel:+918087926626">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.86.3 1.7.54 2.5a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.58-1.11a2 2 0 0 1 2.11-.45c.8.24 1.64.42 2.5.54A2 2 0 0 1 22 16.92z"/></svg>
+            <span>+91 80879 26626</span>
+          </a>
+          <button type="button" class="rkx-copy-btn" data-rkx-copy="+918087926626" aria-label="नंबर कॉपी करें +91 80879 26626">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+      </div>
+      <p class="rkx-copy-toast" id="rkxCopyToast" role="status" aria-live="polite"></p>
     </section>
 
     <!-- Livestream & Recordings (strictly hidden unless configured) -->
@@ -182,17 +226,47 @@
     <!-- Registrations: Kalash Yatra & Volunteer -->
     <div class="s-two-col">
       <section class="s-card" id="kalash">
-        <h2 id="rkKalashH">कलश यात्रा रजिस्ट्रेशन</h2>
-        <p id="rkKalashP"></p>
+        <div class="rkx-head">
+          <div class="rkx-crest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M8 9h8M7 11c-2.5 2-2.5 7 1 9.5h8c3.5-2.5 3.5-7.5 1-9.5"/><path d="M12 3c2 1.5 2.5 3.5 0 6-2.5-2.5-2-4.5 0-6z"/><path d="M7.5 7.5 10 9M16.5 7.5 14 9"/>
+            </svg>
+          </div>
+          <div class="rkx-head-text">
+            <span class="rkx-kicker" id="rkKalashKicker">21 जनवरी 2027 · शाम 4:00 बजे</span>
+            <h2 id="rkKalashH">कलश यात्रा रजिस्ट्रेशन</h2>
+          </div>
+        </div>
+        <p class="rkx-sub" id="rkKalashP"></p>
         <form class="s-form" id="kalashForm">
-          <label><span id="kfNameL">पूरा नाम</span><input id="kfName" required maxlength="70" autocomplete="name"></label>
-          <label><span id="kfPhoneL">मोबाइल नंबर (+91)</span><input id="kfPhone" type="tel" required maxlength="17" inputmode="tel" autocomplete="tel"></label>
-          <label><span id="kfMembersL">परिवार के सदस्य</span>
-            <select id="kfMembers">
+          <label class="rkx-field">
+            <span class="rkx-field-label" id="kfNameL">पूरा नाम</span>
+            <input id="kfName" required maxlength="70" autocomplete="name" placeholder="जैसे: राजेश शर्मा">
+          </label>
+          <label class="rkx-field">
+            <span class="rkx-field-label" id="kfPhoneL">मोबाइल नंबर (+91)</span>
+            <div class="rkx-phone-wrap">
+              <span class="rkx-phone-prefix">+91</span>
+              <input id="kfPhone" type="tel" required maxlength="17" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">
+            </div>
+          </label>
+          <div class="rkx-field">
+            <span class="rkx-field-label" id="kfMembersL">परिवार के सदस्य</span>
+            <div class="rkx-stepper" id="kfStepper" role="group" aria-labelledby="kfMembersL">
+              <button type="button" class="rkx-step-btn is-on" data-val="1">1</button>
+              <button type="button" class="rkx-step-btn" data-val="2">2</button>
+              <button type="button" class="rkx-step-btn" data-val="3">3</button>
+              <button type="button" class="rkx-step-btn" data-val="4">4</button>
+              <button type="button" class="rkx-step-btn" data-val="5">5</button>
+            </div>
+            <select id="kfMembers" class="rkx-sr-select" aria-label="परिवार के सदस्य">
               <option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option>
             </select>
+          </div>
+          <label class="rkx-field">
+            <span class="rkx-field-label" id="kfAreaL">क्षेत्र / पता (वैकल्पिक)</span>
+            <input id="kfArea" maxlength="120" placeholder="जैसे: तुलिंज रोड, नालासोपारा पूर्व">
           </label>
-          <label><span id="kfAreaL">क्षेत्र / पता (वैकल्पिक)</span><input id="kfArea" maxlength="120"></label>
           <label class="s-check"><input id="kfConsent" type="checkbox" required><span id="kfConsentL">मेरा नाम और नंबर केवल आयोजकों द्वारा संपर्क के लिए सुरक्षित रखा जाए।</span></label>
           <button type="submit" class="s-btn saffron" id="kfSubmit">जुड़ें / भेजें</button>
           <div class="s-status" id="kfStatus" role="status"></div>
@@ -200,13 +274,34 @@
       </section>
 
       <section class="s-card" id="volunteer">
-        <h2 id="rkVolH">सेवा में जुड़ें (वॉलंटियर)</h2>
-        <p id="rkVolP"></p>
+        <div class="rkx-head">
+          <div class="rkx-crest" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-7-4.5-8.6-8.6A5.2 5.2 0 0 1 12 6.8a5.2 5.2 0 0 1 8.6 5.6C19 16.5 12 21 12 21z"/>
+            </svg>
+          </div>
+          <div class="rkx-head-text">
+            <span class="rkx-kicker" id="rkVolKicker">जय ॐ सेवा संस्था · निस्वार्थ सेवा</span>
+            <h2 id="rkVolH">सेवा में जुड़ें (वॉलंटियर)</h2>
+          </div>
+        </div>
+        <p class="rkx-sub" id="rkVolP"></p>
         <form class="s-form" id="volForm">
-          <label><span id="vfNameL">पूरा नाम</span><input id="vfName" required maxlength="70" autocomplete="name"></label>
-          <label><span id="vfPhoneL">मोबाइल नंबर (+91)</span><input id="vfPhone" type="tel" required maxlength="17" inputmode="tel" autocomplete="tel"></label>
-          <label><span id="vfRoleL">सेवा का क्षेत्र</span>
-            <select id="vfRole">
+          <label class="rkx-field">
+            <span class="rkx-field-label" id="vfNameL">पूरा नाम</span>
+            <input id="vfName" required maxlength="70" autocomplete="name" placeholder="जैसे: अमित वर्मा">
+          </label>
+          <label class="rkx-field">
+            <span class="rkx-field-label" id="vfPhoneL">मोबाइल नंबर (+91)</span>
+            <div class="rkx-phone-wrap">
+              <span class="rkx-phone-prefix">+91</span>
+              <input id="vfPhone" type="tel" required maxlength="17" inputmode="tel" autocomplete="tel" placeholder="98XXXXXXXX">
+            </div>
+          </label>
+          <div class="rkx-field">
+            <span class="rkx-field-label" id="vfRoleL">सेवा का काम</span>
+            <div class="rkx-role-grid" id="vfRoleGrid" role="group" aria-labelledby="vfRoleL"></div>
+            <select id="vfRole" class="rkx-sr-select" aria-label="सेवा का काम">
               <option value="general">सामान्य सेवा</option>
               <option value="crowd">भीड़ एवं मार्गदर्शन</option>
               <option value="prasad">महाप्रसाद सेवा</option>
@@ -214,8 +309,11 @@
               <option value="elder-care">वरिष्ठ नागरिक सहायता</option>
               <option value="tech">मीडिया / तकनीकी</option>
             </select>
+          </div>
+          <label class="rkx-field">
+            <span class="rkx-field-label" id="vfNotesL">उपलब्धता / टिप्पणी (वैकल्पिक)</span>
+            <input id="vfNotes" maxlength="300" placeholder="जैसे: शाम 4 से 8 बजे तक">
           </label>
-          <label><span id="vfNotesL">उपलब्धता / टिप्पणी (वैकल्पिक)</span><input id="vfNotes" maxlength="300"></label>
           <label class="s-check"><input id="vfConsent" type="checkbox" required><span id="vfConsentL">सेवा के लिए मेरी जानकारी टीम के साथ शेयर करने की मेरी सहमति है।</span></label>
           <button type="submit" class="s-btn" id="vfSubmit">सेवा के लिए भेजें</button>
           <div class="s-status" id="vfStatus" role="status"></div>
@@ -224,9 +322,23 @@
     </div>
 
     <!-- FAQ -->
-    <section class="s-card s-faq">
-      <h2 id="rkFaqH">अक्सर पूछे जाने वाले प्रश्न (FAQ)</h2>
+    <section class="s-card s-faq" id="rkFaqCard">
+      <div class="rkx-head">
+        <div class="rkx-crest" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.7 2.4c-.8.4-1.2 1-1.2 1.9M12 17h.01"/>
+          </svg>
+        </div>
+        <div class="rkx-head-text">
+          <span class="rkx-kicker" id="rkFaqKicker">श्रद्धालुओं के सामान्य सवाल</span>
+          <h2 id="rkFaqH">अक्सर पूछे जाने वाले प्रश्न (FAQ)</h2>
+        </div>
+      </div>
       <div id="rkFaqList"></div>
+      <div class="rkx-faq-help">
+        <span id="rkFaqHelpTxt">अन्य किसी जानकारी के लिए हमसे सीधे संपर्क करें।</span>
+        <a href="tel:+917769998917" id="rkFaqCallBtn">+91 77699 98917</a>
+      </div>
     </section>
   </div>
 </main>

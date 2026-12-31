@@ -1,0 +1,25 @@
+[ { server_version: '19.0' } ]
+Unique phone, second-device history, concurrent duplicate replay, phase isolation, IST boundaries PASS
+Seeded 9,999,999 -> 10,000,000 -> 10,000,001 PASS
+{
+  concurrency: 10,
+  requests: 1500,
+  errors: 0,
+  batchesPerSecond: 926,
+  p95ms: 31
+}
+{
+  concurrency: 50,
+  requests: 1500,
+  errors: 0,
+  batchesPerSecond: 1258,
+  p95ms: 69
+}
+{
+  concurrency: 100,
+  requests: 1500,
+  errors: 0,
+  batchesPerSecond: 776,
+  p95ms: 390
+}
+Aggregate after 4500 batches PASS

@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "node start.mjs",
     "start": "node start.mjs",
-    "build": "esbuild auth.js --bundle --format=esm --minify --outfile=public/auth.js && esbuild auth.js --bundle --format=esm --minify --outfile=public/jap-auth.js && node package-assets.cjs",
+    "build": "esbuild auth.js --bundle --format=esm --minify --outfile=public/auth.js && node package-assets.cjs",
     "test": "node --test test-domain.mjs",
     "test:db": "node test-db.mjs",
     "test:http": "node test-http.mjs",

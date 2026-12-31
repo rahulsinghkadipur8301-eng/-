@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="hi" translate="no" class="notranslate">
+<head>
+<meta charset="utf-8">
+<meta name="google" content="notranslate">
+<meta name="robots" content="notranslate">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>जनसेवा यात्रा | अमित ओमप्रकाश दुबे · जय ॐ सेवा संस्था</title>
+<meta name="description" content="नालासोपारा में अमित ओमप्रकाश दुबे और जय ॐ सेवा संस्था के जनसेवा कार्य।">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="lotus.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="common.css">
+<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="v17.css">
+<script src="language.js"></script>
+<link rel="stylesheet" href="darshan.css">
+</head>
+<body data-page="seva">
+<main class="s-wrap">
+  <section class="s-hero lx-hero">
+    <div class="rk-aurora" aria-hidden="true"></div>
+    <div class="rk-particles" id="lxParticles" aria-hidden="true"></div>
+    <span class="s-kicker" id="svKicker">नालासोपारा · जय ॐ सेवा संस्था</span>
+    <h1 id="svTitle">जनसेवा और सामाजिक सहभाग</h1>
+    <p id="svSub">अमित ओमप्रकाश दुबे और जय ॐ सेवा संस्था के प्रमाणित जनसेवा व आस्था से जुड़े कार्य।</p>
+    <div class="s-btn-row">
+      <a class="s-btn saffron" href="ramkatha.html" id="svKatha">श्री रामकथा 2027</a>
+      <a class="s-btn secondary" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/">Instagram @amitodube</a>
+    </div>
+  </section>
+
+  <section class="s-card">
+    <h2 id="svTlH">सेवा यात्रा</h2>
+    <div class="s-timeline" id="svTimeline"></div>
+  </section>
+
+  <section class="s-card">
+    <h2 id="svFollowH">संपर्क और ताज़ा झलकियाँ</h2>
+    <p id="svFollowP"></p>
+    <div class="s-btn-row">
+      <a class="s-btn" target="_blank" rel="noopener noreferrer" href="https://www.instagram.com/amitodube/">Instagram @amitodube</a>
+      <a class="s-btn secondary" href="gallery.html" id="svGal">फोटो गैलरी</a>
+    </div>
+  </section>
+</main>
+<script src="site-nav.js"></script>
+<script src="v17-ui.js"></script>
+<script>
+const svTitle = tr('जनसेवा और सामाजिक सहभाग', 'जनसेवा आणि सामाजिक सहभाग', 'Community Service Timeline')
+applyDocumentMeta(svTitle + ' | ' + title)
+document.getElementById('svKicker').textContent = tr('नालासोपारा · जय ॐ सेवा संस्था', 'नालासोपारा · जय ॐ सेवा संस्था', 'Nalasopara · Jai Om Seva Sanstha')
+document.getElementById('svTitle').textContent = svTitle
+document.getElementById('svSub').textContent = tr(
+  'अमित ओमप्रकाश दुबे और जय ॐ सेवा संस्था के जनसेवा व आस्था से जुड़े प्रमुख कार्य।',
+  'अमित ओमप्रकाश दुबे आणि जय ॐ सेवा संस्थेचे जनसेवा व श्रद्धेशी निगडित प्रमुख कार्य.',
+  'Verified community service and spiritual initiatives led with Jai Om Seva Sanstha in Nalasopara.'
+)
+document.getElementById('svKatha').textContent = tr('श्री रामकथा 2027', 'श्रीरामकथा 2027', 'Shri Ramkatha 2027')
+document.getElementById('svTlH').textContent = tr('सेवा यात्रा', 'सेवा प्रवास', 'Service timeline')
+document.getElementById('svFollowH').textContent = tr('संपर्क और ताज़ा झलकियाँ', 'संपर्क आणि ताज्या घडामोडी', 'Connect & Instagram')
+document.getElementById('svFollowP').textContent = tr(
+  'कार्यक्रमों और जनसेवा कार्यों के नए फोटो और अपडेट @amitodube Instagram पर शेयर किए जाते हैं।',
+  'कार्यक्रम व जनसेवा कार्यांची अद्यतने @amitodube या Instagram खात्यावर शेअर केली जातात.',
+  'Updates and community photos are shared on the official Instagram profile @amitodube.'
+)
+document.getElementById('svGal').textContent = tr('फोटो गैलरी', 'फोटो गॅलरी', 'View gallery')
+
+const items = [
+  {
+    date: tr('नालासोपारा पूर्व', 'नालासोपारा पूर्व', 'Nalasopara East'),
+    title: tr('तुंगारेश्वर महादेव भजन संध्या', 'तुंगारेश्वर महादेव भजन संध्या', 'Tungareshwar Mahadev Bhajan Sandhya'),
+    body: tr('श्रद्धालुओं के साथ आध्यात्मिक भजन संध्या एवं धार्मिक कार्यक्रमों में निरंतर सहभागिता।', 'भक्तांसह भजन संध्या व धार्मिक उपक्रमांमध्ये सातत्यपूर्ण सहभाग.', 'Devotional bhajan evenings and community gatherings at Tungareshwar Mahadev.'),
+  },
+  {
+    date: tr('वार्षिक लोकपर्व', 'वार्षिक लोकपर्व', 'Annual festival'),
+    title: tr('छठ पूजा में जनसहयोग', 'छठपूजेला जनसहकार्य', 'Chhath Puja community support'),
+    body: tr('छठ पर्व के अवसर पर श्रद्धालुओं की सुविधा और आयोजन समन्वय में सहयोग।', 'छठपूजेच्या निमित्ताने भाविकांच्या सोयीसाठी व आयोजनासाठी सहकार्य.', 'Community support and coordination for families celebrating Chhath Puja.'),
+  },
+  {
+    date: tr('दुबे इस्टेट, नालासोपारा', 'दुबे इस्टेट, नालासोपारा', 'Dube Estate, Nalasopara'),
+    title: tr('ऑटो एवं टैक्सी चालकों के लिए मराठी प्रशिक्षण सहयोग', 'रिक्षा व टॅक्सीचालकांसाठी मराठी प्रशिक्षण सहाय्य', 'Marathi training support for auto & taxi drivers'),
+    body: tr('स्थानीय संवाद और सम्मान के लिए दुबे इस्टेट में चालकों हेतु मराठी प्रशिक्षण कक्षाओं का समर्थन।', 'स्थानिक संवाद सुलभ व्हावा यासाठी रिक्षा व टॅक्सीचालकांच्या मराठी प्रशिक्षणाला मदत.', 'Support for practical Marathi language training classes for local auto and taxi drivers at Dube Estate.'),
+  },
+  {
+    date: tr('जनवरी 2027', 'जानेवारी 2027', 'January 2027'),
+    title: tr('श्री रामकथा 2027 और एक करोड़ राम नाम जप संकल्प', 'श्रीरामकथा 2027 व एक कोटी रामनाम जप संकल्प', 'Shri Ramkatha 2027 & One Crore Ram Naam Jap'),
+    body: tr('जय ॐ सेवा संस्था के साथ पूज्य श्री राजन जी महाराज के साथ नौ दिन की कथा और सभी का जप संकल्प।', 'जय ॐ सेवा संस्थेसह नऊ दिवसीय कथा व सर्वांचा रामनाम जप संकल्प.', 'Nine-day Shri Ramkatha with Pujya Shri Rajan Ji Maharaj and the collective Jap pledge.'),
+  },
+]
+const tl = document.getElementById('svTimeline')
+items.forEach(it => {
+  const row = document.createElement('div')
+  row.className = 's-tl-item'
+  const sm = document.createElement('small')
+  sm.textContent = it.date
+  const st = document.createElement('strong')
+  st.textContent = it.title
+  const p = document.createElement('p')
+  p.textContent = it.body
+  row.append(sm, st, p)
+  tl.append(row)
+})
+</script>
+</body>
+</html>

@@ -1,0 +1,3270 @@
+# AMIT DUBE — RAM NAAM JAP DIGITAL PLATFORM
+# COMPLETE PRODUCTION IMPLEMENTATION AND SYSTEM UPGRADE
+
+You are acting as a senior production engineering team consisting of:
+
+- Senior Full-Stack Developer
+- Firebase Authentication Engineer
+- Google Cloud Solutions Architect
+- Firestore Database Architect
+- Backend Security Engineer
+- PWA Specialist
+- Distributed Systems Engineer
+- Mobile UI/UX Engineer
+- Performance Optimisation Engineer
+- Quality Assurance Engineer
+- Vercel Deployment Specialist
+- Production Reliability Engineer
+
+You are working inside my EXISTING Amit Dube website and PWA project.
+
+PRODUCTION WEBSITE:
+
+https://amit-dube.vercel.app/
+
+PRIMARY TARGET:
+
+Ram Naam Jap — jap.html
+
+The objective is to upgrade the existing Ram Naam Jap feature into
+a complete, centralised, secure, scalable, production-ready devotional
+participation platform for the Ram Katha event.
+
+The collective target is:
+
+॥ एक करोड़ श्री राम नाम जाप ॥
+
+1,00,00,000 RAM NAAM JAP
+
+The platform must support verified devotees, anonymous devotees,
+personal Jap memory, Mala tracking, collective live progress,
+public rankings, secure administration, digital certificates,
+achievement sharing and live physical event displays.
+
+ACTUALLY IMPLEMENT THE COMPLETE FUNCTIONALITY IN THE EXISTING PROJECT.
+
+Do not simply generate an implementation plan.
+
+Do not provide placeholder components.
+
+Do not create a separate demonstration project.
+
+Do not stop after creating frontend mockups.
+
+Do not recreate the entire website.
+
+Inspect the existing implementation, modify the necessary files,
+connect the functionality, run available tests, fix errors and
+prepare a production-ready build.
+
+============================================================
+SECTION 01 — ABSOLUTE UI AND WEBSITE PRESERVATION
+============================================================
+
+THIS IS THE HIGHEST PRIORITY REQUIREMENT.
+
+THE EXISTING WEBSITE DESIGN MUST REMAIN UNCHANGED.
+
+Do not change:
+
+- Existing homepage
+- Existing hero section
+- Amit Dube photographs
+- Existing introduction
+- Existing BJP logo
+- Political information
+- Ram Katha information
+- Rajan Ji Maharaj photographs
+- Existing invitation graphics
+- Existing animated invitation
+- Existing image galleries
+- Background moving photo walls
+- Background motion
+- Existing Three.js animations
+- Existing devotional artwork
+- Existing colour palette
+- Existing typography
+- Existing fonts
+- Existing spacing
+- Existing alignment
+- Existing navigation
+- Existing bottom navigation
+- Existing mobile layouts
+- Existing desktop layouts
+- Existing responsive breakpoints
+- Existing header
+- Existing footer
+- Existing social media links
+- Existing favicon
+- Existing PWA application icon
+- Existing installation experience
+- Existing language selector
+- Existing translations
+- Existing Share QR functionality
+- Existing page transitions
+- Existing scroll behaviour
+- Existing database records
+- Existing collective Jap count
+- Existing personal Jap contributions
+
+Do not change the appearance of the current temple courtyard.
+
+Do not redesign the Mala ring.
+
+Do not replace the existing golden राम animations.
+
+Do not change the existing Mala completion celebration.
+
+Do not increase the length of the existing Jap screen unnecessarily.
+
+The new functionality must be integrated through:
+
+- Existing registration component
+- Existing buttons where suitable
+- Compact matching controls
+- Dismissible bottom sheets
+- Existing-style modals
+- Independent secondary pages
+- Separate admin route
+- Separate live event display route
+
+Only introduce minimal visible controls required to access new
+features.
+
+Where new controls are necessary, match the existing design language
+exactly.
+
+Do not introduce a generic SaaS dashboard appearance inside the
+devotional Jap experience.
+
+Do not introduce new visual elements on unrelated pages.
+
+Preserve the current spiritual, premium and immersive atmosphere.
+
+============================================================
+SECTION 02 — COMPLETE PROJECT AUDIT BEFORE MODIFICATION
+============================================================
+
+Before changing anything, inspect the existing project structure.
+
+Identify:
+
+- Frontend framework
+- Existing HTML files
+- jap.html
+- Existing JavaScript files
+- Existing TypeScript files
+- Existing stylesheets
+- Existing Firebase configuration
+- Existing Firebase SDK version
+- Existing Firebase application initialization
+- Existing Firestore collections
+- Existing Authentication implementation
+- Existing registration process
+- Anonymous Jap implementation
+- Collective Jap counter implementation
+- Personal Jap counter implementation
+- Existing Mala calculation logic
+- Current database listeners
+- Existing localStorage implementation
+- Existing IndexedDB implementation
+- Existing service worker
+- Existing PWA manifest
+- Existing backend routes
+- Existing Cloud Functions
+- Existing Vercel API functions
+- Existing Google Cloud configuration
+- Existing environment variables
+- Existing Firestore security rules
+- Existing Firestore indexes
+- Existing authentication dependencies
+- Existing deployment configuration
+- Existing content security policies
+
+Determine the actual application architecture before implementing
+the new functionality.
+
+Reuse the existing Firebase project.
+
+Reuse the existing Firebase application instance.
+
+Reuse existing legitimate collections and data where possible.
+
+Do not initialize duplicate Firebase applications.
+
+Do not mix incompatible SDK versions.
+
+Do not invent project IDs.
+
+Do not invent API credentials.
+
+Do not replace existing environment variables with placeholders.
+
+Do not create another Firebase project.
+
+Do not migrate to Supabase, Neon, MongoDB or another database.
+
+Do not change the frontend framework unnecessarily.
+
+Preserve the original recoverable project version before applying
+major changes.
+
+Create a backward-compatible database migration strategy.
+
+Never reset the production database.
+
+Never seed demonstration records into production.
+
+============================================================
+SECTION 03 — REQUIRED SYSTEM ARCHITECTURE
+============================================================
+
+Use the existing infrastructure wherever possible.
+
+Required architecture:
+
+FRONTEND:
+Existing website and installable PWA.
+
+HOSTING:
+Existing Vercel deployment.
+
+AUTHENTICATION:
+Firebase Authentication.
+
+REGISTERED LOGIN:
+Firebase Phone Authentication using SMS OTP.
+
+ANONYMOUS LOGIN:
+Firebase Anonymous Authentication.
+
+DATABASE:
+Existing Cloud Firestore.
+
+TRUSTED BACKEND:
+Existing supported backend architecture, using secure Vercel
+server functions or Firebase Cloud Functions where appropriate.
+
+REAL-TIME SYNCHRONISATION:
+Firestore listeners and efficiently aggregated public statistics.
+
+LOCAL PERSISTENCE:
+Firebase Authentication persistence and durable IndexedDB
+storage for pending Jap contributions where required.
+
+SECURITY:
+Firebase Authentication ID token verification, Firestore rules,
+trusted backend validation and role-based authorization.
+
+BILLING:
+Existing eligible Google Cloud billing account.
+
+Do not introduce unnecessary paid services.
+
+Do not introduce unnecessary dependencies.
+
+Do not create duplicate backend systems performing the same task.
+
+Choose the simplest reliable architecture compatible with the
+current project.
+
+All sensitive calculations, account migrations, administrative
+actions and validated collective counter updates must be protected
+by trusted backend logic.
+
+============================================================
+SECTION 04 — GOOGLE CLOUD CREDITS AND BILLING
+============================================================
+
+I currently have approximately ₹28,000 in Google Cloud promotional
+credits.
+
+I want the Firebase Phone Authentication and eligible Google Cloud
+infrastructure usage to utilize these existing credits wherever the
+credit program permits.
+
+Requirements:
+
+- Use the existing Firebase project.
+- Use the existing linked Google Cloud project.
+- Use Firebase Blaze billing where required.
+- Use the existing eligible billing account.
+- Do not create another billing account.
+- Do not subscribe to unrelated paid services.
+- Do not integrate external paid SMS providers.
+- Do not hardcode billing account credentials.
+- Do not attempt to implement billing credit selection in frontend code.
+
+Do not integrate:
+
+- Twilio
+- MSG91
+- Fast2SMS
+- Paid WhatsApp OTP APIs
+- Another SMS authentication provider
+
+Google Cloud promotional credits are managed through Cloud Billing.
+
+Do not assume my existing credits automatically cover every Firebase
+service.
+
+If billing configuration cannot be accessed from the project
+environment, complete all possible application code changes and
+provide exact remaining Google Cloud Console instructions.
+
+Identify:
+
+- Current Firebase project ID.
+- Required billing plan.
+- Required Firebase authentication providers.
+- Existing billing linkage where verifiable.
+- Promotional credit expiry verification.
+- Applicable promotional credit restrictions.
+- SMS billing verification.
+- Required SMS region configuration.
+- Required authorized domains.
+- Required production backend configuration.
+
+Do not claim that credits have been applied unless actual billing
+information verifies this.
+
+Minimize Firebase expenses throughout the implementation.
+
+============================================================
+SECTION 05 — TWO PARTICIPATION METHODS
+============================================================
+
+The platform must provide two independent participation methods.
+
+------------------------------------------------------------
+OPTION A — OTP VERIFIED DEVOTEE
+------------------------------------------------------------
+
+User provides:
+
+- Full name.
+- 10-digit Indian mobile number.
+- Firebase SMS OTP verification.
+
+After successful verification, provide:
+
+- Persistent authenticated identity.
+- Personal Jap history.
+- Personal Mala history.
+- Cross-device recovery.
+- Personal Sankalp.
+- Daily statistics.
+- Leaderboard eligibility.
+- Achievement certificates.
+- Personal dashboard.
+- Achievement sharing.
+- Previous contribution restoration.
+
+------------------------------------------------------------
+OPTION B — ANONYMOUS DEVOTEE
+------------------------------------------------------------
+
+User can immediately participate without:
+
+- Name.
+- Mobile number.
+- OTP.
+- Password.
+- Email address.
+- Google login.
+- Mandatory registration.
+
+Anonymous users must receive the complete existing devotional
+experience.
+
+They must be able to:
+
+- Perform Jap.
+- Complete Malas.
+- Experience all existing animations.
+- Contribute to the collective target.
+- Save progress on the same device.
+- Continue after refreshing the page.
+- Participate during temporary connectivity loss.
+- Upgrade to a verified account later.
+
+Do not make registration compulsory.
+
+Do not force an anonymous devotee to verify their mobile number
+after completing a specific number of Malas.
+
+Do not repeatedly interrupt anonymous participation with registration
+popups.
+
+Authentication failures must never unnecessarily block anonymous Jap.
+
+============================================================
+SECTION 06 — REAL FIREBASE SMS OTP AUTHENTICATION
+============================================================
+
+Implement official Firebase Phone Authentication.
+
+Use the Firebase SDK compatible with the existing application.
+
+Use the required equivalents of:
+
+- initializeApp
+- getApps
+- getApp
+- getAuth
+- onAuthStateChanged
+- setPersistence
+- browserLocalPersistence
+- RecaptchaVerifier
+- PhoneAuthProvider
+- signInWithPhoneNumber
+- signInWithCredential
+- signInAnonymously
+- linkWithCredential
+- linkWithPhoneNumber
+- signOut
+
+Use the appropriate methods for each authentication flow.
+
+Do not generate OTPs manually.
+
+Do not store OTP codes in Firestore.
+
+Do not store OTP codes in localStorage.
+
+Do not implement hardcoded OTP verification.
+
+Do not authenticate a person using only a name and mobile number.
+
+Do not create fake successful authentication responses.
+
+The verified Firebase identity must be the source of truth.
+
+Use Firebase UID as the primary account identifier.
+
+============================================================
+SECTION 07 — REGISTRATION AND MOBILE NUMBER VALIDATION
+============================================================
+
+Preserve the existing registration card.
+
+The user enters:
+
+1. Full name.
+2. Indian mobile number.
+
+Validate mobile numbers correctly.
+
+Requirements:
+
+- Exactly 10 national digits.
+- First digit must be 6, 7, 8 or 9.
+- Accept valid pasted +91 numbers.
+- Accept legitimate spaces and hyphens.
+- Remove permitted formatting.
+- Prevent duplicated +91 prefixes.
+- Reject malformed numbers.
+- Normalize to E.164.
+
+Example:
+
+9876543210
+
+Becomes:
+
++919876543210
+
+Accept the following correctly:
+
+9876543210
++91 98765 43210
++919876543210
+
+Use mobile-friendly HTML input attributes.
+
+Support Hindi, Marathi and English names.
+
+Support legitimate Unicode characters, spaces, apostrophes and
+common Indian name punctuation.
+
+Sanitize user-provided names.
+
+Never render user-controlled HTML.
+
+Provide appropriate localized privacy disclosure and consent before
+phone authentication.
+
+Explain that the mobile number will be processed by Google for
+authentication and abuse prevention.
+
+============================================================
+SECTION 08 — OTP USER EXPERIENCE
+============================================================
+
+Do not create a separate registration website.
+
+Use the existing registration component.
+
+STEP 1 — REGISTRATION
+
+Show the existing name and mobile number fields.
+
+Primary action:
+
+OTP प्राप्त करें
+
+Secondary action:
+
+बिना पंजीकरण जाप करें
+
+STEP 2 — SEND OTP
+
+On selecting the OTP button:
+
+- Validate the name.
+- Validate the mobile number.
+- Confirm the required consent.
+- Normalize the phone number.
+- Perform Firebase application verification.
+- Request a real Firebase SMS OTP.
+- Disable repeated submission.
+- Display a small loading state.
+
+STEP 3 — OTP VERIFICATION
+
+Transition the existing registration card into its OTP state.
+
+Display:
+
+मोबाइल नंबर सत्यापित करें
+
+आपके मोबाइल नंबर +91 XXXXX X3210 पर
+6 अंकों का OTP भेजा गया है।
+
+OTP दर्ज करें
+
+सत्यापित करें और जाप शुरू करें
+
+दोबारा OTP भेजें (60 सेकंड)
+
+मोबाइल नंबर बदलें
+
+बिना पंजीकरण जाप करें
+
+Use an elegant six-digit OTP entry experience.
+
+Use a single accessible numeric input with optional visual
+segmentation matching the existing website design.
+
+Support:
+
+- Automatic OTP autofill where supported.
+- Numeric keyboards.
+- Copy and paste.
+- Backspace.
+- Keyboard submission.
+- Screen readers.
+- autocomplete="one-time-code".
+- Mobile browser accessibility.
+
+Do not automatically request another OTP when the input changes.
+
+STEP 4 — SUCCESSFUL LOGIN
+
+After successful verification:
+
+- Confirm the Firebase authenticated identity.
+- Confirm phone verification.
+- Retrieve the existing devotee profile.
+- Create a new profile only when necessary.
+- Restore previous personal Jap progress.
+- Restore completed Mala count.
+- Restore current Mala progress.
+- Restore existing achievements.
+- Restore personal Sankalp.
+- Safely merge authorized anonymous contributions.
+- Close the registration component.
+- Open the existing temple courtyard.
+
+Do not refresh the entire website unnecessarily.
+
+Do not redirect users to another website.
+
+============================================================
+SECTION 09 — FIREBASE RECAPTCHA
+============================================================
+
+Implement Firebase RecaptchaVerifier using the official SDK.
+
+Use invisible reCAPTCHA wherever supported.
+
+Requirements:
+
+- Initialize only when required.
+- Create one active verifier per authentication flow.
+- Avoid duplicate reCAPTCHA instances.
+- Attach to a valid existing DOM element.
+- Handle reCAPTCHA expiration.
+- Handle failed application verification.
+- Reset or recreate the verifier when required.
+- Clean up verifier instances appropriately.
+- Support legitimate visible challenges where required.
+
+Do not disable security verification in production.
+
+Ensure compatibility with:
+
+- Production Vercel website.
+- Android Chrome.
+- Android PWA.
+- iPhone Safari.
+- iPhone PWA.
+- Desktop Chrome.
+- Desktop Safari.
+
+Required production domain:
+
+amit-dube.vercel.app
+
+Identify any other legitimate authorized domains required for
+development and deployment.
+
+Ensure Firebase Authentication and reCAPTCHA resources are not
+blocked by existing service workers or content security policies.
+
+Do not weaken unrelated security policies.
+
+============================================================
+SECTION 10 — OTP COST CONTROL AND ABUSE PREVENTION
+============================================================
+
+OTP expenditure must be carefully controlled.
+
+Implement:
+
+- 60-second resend cooldown.
+- One active OTP request at a time.
+- Disabled button during OTP submission.
+- Protection against double-clicks.
+- Protection against repeated loading requests.
+- Maximum three SMS requests per number in 15 minutes as an
+  additional client-side guard.
+- Appropriate temporary cooldowns.
+- Firebase quota error handling.
+- Firebase rate-limit handling.
+- India-only SMS region policy instructions.
+- Appropriate abuse prevention monitoring.
+
+Never send OTP automatically when:
+
+- Opening the website.
+- Reloading the page.
+- Opening the installed PWA.
+- Entering the Jap courtyard.
+- Switching languages.
+- Completing a Mala.
+- Completing a personal Sankalp.
+- Opening the leaderboard.
+- Opening the personal dashboard.
+- Restoring an existing valid authenticated session.
+
+Do not automatically retry failed SMS requests in a loop.
+
+Do not implement unrestricted SMS sending endpoints.
+
+Use supported server-enforced protection where available.
+
+Clearly document limitations of browser-side cooldowns.
+
+Implement billing monitoring instructions and configurable
+application-level safeguards.
+
+Do not represent client-side controls or billing alerts as guaranteed
+financial spending caps.
+
+============================================================
+SECTION 11 — LOGIN PERSISTENCE AND AUTOMATIC RECOVERY
+============================================================
+
+Implement persistent Firebase Authentication.
+
+Use Firebase-managed browser local persistence where supported.
+
+Wait for authentication initialization before determining the
+user state.
+
+When a verified devotee reopens the website:
+
+- Automatically recognize the existing authenticated session.
+- Restore their correct Firebase UID.
+- Retrieve their personal profile.
+- Restore lifetime Jap.
+- Restore campaign Jap.
+- Restore completed Malas.
+- Restore incomplete Mala progress.
+- Restore daily contribution.
+- Restore personal Sankalp.
+- Restore leaderboard eligibility.
+- Continue Jap without another OTP while the session is valid.
+
+Never create a new anonymous account before existing authentication
+state has resolved.
+
+Never replace a verified user with an anonymous identity because
+of a slow network request.
+
+Do not store Firebase tokens manually in application storage.
+
+A new OTP should normally be needed only for:
+
+- First-time verification.
+- A new device.
+- Explicit logout.
+- Cleared browser storage.
+- Expired or revoked authentication.
+- Sensitive operations requiring reauthentication.
+
+Implement reliable logout with clear user confirmation.
+
+============================================================
+SECTION 12 — ANONYMOUS JAP AND ACCOUNT LINKING
+============================================================
+
+Implement Firebase Anonymous Authentication.
+
+When anonymous participation is selected:
+
+1. Wait for Firebase authentication initialization.
+2. Reuse the existing authorized identity when appropriate.
+3. Create an anonymous Firebase identity if necessary.
+4. Retrieve existing anonymous progress.
+5. Immediately allow normal Jap participation.
+
+Anonymous users must retain their legitimate same-device progress.
+
+If the device is offline, allow local Jap and store pending
+contributions durably for later authorized synchronization.
+
+Do not promise permanent anonymous cross-device recovery.
+
+------------------------------------------------------------
+ANONYMOUS TO VERIFIED CONVERSION
+------------------------------------------------------------
+
+A user may complete thousands of Jap anonymously before registering.
+
+Example:
+
+Anonymous Jap: 2,160
+Anonymous Malas: 20
+
+When the user verifies a new phone number:
+
+- Link the phone credential to the existing anonymous identity.
+- Preserve the existing Firebase UID where supported.
+- Preserve all contributions.
+- Preserve all completed Malas.
+- Preserve all achievements.
+- Preserve the campaign contribution.
+- Do not increase the collective total again.
+
+Use official Firebase account linking methods.
+
+------------------------------------------------------------
+EXISTING VERIFIED ACCOUNT COLLISION
+------------------------------------------------------------
+
+If the phone number belongs to an existing verified account:
+
+- Handle Firebase credential collision correctly.
+- Preserve the authorized anonymous source identity.
+- Authenticate the existing verified account.
+- Verify ownership of both identities.
+- Use a trusted backend merge operation.
+- Use short-lived, single-use merge authorization where necessary.
+- Transfer only outstanding legitimate contributions.
+- Preserve existing verified history.
+- Prevent repeated merging.
+
+Example:
+
+Existing verified Jap: 5,400
+Anonymous Jap: 2,160
+
+Correct final personal total:
+
+7,560 Jap
+70 completed Malas
+
+If both sets of contributions are already included in the
+collective global counter:
+
+Additional collective Jap during account merge must equal ZERO.
+
+The entire account merge must be atomic or safely recoverable
+and idempotent.
+
+Protect against duplicated merges caused by:
+
+- Network retries.
+- Application crashes.
+- Multiple browser tabs.
+- Browser refresh.
+- Authentication retries.
+- Repeated login.
+- Backend timeouts.
+
+Never silently delete anonymous progress during conversion.
+
+============================================================
+SECTION 13 — EXISTING DATABASE AND LEGACY USER MIGRATION
+============================================================
+
+Existing users may already have registered through name and
+mobile number without OTP.
+
+Inspect the current database schema before implementation.
+
+Do not delete any legitimate existing registrations.
+
+Do not delete historical Jap contributions.
+
+Do not reset historical collective totals.
+
+Implement backward-compatible migration.
+
+For legacy registrations:
+
+- Require authenticated phone verification before permitting
+  access to phone-associated private information.
+- Perform legacy record matching through trusted backend logic.
+- Do not allow public searches of registered mobile numbers.
+- Do not expose account existence through unnecessary responses.
+- Do not automatically claim historical accounts based on name.
+- Handle duplicate mobile number records safely.
+- Handle ambiguous legacy records through authorized review.
+- Record completed migrations.
+- Prevent historical contribution duplication.
+- Preserve the historical collective counter.
+
+Document migration steps.
+
+Provide a dry-run migration mode if bulk migration is necessary.
+
+Do not execute destructive production migrations automatically.
+
+============================================================
+SECTION 14 — CENTRALISED ONE CRORE JAP SYSTEM
+============================================================
+
+Create one authoritative collective campaign.
+
+Campaign name:
+
+एक करोड़ श्री राम नाम जाप संकल्प
+
+Numerical target:
+
+10,000,000
+
+All devotees must contribute to the same centralised campaign.
+
+This includes:
+
+- Verified users.
+- Anonymous users.
+- Desktop users.
+- Mobile browser users.
+- Installed PWA users.
+- Users entering through shared QR.
+- Users participating from the physical Ram Katha venue.
+- Remote participants.
+
+Never create separate collective totals for different login types.
+
+Never create a separate total for each device.
+
+Never calculate global statistics from localStorage.
+
+Use a trusted backend and authoritative Firestore campaign data.
+
+Public statistics must include:
+
+- Collective Jap count.
+- Collective completed Mala equivalent.
+- Campaign target.
+- Remaining Jap.
+- Percentage completed.
+- Today's collective Jap.
+- Today's collective completed Mala equivalent.
+- Verified participant accounts.
+- Anonymous participant accounts.
+- Currently active authenticated identities.
+- Campaign starting date where configured.
+
+All statistics must use genuine database values.
+
+Do not generate fake live statistics.
+
+Do not simulate random participants.
+
+Do not artificially increase the counter.
+
+Display Indian number formatting.
+
+Examples:
+
+1,00,000
+10,00,000
+1,00,00,000
+
+Use Asia/Kolkata timezone for campaign reporting.
+
+Calculations:
+
+collectiveCompletedMalas =
+Math.floor(collectiveJap / 108)
+
+personalCompletedMalas =
+Math.floor(personalJap / 108)
+
+currentMalaProgress =
+personalJap % 108
+
+remainingJap =
+Math.max(0, campaignTarget - collectiveJap)
+
+completionPercentage =
+Math.min(100, collectiveJap / campaignTarget * 100)
+
+Keep the following as separate statistics:
+
+1. Combined collective Mala equivalent.
+2. Sum of individually completed Malas.
+
+Do not confuse these two calculations.
+
+Preserve the actual contribution count even if the target is exceeded,
+unless the administrator explicitly closes the campaign.
+
+============================================================
+SECTION 15 — PRESERVE THE EXISTING TEMPLE COURTYARD
+============================================================
+
+The current Ram Naam Jap courtyard must remain visually identical.
+
+Preserve the following exact behaviour:
+
+- Tapping anywhere inside the temple courtyard counts one Jap.
+- Tapping the circular Mala ring counts exactly one Jap.
+- A single tap must never count twice.
+- Prevent duplicate bubbling events.
+- Prevent combined touch and click duplication.
+- Preserve the existing animated golden राम.
+- Generate the golden राम from the actual tap point.
+- Preserve the upward floating animation.
+- Preserve existing golden Mala beads.
+- Preserve the existing devotional background.
+- Preserve the existing central ring.
+- Preserve the existing touch feedback.
+- Preserve existing visual timing.
+- Preserve existing glow effects.
+
+Do not replace the animation system.
+
+Do not simplify the existing visual effects.
+
+Do not change the courtyard layout.
+
+The following interactions must never count as Jap:
+
+- OTP input.
+- Registration form.
+- Verification button.
+- Resend OTP.
+- Anonymous registration button.
+- Language selector.
+- Back button.
+- Close button.
+- Dashboard controls.
+- Leaderboard controls.
+- Personal profile.
+- Share button.
+- Navigation controls.
+- Admin controls.
+
+Jap feedback must remain immediate.
+
+Never wait for a Firestore network response before showing the
+golden राम animation.
+
+============================================================
+SECTION 16 — EXACT 108 JAP MALA CELEBRATION
+============================================================
+
+Preserve the existing complete Mala celebration.
+
+Every 108th eligible personal Jap must trigger:
+
+॥ एक माला पूर्ण · जय श्री राम ॥
+
+Maintain exactly:
+
+- Two animated shockwaves.
+- 26 animated flower petals.
+- Glowing golden Mala beads.
+- Full-page immersive celebration.
+- Centered circular medallion button.
+- Existing animation duration.
+- Existing devotional styling.
+- Existing transition to the next Mala.
+- Existing visual composition.
+
+Do not change any of these effects.
+
+Ensure:
+
+107 Jap = No completion animation.
+
+108 Jap = One completion animation.
+
+216 Jap = Second completion animation.
+
+324 Jap = Third completion animation.
+
+Never replay old completion animations when restoring historical
+progress.
+
+Never trigger duplicate celebrations after database synchronization.
+
+Never trigger duplicate celebrations after account linking.
+
+Handle newly completed milestones correctly when offline.
+
+Keep personal Mala celebrations separate from collective campaign
+milestones.
+
+============================================================
+SECTION 17 — PERSONAL DASHBOARD: मेरी जाप यात्रा
+============================================================
+
+Create a personal devotional dashboard called:
+
+मेरी जाप यात्रा
+
+Open it through an existing-style compact control or bottom sheet.
+
+Do not permanently occupy the existing courtyard screen.
+
+Display:
+
+- Devotee name.
+- Verified status where relevant.
+- Lifetime Jap.
+- Current campaign Jap.
+- Total completed Malas.
+- Current Mala progress.
+- Today's Jap.
+- Today's completed Malas.
+- Yesterday's contribution.
+- Current daily streak.
+- Longest daily streak.
+- Best individual day.
+- Personal leaderboard rank.
+- Personal Sankalp.
+- Remaining personal target.
+- Personal achievement history.
+- Registration date.
+- Daily contribution calendar.
+- Downloadable eligible certificates.
+
+Use actual database statistics.
+
+Allow verified devotees to recover the dashboard across devices.
+
+Anonymous participants may access their own available same-device
+statistics.
+
+Allow anonymous users to upgrade their account without losing
+their existing progress.
+
+Include an optional logout control within the profile area.
+
+Do not expose private account information publicly.
+
+============================================================
+SECTION 18 — PERSONAL SANKALP SYSTEM
+============================================================
+
+Create an optional personal spiritual commitment feature.
+
+Heading:
+
+मेरा संकल्प
+
+Provide the following targets:
+
+1 Mala = 108 Jap
+5 Mala = 540 Jap
+11 Mala = 1,188 Jap
+21 Mala = 2,268 Jap
+51 Mala = 5,508 Jap
+108 Mala = 11,664 Jap
+1,008 Mala = 1,08,864 Jap
+
+Also provide:
+
+- Custom Mala target.
+- Custom Jap target.
+
+Allow devotees to select their individual Sankalp.
+
+Maintain separate progress for:
+
+- Lifetime contribution.
+- Collective campaign contribution.
+- Current personal Sankalp contribution.
+
+A new personal Sankalp must record its own starting point.
+
+Do not reset lifetime Jap when creating a new Sankalp.
+
+Do not deduct existing collective contributions.
+
+Show:
+
+- Selected goal.
+- Completed contribution.
+- Remaining contribution.
+- Completion percentage.
+- Starting date.
+- Completion date.
+
+Upon successful completion, display a tasteful devotional achievement
+message.
+
+संकल्प पूर्ण हुआ
+
+प्रभु श्री राम की कृपा से आपका संकल्प पूर्ण हुआ।
+
+॥ जय श्री राम ॥
+
+Provide an optional achievement sharing action.
+
+Never force users to select a Sankalp before performing Jap.
+
+============================================================
+SECTION 19 — PUBLIC REAL-TIME LEADERBOARD
+============================================================
+
+Implement a premium devotional leaderboard.
+
+Heading:
+
+शीर्ष राम भक्त
+
+Introduce a compact matching button that opens the leaderboard
+through a modal, bottom sheet or independent secondary view.
+
+Preserve the original Jap screen.
+
+Provide three main filters:
+
+1. आज के शीर्ष भक्त
+2. कुल शीर्ष भक्त
+3. मेरी स्थिति
+
+Public leaderboard should display the top 10 eligible participants.
+
+Display:
+
+- Rank.
+- Public display name.
+- Total valid Jap.
+- Completed Malas.
+- Optional achievement badge.
+
+Use tasteful devotional recognition for the top three positions.
+
+First: Gold.
+Second: Silver.
+Third: Bronze.
+
+Do not introduce excessive gaming aesthetics.
+
+All visitors may view the public leaderboard.
+
+Only OTP-verified users who explicitly opt into public recognition
+may appear by name.
+
+Provide an option to use a display name or shortened name.
+
+Allow participants to withdraw public leaderboard consent.
+
+Anonymous participants must contribute to the collective target
+without being publicly identified.
+
+Never expose:
+
+- Personal phone numbers.
+- Firebase UIDs.
+- Private email addresses.
+- Authentication tokens.
+- Device identifiers.
+- Private account details.
+
+Sort rankings according to valid cumulative Jap contributions.
+
+Use deterministic tie-breaking.
+
+Calculate daily rankings using Asia/Kolkata timezone.
+
+Provide the current authenticated user's personal rank even when
+outside the top 10.
+
+Example:
+
+आपकी वर्तमान स्थिति: #128
+
+Do not download the entire user database into the browser.
+
+Use indexed queries, server-maintained ranking summaries or another
+appropriate scalable ranking strategy.
+
+Exclude suspicious or disqualified contributions from competitive
+rankings according to authorized review rules.
+
+Do not deduct legitimate global contributions merely because
+someone withdraws leaderboard consent.
+
+============================================================
+SECTION 20 — DAILY JAP STREAK AND ACTIVITY CALENDAR
+============================================================
+
+Implement an optional devotional consistency tracker.
+
+Track:
+
+- Current consecutive participation days.
+- Longest consecutive participation days.
+- Today's contribution.
+- Weekly activity.
+- Monthly activity.
+- Daily completed Malas.
+
+Use Asia/Kolkata timezone.
+
+A valid activity day requires an accepted positive contribution.
+
+Use server-validated dates.
+
+Do not rely on manually changing the device clock.
+
+Provide optional milestones:
+
+- 3 consecutive days.
+- 7 consecutive days.
+- 11 consecutive days.
+- 21 consecutive days.
+- 40 consecutive days.
+- 108 consecutive days.
+
+Use spiritual encouragement.
+
+Do not use shaming language.
+
+Do not pressure users to participate.
+
+Do not introduce compulsory notifications.
+
+============================================================
+SECTION 21 — LIVE DEVOTIONAL ACTIVITY FEED
+============================================================
+
+Create an optional subtle live activity feed inside the appropriate
+secondary dashboard or event display.
+
+Examples:
+
+राजेश जी ने 11 मालाएँ पूर्ण कीं।
+
+एक भक्त ने 108 मालाएँ पूर्ण कीं।
+
+सुनीता जी ने अपना संकल्प पूर्ण किया।
+
+आज 100 नए भक्त संकल्प से जुड़े।
+
+All displayed events must originate from legitimate accepted
+database activity.
+
+Never generate random names.
+
+Never generate fake celebrations.
+
+Never expose private information.
+
+Only display identifiable achievements when the participant has
+given appropriate permission.
+
+Use anonymized aggregate messages otherwise.
+
+Limit feed frequency.
+
+Do not interrupt the Jap courtyard.
+
+Avoid unnecessary database reads.
+
+============================================================
+SECTION 22 — DIGITAL ACHIEVEMENT CERTIFICATES
+============================================================
+
+Create premium downloadable devotional achievement certificates.
+
+Eligible milestones:
+
+11 Malas
+21 Malas
+51 Malas
+108 Malas
+501 Malas
+1008 Malas
+
+Allow campaign administrators to configure additional eligible
+milestones.
+
+Each certificate must include:
+
+- Devotee's approved name.
+- Actual verified contribution.
+- Completed Malas.
+- Achievement milestone.
+- Campaign name.
+- Achievement date.
+- Unique certificate ID.
+- Verification QR code.
+- Existing approved Ram Darbar artwork.
+- Existing approved Amit Dube branding.
+
+Use premium ivory, antique gold and devotional saffron styling.
+
+Use readable Devanagari fonts.
+
+Suggested Hindi content:
+
+श्री राम नाम जाप सम्मान पत्र
+
+यह प्रमाणित किया जाता है कि
+
+[भक्त का नाम]
+
+ने सामूहिक एक करोड़ श्री राम नाम जाप संकल्प में
+
+[कुल जाप] राम नाम जाप एवं [पूर्ण मालाएँ] मालाएँ
+
+पूर्ण कर अपना अमूल्य योगदान प्रदान किया है।
+
+सादर
+
+अमित दुबे
+
+॥ जय श्री राम ॥
+
+Only use genuine backend-authorized contribution statistics.
+
+Do not fabricate signatures.
+
+Do not invent official approvals.
+
+Support:
+
+- Download PDF.
+- Download image.
+- Share certificate.
+- Verify certificate through QR.
+
+Create a public certificate verification route.
+
+Use a high-entropy unique verification identifier.
+
+The verification page must show only the necessary certificate
+information.
+
+Do not expose mobile numbers.
+
+Do not expose private database identifiers.
+
+Prevent users from generating arbitrary certificates by editing
+frontend JavaScript or URL values.
+
+Use server-authorized certificate issuance.
+
+Ensure certificate generation is idempotent.
+
+============================================================
+SECTION 23 — WHATSAPP AND SOCIAL SHARING
+============================================================
+
+Preserve the existing Share QR functionality.
+
+Add optional achievement sharing after selected milestones.
+
+Generate an attractive devotional sharing card containing:
+
+- Ram Darbar artwork.
+- Personal milestone.
+- Total completed Malas.
+- Total Jap.
+- Collective Sankalp.
+- Existing campaign branding.
+- Participation QR.
+- Website link.
+
+Suggested Hindi sharing message:
+
+🚩 जय श्री राम
+
+मैंने आज [माला] मालाएँ पूर्ण की हैं।
+
+कुल राम नाम जाप — [जाप संख्या]
+
+मैं एक करोड़ श्री राम नाम जाप के सामूहिक संकल्प
+में सहभागी हूँ।
+
+आप भी इस पावन संकल्प से जुड़ें। 🙏
+
+[Participation Link]
+
+Use the actual production Jap page URL.
+
+Expected route if compatible with existing routing:
+
+https://amit-dube.vercel.app/jap.html
+
+Verify the actual route before implementation.
+
+Support:
+
+- WhatsApp sharing.
+- Native Web Share API.
+- Image download.
+- Copy link.
+- Existing Share QR.
+
+Never automatically send messages.
+
+Never access contacts unnecessarily.
+
+Never include phone numbers, authentication credentials or
+private identifiers in public sharing URLs.
+
+============================================================
+SECTION 24 — SECURE ADMIN DASHBOARD
+============================================================
+
+Create a completely separate administrative dashboard.
+
+Suggested production route:
+
+/admin
+
+Expected URL:
+
+https://amit-dube.vercel.app/admin
+
+The admin dashboard must be:
+
+- Fully functional.
+- Mobile responsive.
+- Desktop responsive.
+- Secure.
+- Fast.
+- Easy for non-technical administrators.
+- Compatible with the existing infrastructure.
+
+The admin dashboard must not change the public website design.
+
+Use a clean professional visual design suitable for administration.
+
+Use Hindi and English labels where appropriate.
+
+------------------------------------------------------------
+ADMIN AUTHENTICATION
+------------------------------------------------------------
+
+Implement secure administrator authentication.
+
+Use Firebase Authentication and trusted backend authorization.
+
+Use server-assigned custom claims or equivalent secure server-side
+role verification.
+
+Support a secure administrator account using an appropriately
+protected Firebase sign-in method.
+
+Where available, support additional administrator authentication
+protection.
+
+Do not allow administrator registration from the public website.
+
+Do not store admin passwords in frontend code.
+
+Do not hardcode admin passwords.
+
+Do not use a hidden route as the only security mechanism.
+
+Do not rely on localStorage admin flags.
+
+Do not allow ordinary users to assign themselves administrator roles.
+
+Verify admin authorization on every protected backend operation.
+
+Provide a secure documented method for configuring the first
+administrator through trusted server credentials.
+
+Optional roles:
+
+- Super Admin.
+- Event Manager.
+- Read-only Analyst.
+
+Apply least-privilege access.
+
+============================================================
+SECTION 25 — ADMIN DASHBOARD MODULES
+============================================================
+
+Create the following functional modules:
+
+1. Overview.
+2. Devotee Management.
+3. Live Jap Analytics.
+4. Leaderboard Management.
+5. Personal Sankalp Analytics.
+6. Campaign Management.
+7. Certificate Management.
+8. Announcement Management.
+9. Suspicious Activity.
+10. OTP Usage Monitoring.
+11. Reports and Exports.
+12. Administrator Audit Logs.
+13. System Health.
+
+------------------------------------------------------------
+A. OVERVIEW
+------------------------------------------------------------
+
+Show real-time statistics:
+
+- Collective Jap.
+- Collective completed Mala equivalent.
+- Sum of individually completed Malas.
+- Target Jap.
+- Remaining Jap.
+- Completion percentage.
+- Verified accounts.
+- Anonymous accounts.
+- Currently active accounts.
+- New registered accounts today.
+- Today's Jap.
+- Yesterday's Jap.
+- Average daily Jap.
+- Current hourly contribution.
+- Highest contributing day.
+- Highest contributing hour.
+- Average contribution per active account.
+- Top contributing devotees.
+- Personal Sankalp completions.
+- Certificates issued.
+- Suspicious activity alerts.
+- Estimated target completion date.
+
+Clearly label estimates.
+
+Do not fabricate estimated completion dates when insufficient
+data is available.
+
+------------------------------------------------------------
+B. DEVOTEE MANAGEMENT
+------------------------------------------------------------
+
+Display a searchable paginated table containing:
+
+- Devotee name.
+- Masked mobile number.
+- Verification status.
+- Registration date.
+- Total Jap.
+- Total Malas.
+- Today's Jap.
+- Personal rank.
+- Current Sankalp.
+- Sankalp progress.
+- Last active time.
+- Participation status.
+
+Provide:
+
+- Search by name.
+- Authorized exact phone lookup.
+- Filter by registration date.
+- Filter by verified identity.
+- Filter by anonymous participation.
+- Sort by contribution.
+- Sort by registration date.
+- Sort by recent activity.
+- Individual profile view.
+- Individual contribution history.
+- Achievement history.
+- Flagged contribution review.
+
+Full mobile numbers must remain private by default.
+
+Allow full mobile visibility only for specifically authorized
+administrators with appropriate operational purpose and consent.
+
+Record access to sensitive information.
+
+Do not expose phone numbers to ordinary users.
+
+Do not use devotional registration data for unrelated marketing
+or political communication.
+
+------------------------------------------------------------
+C. LIVE JAP ANALYTICS
+------------------------------------------------------------
+
+Create genuine charts and analytics for:
+
+- Hourly Jap.
+- Daily Jap.
+- Weekly Jap.
+- Campaign growth.
+- Registered user growth.
+- Returning participants.
+- Verified versus anonymous contribution.
+- Collective Mala growth.
+- Personal Sankalp completions.
+- Top 10 contributors.
+- Top 100 contributors.
+- Daily average contribution.
+- Most active time periods.
+
+Support date range filtering.
+
+Use real data only.
+
+Use efficient Firestore aggregate documents.
+
+Do not load every historical contribution into the browser.
+
+------------------------------------------------------------
+D. LEADERBOARD MANAGEMENT
+------------------------------------------------------------
+
+Allow authorized administrators to:
+
+- View eligible ranked participants.
+- View top 10.
+- View top 50.
+- View top 100.
+- View daily rankings.
+- View overall rankings.
+- Investigate suspicious contributions.
+- Temporarily exclude flagged rankings pending review.
+- Restore reviewed legitimate contributions to rankings.
+- Manage public leaderboard visibility.
+
+Log every administrative intervention.
+
+Do not allow unlogged manual manipulation of rankings.
+
+------------------------------------------------------------
+E. CAMPAIGN MANAGEMENT
+------------------------------------------------------------
+
+Allow authorized administrators to manage:
+
+- Campaign title.
+- Campaign target.
+- Campaign starting date.
+- Campaign ending date.
+- Campaign description.
+- Campaign status.
+- Certificate eligibility.
+- Leaderboard visibility.
+- Public announcements.
+- Event display settings.
+- New campaign creation.
+- Campaign archives.
+
+The current campaign target is 10,000,000 Jap.
+
+Do not automatically reset the existing campaign.
+
+Changing a target must never erase historical contributions.
+
+Preserve historical campaigns independently.
+
+Require explicit administrative confirmation for sensitive actions.
+
+Do not automatically implement destructive production resets.
+
+------------------------------------------------------------
+F. CERTIFICATE MANAGEMENT
+------------------------------------------------------------
+
+Allow administrators to:
+
+- View issued certificates.
+- Search certificates.
+- View achievement details.
+- Configure eligibility.
+- Verify certificate validity.
+- Review issuance problems.
+- Revoke fraudulent certificates with audit logging.
+
+------------------------------------------------------------
+G. REPORTS AND EXPORTS
+------------------------------------------------------------
+
+Provide secure export functionality:
+
+- CSV.
+- Excel XLSX.
+- Daily performance reports.
+- Campaign summary reports.
+- Leaderboard reports.
+- Personal Sankalp reports.
+- Certificate issuance reports.
+
+Protect exports from spreadsheet formula injection.
+
+Exclude sensitive phone details from default exports.
+
+Require additional authorization for sensitive reports.
+
+Record export activity in audit logs.
+
+Support Hindi and Marathi characters correctly.
+
+------------------------------------------------------------
+H. SYSTEM HEALTH
+------------------------------------------------------------
+
+Show available operational information:
+
+- Firestore connection status.
+- Last successful counter synchronization.
+- Pending synchronization errors.
+- Latest aggregate update time.
+- Authentication service problems.
+- Backend availability.
+- Recent application errors.
+- Campaign data consistency warnings.
+- Delayed aggregate processing.
+
+Display honest operational states.
+
+Do not show a fake green status when a service is unavailable.
+
+============================================================
+SECTION 26 — OTP USAGE AND BILLING MONITORING
+============================================================
+
+Create an administrative OTP monitoring section.
+
+Where available, display:
+
+- OTP requests.
+- Successful OTP requests.
+- Successful phone verifications.
+- Failed verification attempts.
+- Resend requests.
+- Verification conversion percentage.
+- Daily OTP activity.
+- Monthly OTP activity.
+- Estimated SMS expense.
+
+Distinguish clearly between:
+
+- Client-requested OTP attempts.
+- Provider-accepted SMS requests.
+- Successful verifications.
+- Actual billable SMS.
+- Estimated billing expenditure.
+- Verified Google Cloud billing expenditure.
+
+Do not claim client-side logs represent authoritative billing.
+
+Do not expose billing account credentials in frontend code.
+
+Where official billing integration is not available, show estimates
+with clear labeling and provide links or instructions for checking
+actual Google Cloud Billing reports.
+
+Provide guidance for:
+
+- Billing alerts.
+- Quota monitoring.
+- Promotional credit monitoring.
+- OTP abuse detection.
+- Unexpected expenditure detection.
+
+Keep anonymous participation available during SMS service outages.
+
+============================================================
+SECTION 27 — LIVE ACTIVE PARTICIPANT TRACKING
+============================================================
+
+Implement accurate presence tracking.
+
+Show:
+
+अभी जाप कर रहे हैं
+
+Track authenticated identities actively interacting with the
+Jap courtyard.
+
+Use a suitable presence architecture.
+
+Options include:
+
+- Existing Firebase Realtime Database presence if already available.
+- Server-timestamp heartbeat activity.
+- Efficient backend-maintained presence aggregates.
+
+Avoid introducing new paid infrastructure unnecessarily.
+
+Only classify an identity as active when recently interacting
+with Jap according to a documented activity window.
+
+Use a sensible activity timeout.
+
+Do not count inactive background browser tabs indefinitely.
+
+Deduplicate multiple tabs associated with the same Firebase UID.
+
+Do not represent anonymous account counts as guaranteed unique people.
+
+Do not generate random online counts.
+
+Aggregate public presence statistics efficiently.
+
+============================================================
+SECTION 28 — LIVE RAM KATHA LED DISPLAY
+============================================================
+
+Create a separate fullscreen event presentation route.
+
+Suggested production route:
+
+/live
+
+Expected URL:
+
+https://amit-dube.vercel.app/live
+
+This route will be displayed on a large physical LED screen
+during the Ram Katha event.
+
+Design specifically for:
+
+- 16:9 LED screens.
+- 1920 x 1080.
+- 3840 x 2160.
+- Large venue displays.
+- Fullscreen browser presentation.
+
+Use existing approved Ram Darbar and devotional artwork.
+
+Do not alter the existing main website.
+
+The event display should contain:
+
+- Premium Ram Darbar background.
+- Large central collective Jap counter.
+- Giant readable numerical typography.
+- Collective campaign title.
+- One crore target.
+- Completed collective Malas.
+- Remaining Jap.
+- Collective progress bar.
+- Active participant statistics.
+- Rotating consenting top contributors.
+- Large high-contrast participation QR.
+- Existing event branding.
+- Existing approved Amit Dube identity.
+
+Suggested Hindi headings:
+
+॥ श्री राम ॥
+
+एक करोड़ श्री राम नाम जाप संकल्प
+
+अब तक सम्पन्न जाप
+
+पूर्ण मालाएँ
+
+अभी जाप कर रहे हैं
+
+आप भी संकल्प से जुड़ें
+
+QR स्कैन करें
+
+Design requirements:
+
+- Premium devotional atmosphere.
+- Refined golden illumination.
+- Antique gold.
+- Warm saffron.
+- Deep devotional background.
+- High contrast.
+- Readable from a distance.
+- No excessive visual distractions.
+- Smooth counter transitions.
+- Smooth progress bar updates.
+- Subtle background motion.
+- Accurate QR code with sufficient quiet zone.
+
+The QR must encode the actual production Jap participation page.
+
+Do not display admin controls.
+
+Do not display private mobile numbers.
+
+Do not display fabricated activity.
+
+Automatically reconnect after internet interruptions.
+
+Display a subtle stale-data warning when live synchronization
+is unavailable.
+
+Support user-initiated fullscreen mode.
+
+Ensure the event display can run continuously for extended periods
+without memory leaks.
+
+============================================================
+SECTION 29 — ONE CRORE COMPLETION CELEBRATION
+============================================================
+
+When the authoritative collective campaign total reaches:
+
+1,00,00,000 Jap
+
+Trigger a special campaign completion milestone.
+
+Display:
+
+॥ संकल्प पूर्ण हुआ ॥
+
+एक करोड़ श्री राम नाम जाप
+
+समस्त राम भक्तों के सामूहिक योगदान से
+यह पावन संकल्प सफलतापूर्वक पूर्ण हुआ।
+
+॥ जय श्री राम ॥
+
+Create a premium devotional celebration containing:
+
+- Golden flower shower.
+- Illuminated Ram Darbar.
+- Elegant golden typography.
+- Soft devotional light.
+- Smooth cinematic transitions.
+- Collective achievement statistics.
+- Existing compatible visual effects.
+- Optional user-enabled temple bell sound if an approved asset exists.
+
+Trigger the collective milestone through trusted backend logic.
+
+Record a unique campaign milestone event.
+
+Prevent duplicate campaign completion events.
+
+Do not trigger the celebration repeatedly after page refresh.
+
+Allow connected website users and live event displays to receive
+the campaign milestone.
+
+Provide an optional dismiss control.
+
+Do not interrupt personal data synchronization.
+
+Preserve historical contributions.
+
+Do not automatically reset the campaign.
+
+Do not confuse the one crore milestone celebration with personal
+108 Jap celebrations.
+
+============================================================
+SECTION 30 — DATABASE ARCHITECTURE
+============================================================
+
+Inspect the existing Firestore data structure first.
+
+Reuse existing collections wherever possible.
+
+Implement backward-compatible extensions only where necessary.
+
+The following is a conceptual architecture.
+
+Adapt it to the existing legitimate database schema.
+
+users/{uid}
+
+Fields:
+
+- uid
+- displayName
+- publicDisplayName
+- accountType
+- createdAt
+- updatedAt
+- lastActiveAt
+- lifetimeJap
+- completedMalas
+- currentMalaProgress
+- leaderboardConsent
+- achievementSharingConsent
+- currentStreak
+- longestStreak
+- schemaVersion
+
+users/{uid}/private/profile
+
+Fields where genuinely required:
+
+- normalizedPhone
+- consentVersion
+- consentTimestamp
+- migrationStatus
+
+users/{uid}/daily/{date}
+
+- date
+- acceptedJap
+- completedMalas
+- lastContributionAt
+
+users/{uid}/sankalps/{sankalpId}
+
+- targetJap
+- startingContribution
+- acceptedProgress
+- startedAt
+- completedAt
+- status
+
+campaigns/{campaignId}
+
+- title
+- targetJap
+- startingDate
+- endingDate
+- status
+- milestoneTriggered
+- createdAt
+- updatedAt
+
+campaigns/{campaignId}/participants/{uid}
+
+- acceptedJap
+- completedMalas
+- firstContributionAt
+- lastContributionAt
+- participationStatus
+
+campaigns/{campaignId}/counterShards/{shardId}
+
+- acceptedJap
+- updatedAt
+
+campaigns/{campaignId}/daily/{date}
+
+- totalJap
+- contributionStatistics
+- updatedAt
+
+publicStats/{campaignId}
+
+- totalJap
+- completedCollectiveMalas
+- targetJap
+- remainingJap
+- percentage
+- verifiedParticipants
+- anonymousParticipants
+- activeParticipants
+- todayJap
+- updatedAt
+
+publicLeaderboards/{campaignId}
+
+- topContributors
+- updatedAt
+
+Additional backend-controlled collections as required:
+
+- Contribution receipts.
+- Idempotency records.
+- Account merge records.
+- Migration records.
+- Certificate records.
+- Achievement records.
+- Privacy-safe public activity events.
+- Administrative audit logs.
+- Suspicious contribution reports.
+- Presence aggregates.
+- Campaign milestones.
+
+Do not duplicate private mobile numbers unnecessarily.
+
+Prefer Firebase Authentication as the authoritative verified phone
+identity.
+
+Never use raw mobile numbers as publicly accessible document IDs.
+
+Never store private phone numbers inside public statistics.
+
+Never expose entire user documents through public listeners.
+
+Use server timestamps.
+
+Use required Firestore indexes.
+
+Provide firestore.indexes.json where appropriate.
+
+============================================================
+SECTION 31 — SCALABILITY AND DATABASE COST OPTIMISATION
+============================================================
+
+This is a major production requirement.
+
+The system may receive large bursts of participation during
+the physical Ram Katha event.
+
+The collective target is 10,000,000 Jap.
+
+Do not implement one Firestore write per individual Jap tap.
+
+Do not implement one API request per tap.
+
+Do not broadcast every individual tap to every connected devotee.
+
+Do not attach a separate global database listener for every
+unnecessary component.
+
+Implement a scalable contribution architecture.
+
+------------------------------------------------------------
+LOCAL TAP PROCESSING
+------------------------------------------------------------
+
+Each valid tap must:
+
+- Update the personal visible counter instantly.
+- Update the visible Mala progress instantly.
+- Generate the golden राम animation instantly.
+- Check for a personal 108 Jap milestone.
+- Add the contribution to a durable pending queue.
+
+------------------------------------------------------------
+CONTRIBUTION BATCHING
+------------------------------------------------------------
+
+Group accepted local interactions into bounded batches.
+
+Use sensible synchronization intervals.
+
+For example:
+
+- Every 5–10 seconds while active.
+- On an appropriate batch threshold.
+- On Mala completion where valuable.
+- On network reconnection.
+- On visibility change where possible.
+
+Tune the actual values according to load testing.
+
+Each batch must have a unique stable identifier.
+
+Each batch must contain only legitimate bounded contribution data.
+
+Persist pending contributions in IndexedDB or equivalent durable
+storage.
+
+Do not remove a pending batch until authoritative server
+acknowledgment.
+
+------------------------------------------------------------
+TRUSTED BACKEND PROCESSING
+------------------------------------------------------------
+
+The backend must:
+
+1. Verify Firebase identity.
+2. Validate campaign participation.
+3. Validate batch format.
+4. Validate contribution limits.
+5. Check idempotency.
+6. Reject malformed or duplicate contributions.
+7. Update authorized personal statistics.
+8. Update appropriate collective counter shards.
+9. Record the processing receipt.
+10. Return authoritative acknowledgment.
+
+Use transactions or equivalent atomic guarantees.
+
+Avoid single-document contention under high concurrency.
+
+Use distributed Firestore counters where appropriate.
+
+Aggregate public totals at controlled intervals.
+
+Prefer near-real-time public updates approximately every few
+seconds when technically and economically appropriate.
+
+Maintain instant personal UI feedback regardless of collective
+aggregation latency.
+
+Do not introduce a dedicated always-running expensive server
+unless demonstrably required.
+
+------------------------------------------------------------
+READ OPTIMISATION
+------------------------------------------------------------
+
+Use compact public aggregate documents.
+
+Share subscriptions across components.
+
+Unsubscribe listeners when no longer needed.
+
+Pause unnecessary activity when a tab is hidden.
+
+Paginate administrative data.
+
+Cache static assets appropriately.
+
+Do not repeatedly fetch full leaderboards.
+
+Do not scan the entire users collection during normal operations.
+
+Do not calculate expensive statistics inside every public browser.
+
+Document expected database operations for:
+
+- 100 active devotees.
+- 1,000 active devotees.
+- 5,000 active devotees.
+- 10,000 active devotees.
+- 10,000,000 collective Jap.
+
+Provide estimated operation counts with explicit assumptions.
+
+Do not guarantee capacity without actual testing.
+
+============================================================
+SECTION 32 — OFFLINE JAP AND DATA RECOVERY
+============================================================
+
+The PWA must continue supporting normal Jap during temporary
+internet interruptions.
+
+When offline:
+
+- Continue local visual counting.
+- Continue Mala progress.
+- Preserve golden राम animations.
+- Preserve existing milestone celebrations.
+- Save pending local contributions.
+- Persist durable batch identifiers.
+- Show a subtle synchronization status if required.
+
+When online again:
+
+- Restore the authorized identity.
+- Synchronize pending batches.
+- Deduplicate already accepted batches.
+- Update authoritative account progress.
+- Update the collective counter correctly.
+- Remove acknowledged pending data.
+
+Do not use simple overwrite synchronization.
+
+Do not trust arbitrary localStorage totals.
+
+Do not allow a modified offline total to replace authoritative
+server data.
+
+Preserve account boundaries.
+
+Never automatically upload one user's pending contributions
+under another user's Firebase identity.
+
+Ensure safe recovery after:
+
+- Browser refresh.
+- Application crash.
+- Battery interruption.
+- Temporary network failure.
+- PWA closure.
+- Failed backend request.
+- Duplicate network response.
+
+Do not rely exclusively on beforeunload or sendBeacon.
+
+============================================================
+SECTION 33 — ANTI-CHEATING AND CONTRIBUTION INTEGRITY
+============================================================
+
+Protect the integrity of the collective target and leaderboard.
+
+Implement:
+
+- Double-event prevention.
+- Duplicate request prevention.
+- Idempotency protection.
+- Unique contribution batch identifiers.
+- Firebase ID token verification.
+- Trusted server-side contribution validation.
+- Reasonable bounded batch sizes.
+- Multi-tab coordination.
+- Replay prevention.
+- Appropriate server timestamps.
+- Abnormal tapping detection.
+- Suspicious activity review.
+- Administrative audit logging.
+
+Do not allow a user to directly submit an arbitrary lifetime
+Jap count.
+
+Do not allow arbitrary browser console changes to update the
+collective total.
+
+Do not allow personal profile requests to set verified status.
+
+Do not allow account linking to increase collective totals twice.
+
+Do not allow leaderboard ranking to be controlled by client-provided
+rank values.
+
+Use appropriate safeguards against automated contribution abuse.
+
+Do not automatically punish legitimate fast-tapping devotees.
+
+Use sensible review thresholds.
+
+Separate suspected activity from confirmed fraudulent activity.
+
+Do not claim OTP proves that a devotee physically performed
+every Jap.
+
+OTP confirms access to the mobile number.
+
+Contribution integrity must be managed separately.
+
+============================================================
+SECTION 34 — FIRESTORE SECURITY RULES
+============================================================
+
+Inspect the existing Firestore rules.
+
+Preserve unrelated legitimate application rules.
+
+Implement least-privilege access.
+
+Requirements:
+
+- Anonymous users may access only their authorized personal data.
+- Verified users may access only their own private information.
+- Public users may read only approved public statistics.
+- Public users may read only approved leaderboard information.
+- Public users may access permitted certificate verification.
+- Public users cannot read private mobile numbers.
+- Users cannot modify another user's records.
+- Users cannot directly write global totals.
+- Users cannot directly modify trusted ranking statistics.
+- Users cannot assign administrator roles.
+- Users cannot forge phone verification.
+- Users cannot generate unauthorized certificates.
+- Users cannot execute arbitrary account merges.
+- Users cannot reset campaigns.
+- Users cannot access administrator reports.
+
+Never use unrestricted rules such as:
+
+allow read, write: if true;
+
+Do not make the production database publicly writable for testing.
+
+Use trusted backend operations for protected updates.
+
+Remember that Firebase Admin SDK bypasses Firestore client rules.
+
+Implement backend authorization independently.
+
+Use Firebase App Check where supported and appropriate.
+
+Test legitimate clients before enforcing App Check.
+
+Do not assume App Check alone protects every Firebase SMS request.
+
+Provide complete updated security rules.
+
+Test the security rules using Firebase Emulator Suite where
+available.
+
+============================================================
+SECTION 35 — PRIVACY AND DATA PROTECTION
+============================================================
+
+The platform processes personal information and devotional
+participation history.
+
+Apply privacy-by-design principles.
+
+Minimize personal information collection.
+
+Allow anonymous participation.
+
+Obtain appropriate consent for:
+
+- Phone verification.
+- Personal progress storage.
+- Public leaderboard participation.
+- Public activity feed recognition.
+- Certificate sharing.
+
+Do not automatically publish a person's name.
+
+Do not publish private phone numbers.
+
+Do not use personal devotional activity for unrelated profiling.
+
+Do not use registration information for unrelated marketing
+or political outreach.
+
+Provide a privacy information option within the registration
+or account interface.
+
+Allow participants to:
+
+- Change their public display name.
+- Withdraw leaderboard consent.
+- Disable identifiable achievement sharing.
+- Request account deletion.
+
+Implement a documented retention and deletion policy.
+
+Preserve properly anonymized collective campaign contributions
+where legally and operationally appropriate.
+
+Protect sensitive logs.
+
+Never expose:
+
+- OTP codes.
+- Authentication tokens.
+- Firebase Admin service account keys.
+- Private signing credentials.
+- Complete mobile numbers in public logs.
+- Unnecessary personal information.
+
+============================================================
+SECTION 36 — ERROR HANDLING AND MULTILINGUAL SUPPORT
+============================================================
+
+All newly added user-facing functionality must support:
+
+1. Hindi.
+2. Marathi.
+3. English.
+
+Hindi remains the primary devotional language.
+
+Use the existing language selector.
+
+Do not introduce a second language selector.
+
+Do not trigger a Google Translate overlay.
+
+Preserve the currently selected language after navigation,
+authentication and refresh.
+
+Handle Firebase errors including:
+
+auth/invalid-phone-number
+auth/invalid-verification-code
+auth/code-expired
+auth/session-expired
+auth/too-many-requests
+auth/quota-exceeded
+auth/network-request-failed
+auth/captcha-check-failed
+auth/operation-not-allowed
+auth/unauthorized-domain
+auth/credential-already-in-use
+auth/provider-already-linked
+auth/invalid-app-credential
+auth/billing-not-enabled
+
+Handle equivalent SDK-specific errors where applicable.
+
+Never display raw technical error codes to devotees.
+
+Use simple human-readable messages.
+
+Hindi examples:
+
+INVALID MOBILE NUMBER
+
+कृपया सही 10 अंकों का मोबाइल नंबर दर्ज करें।
+
+INVALID OTP
+
+OTP सही नहीं है। कृपया दोबारा प्रयास करें।
+
+EXPIRED OTP
+
+OTP की समय सीमा समाप्त हो गई है।
+कृपया नया OTP प्राप्त करें।
+
+NETWORK ISSUE
+
+इंटरनेट कनेक्शन जाँचें और दोबारा प्रयास करें।
+
+TOO MANY REQUESTS
+
+कृपया कुछ समय बाद दोबारा प्रयास करें।
+
+VERIFICATION SUCCESS
+
+मोबाइल नंबर सफलतापूर्वक सत्यापित हो गया है।
+
+OTP SERVICE UNAVAILABLE
+
+अभी OTP सेवा उपलब्ध नहीं है।
+आप बिना पंजीकरण भी जाप कर सकते हैं।
+
+PROGRESS SAVED
+
+आपकी जाप प्रगति सुरक्षित कर ली गई है।
+
+OFFLINE MODE
+
+आपका जाप इस डिवाइस पर सुरक्षित है।
+इंटरनेट उपलब्ध होने पर प्रगति अपडेट हो जाएगी।
+
+Ensure translated Marathi and English messages are accurate
+and natural.
+
+Do not expose confidential backend details inside user errors.
+
+============================================================
+SECTION 37 — PWA AND MOBILE-FIRST FUNCTIONALITY
+============================================================
+
+This is an existing installable Progressive Web Application.
+
+Do not convert it into a native Android or iOS application.
+
+Preserve the existing PWA experience.
+
+Ensure compatibility with:
+
+- Android Chrome.
+- Android installed PWA.
+- iPhone Safari.
+- iPhone installed PWA.
+- Desktop Chrome.
+- Desktop Safari.
+- Small-screen smartphones.
+
+Requirements:
+
+- OTP keyboard must not cover verification buttons.
+- Modals must not overflow small screens.
+- All controls must remain reachable.
+- Respect safe-area insets.
+- Preserve smooth scrolling.
+- Preserve existing bottom navigation.
+- Keep authentication state through normal application switching.
+- Returning from the SMS application should preserve the active
+  verification flow while the page remains alive.
+- Modal close actions must not trigger Jap.
+- Browser back navigation must work correctly.
+- Prevent accidental duplicate submissions.
+- Avoid horizontal overflow.
+
+Review the existing service worker.
+
+Do not cache:
+
+- OTP codes.
+- Authentication responses.
+- Sensitive API responses.
+- Private administrator responses.
+- Firebase authentication endpoints.
+- Private user data in public caches.
+
+Allow static asset caching.
+
+Version the application cache properly.
+
+Prevent stale JavaScript from breaking the updated authentication
+system.
+
+Preserve the existing manifest, application icons and installation
+experience.
+
+Ensure previously installed PWAs receive the updated code safely.
+
+============================================================
+SECTION 38 — VERCEL PRODUCTION DEPLOYMENT
+============================================================
+
+The final implementation must work on:
+
+https://amit-dube.vercel.app/
+
+Inspect the existing Vercel configuration.
+
+Ensure:
+
+- jap.html loads directly.
+- Existing navigation continues working.
+- /admin loads correctly.
+- /live loads correctly.
+- Certificate verification routes load correctly.
+- Backend API endpoints return appropriate JSON.
+- Page refresh does not create routing errors.
+- API routes are not incorrectly rewritten to index.html.
+- Firebase configuration is available in production.
+- Environment variables are read correctly.
+- Server-side secrets remain server-side.
+- Firebase Admin initialization is compatible with serverless
+  execution where used.
+- Backend responses handle errors gracefully.
+- Production code contains no localhost-only API dependencies.
+- Existing application routes remain unchanged.
+
+Prevent:
+
+- FUNCTION_INVOCATION_FAILED errors.
+- Unhandled server exceptions.
+- Firebase duplicate initialization.
+- Undefined environment variables.
+- JSON parsing failures caused by HTML responses.
+- Missing authentication headers.
+- Unnecessary CORS problems.
+- Invalid service account formatting.
+- Insecure frontend credential exposure.
+
+Use environment variables compatible with the actual project stack.
+
+Never expose private Firebase Admin credentials through browser
+environment prefixes.
+
+Provide an .env.example file containing variable names only where
+appropriate.
+
+Do not overwrite legitimate production secrets.
+
+Do not commit sensitive values into version control.
+
+============================================================
+SECTION 39 — COMPLETE FUNCTIONAL TESTING
+============================================================
+
+After implementing all functionality, perform a detailed quality
+assurance audit.
+
+Use Firebase Authentication Emulator, Firestore Emulator and
+official Firebase fictional test phone identities where appropriate.
+
+Do not send paid real-world production SMS without explicit
+authorization.
+
+Do not insert fake data into the production campaign.
+
+Do not reset existing production counters.
+
+Perform the following tests:
+
+AUTHENTICATION
+
+01. Valid Indian mobile number registration.
+02. Invalid Indian mobile number rejection.
+03. Correct OTP verification through supported testing.
+04. Incorrect OTP error handling.
+05. Expired OTP handling.
+06. Resend cooldown.
+07. Repeated OTP request prevention.
+08. Firebase application verification.
+09. Existing verified account login.
+10. Persistent login after refresh.
+11. Logout and reauthentication.
+12. Authentication failure fallback.
+
+ANONYMOUS PARTICIPATION
+
+13. Anonymous Jap without mobile number.
+14. Anonymous Jap without OTP.
+15. Same-device anonymous restoration.
+16. Anonymous to new verified account linking.
+17. Anonymous to existing verified account merge.
+18. Duplicate account merge protection.
+19. Existing historical contribution preservation.
+20. No collective counter duplication during linking.
+
+JAP FUNCTIONALITY
+
+21. One courtyard tap equals one Jap.
+22. One circular ring tap equals one Jap.
+23. Touch and click events do not duplicate.
+24. Golden राम originates from the correct tap location.
+25. Golden राम floats upward correctly.
+26. Existing Mala bead animation remains unchanged.
+27. 107 Jap displays correct progress.
+28. 108 Jap triggers exactly one celebration.
+29. 216 Jap triggers the second celebration.
+30. 324 Jap triggers the third celebration.
+31. Two shockwaves are preserved.
+32. 26 petals are preserved.
+33. Golden bead glow is preserved.
+34. Central circular medallion is preserved.
+35. Modal interactions do not count as Jap.
+
+DATABASE AND SYNCHRONIZATION
+
+36. Multiple simultaneous users contribute correctly.
+37. Anonymous and verified users share the same counter.
+38. Collective totals remain accurate.
+39. Collective Mala calculation is correct.
+40. Personal Mala calculation is correct.
+41. Duplicate contribution requests are ignored.
+42. Offline batches synchronize exactly once.
+43. Network failure does not lose acknowledged progress.
+44. Browser refresh restores pending contributions.
+45. Multiple tabs do not duplicate contributions.
+46. Incorrect account reassignment is prevented.
+47. Existing production records remain intact.
+
+PERSONAL FEATURES
+
+48. Personal dashboard statistics.
+49. Personal Sankalp creation.
+50. Personal Sankalp progress.
+51. Personal Sankalp completion.
+52. Daily streak calculation.
+53. Daily activity calendar.
+54. Midnight IST rollover.
+55. Cross-device history recovery.
+
+LEADERBOARD
+
+56. Top 10 rankings.
+57. Daily rankings.
+58. Overall rankings.
+59. Personal rank outside the top 10.
+60. Deterministic tie-breaking.
+61. Anonymous privacy.
+62. Consent withdrawal.
+63. Suspicious contribution review.
+64. No private information leakage.
+
+ADMINISTRATION
+
+65. Administrator authentication.
+66. Unauthorized admin route access rejection.
+67. Unauthorized backend access rejection.
+68. Role-based access restrictions.
+69. Devotee search.
+70. Devotee filtering.
+71. Pagination.
+72. Real-time analytics.
+73. CSV export.
+74. Excel export.
+75. Administrator audit logs.
+76. Sensitive information masking.
+77. Campaign management.
+78. Historical campaign preservation.
+
+CERTIFICATES AND SHARING
+
+79. Eligible certificate issuance.
+80. Ineligible certificate rejection.
+81. Certificate PDF download.
+82. Certificate QR verification.
+83. Certificate privacy.
+84. WhatsApp share message.
+85. Achievement image download.
+86. Existing Share QR destination.
+
+LIVE EVENT DISPLAY
+
+87. Dedicated /live route.
+88. Live counter synchronization.
+89. Large-screen QR readability.
+90. Rotating leaderboard.
+91. Fullscreen mode.
+92. Reconnection after network interruptions.
+93. Collective one crore milestone.
+94. Duplicate milestone prevention.
+95. Campaign completion preservation.
+
+PRODUCTION QUALITY
+
+96. Production build.
+97. Vercel-compatible routing.
+98. Firebase initialization.
+99. No exposed administrative credentials.
+100. No unrelated UI changes.
+101. PWA installation.
+102. Service worker updates.
+103. Android responsive testing.
+104. iPhone responsive testing.
+105. Hindi translation.
+106. Marathi translation.
+107. English translation.
+108. Complete end-to-end regression testing.
+
+Perform authorized synthetic load testing in isolated local or
+staging environments.
+
+Do not load test the public production website without explicit
+authorization.
+
+Fix reproducible problems introduced by the implementation.
+
+Do not fabricate passed tests.
+
+============================================================
+SECTION 40 — VISUAL REGRESSION AND RESPONSIVENESS
+============================================================
+
+Compare the updated website with the original appearance.
+
+Test these viewport widths:
+
+320px
+360px
+375px
+390px
+412px
+430px
+768px
+1024px
+1440px
+1920px
+
+Test the event display additionally at:
+
+1920 x 1080
+3840 x 2160
+
+Verify:
+
+- Existing website visual appearance remains preserved.
+- Existing homepage remains unchanged.
+- Existing images remain unchanged.
+- Existing animations remain unchanged.
+- Existing temple courtyard remains unchanged.
+- Existing central Mala ring remains unchanged.
+- Existing golden राम animations remain unchanged.
+- Existing personal completion celebration remains unchanged.
+- No buttons overlap.
+- No modal overflow.
+- No broken language changes.
+- No hidden OTP submission controls.
+- No horizontal scrolling.
+- No unwanted blank spaces.
+- No PWA navigation issues.
+- No unexpected layout shifts.
+
+New functionality must feel naturally integrated into the
+existing website.
+
+============================================================
+SECTION 41 — PRODUCTION PERFORMANCE REQUIREMENTS
+============================================================
+
+Ensure:
+
+- Fast initial page loading.
+- Responsive touch feedback.
+- Smooth existing animations.
+- Efficient Firebase initialization.
+- No duplicated Firestore listeners.
+- No unnecessary full collection reads.
+- No excessive re-rendering on every counter update.
+- No uncontrolled background polling.
+- No unnecessary OTP requests.
+- No memory leaks.
+- No uncontrolled animation loops.
+- No repeated account creation.
+- No duplicate event listeners.
+- No unnecessary backend function invocations.
+
+Lazy-load administrative functionality.
+
+Lazy-load certificate generation dependencies.
+
+Lazy-load analytics chart libraries.
+
+Do not unnecessarily increase the initial Jap page bundle.
+
+Keep the existing primary devotional experience lightweight.
+
+Optimize low-end Android device behaviour.
+
+Respect reduced-motion accessibility preferences where applicable
+without changing the default established design.
+
+============================================================
+SECTION 42 — FINAL BUILD AND DELIVERY REQUIREMENTS
+============================================================
+
+Complete the implementation in the existing project.
+
+Run the actual available:
+
+- Dependency installation.
+- Type checking.
+- Lint checks.
+- Unit tests.
+- Integration tests.
+- Firebase Emulator tests.
+- Production build.
+- Relevant browser tests.
+
+Resolve build errors.
+
+Resolve broken imports.
+
+Resolve deployment configuration issues within scope.
+
+Do not suppress TypeScript errors merely to pass the build.
+
+Do not hide runtime errors.
+
+Do not disable important security checks.
+
+Do not remove existing working features to resolve failures.
+
+After completion, provide the following:
+
+------------------------------------------------------------
+A. IMPLEMENTATION REPORT
+------------------------------------------------------------
+
+List:
+
+- All features implemented.
+- Files created.
+- Files modified.
+- Existing features preserved.
+- Database changes.
+- Authentication changes.
+- Backend changes.
+- PWA changes.
+
+------------------------------------------------------------
+B. FIREBASE CONSOLE CHECKLIST
+------------------------------------------------------------
+
+Provide exact instructions for:
+
+- Enabling Phone Authentication.
+- Enabling Anonymous Authentication.
+- Adding authorized domains.
+- Restricting SMS regions to India.
+- Configuring Firebase test phone numbers.
+- Linking the existing Google Cloud billing account.
+- Activating Blaze where required.
+- Publishing Firestore rules.
+- Creating required indexes.
+- Configuring backend credentials.
+- Deploying supported backend functions.
+- Configuring the first administrator.
+
+------------------------------------------------------------
+C. GOOGLE CLOUD BILLING CHECKLIST
+------------------------------------------------------------
+
+Explain how to verify:
+
+- Existing ₹28,000 promotional credit balance.
+- Credit expiry date.
+- Applicable promotional credit restrictions.
+- Firebase project billing account linkage.
+- Actual billable SMS usage.
+- Credit deductions against eligible charges.
+- Firestore usage.
+- Backend usage.
+- Billing alerts.
+- Available quota controls.
+
+------------------------------------------------------------
+D. VERCEL DEPLOYMENT CHECKLIST
+------------------------------------------------------------
+
+Provide:
+
+- Required environment variable names.
+- Required production configuration.
+- Required build commands.
+- Required routing rules.
+- Required backend setup.
+- Authorized production domain.
+- Final deployment verification steps.
+
+Do not output sensitive credentials.
+
+------------------------------------------------------------
+E. ADMIN ACCESS GUIDE
+------------------------------------------------------------
+
+Provide:
+
+- Admin dashboard URL.
+- Secure first-admin setup.
+- Administrator login procedure.
+- Permission management.
+- Devotee management instructions.
+- Analytics access.
+- Certificate management.
+- Campaign management.
+- Reports and exports.
+- Live event display controls.
+
+------------------------------------------------------------
+F. DATABASE DOCUMENTATION
+------------------------------------------------------------
+
+Provide:
+
+- Final Firestore collection structure.
+- Protected fields.
+- Public fields.
+- Security rules.
+- Required indexes.
+- Counter aggregation mechanism.
+- Contribution synchronization mechanism.
+- Account migration mechanism.
+- Data retention considerations.
+- Recovery procedure.
+
+------------------------------------------------------------
+G. COST AND CAPACITY ESTIMATE
+------------------------------------------------------------
+
+Provide estimated costs and usage for:
+
+- 1,000 registered devotees.
+- 5,000 registered devotees.
+- 10,000 registered devotees.
+- 50,000 registered devotees.
+- 1,00,000 registered devotees.
+- 1,00,00,000 collective Jap.
+
+Separate:
+
+- OTP charges.
+- Firestore reads.
+- Firestore writes.
+- Storage.
+- Backend execution.
+- Data transfer.
+- Existing eligible free allowances.
+- Potential promotional credit coverage.
+
+Use current official pricing only where verifiable.
+
+State all cost assumptions.
+
+Do not guarantee that the existing promotional credits will cover
+the complete event.
+
+------------------------------------------------------------
+H. COMPLETE QA REPORT
+------------------------------------------------------------
+
+Create a detailed table containing:
+
+- Test name.
+- Expected result.
+- Actual result.
+- PASS / FAIL / NOT TESTED.
+- Testing environment.
+- Remaining action.
+
+Clearly distinguish:
+
+- Code inspection.
+- Automated tests.
+- Emulator tests.
+- Browser tests.
+- Physical device tests.
+- Production tests.
+
+Do not claim functionality was tested in production when it was
+only inspected or simulated.
+
+------------------------------------------------------------
+I. REMAINING MANUAL ACTIONS
+------------------------------------------------------------
+
+Clearly list only the actions that genuinely require:
+
+- Google Cloud Console access.
+- Firebase Console access.
+- Vercel project access.
+- Billing account authorization.
+- Production credentials.
+- Real SMS testing.
+- Physical device verification.
+- Administrator identity selection.
+
+Do not leave implementation work incomplete merely because an
+unrelated console setting requires manual action.
+
+============================================================
+SECTION 43 — FINAL EXECUTION COMMAND
+============================================================
+
+START IMPLEMENTING THE COMPLETE SYSTEM NOW.
+
+Do not ask unnecessary questions.
+
+Do not give me a theoretical explanation instead of implementation.
+
+Do not create another website.
+
+Do not redesign my existing website.
+
+Do not delete existing data.
+
+Do not replace my existing Firebase project.
+
+Do not remove existing animations.
+
+Do not replace the existing registration design.
+
+Do not make OTP compulsory for anonymous devotees.
+
+Do not introduce fake statistics.
+
+Do not introduce fake leaderboard entries.
+
+Do not introduce fake certificates.
+
+Do not change unrelated sections.
+
+Do not stop after implementing authentication.
+
+Continue through the complete centralised counter, dashboard,
+leaderboard, personal Sankalp, certificates, live display,
+security, testing and production build.
+
+If the project is large, work through the implementation in
+sequential phases while preserving the existing working project.
+
+PHASE 1:
+Project audit and database compatibility.
+
+PHASE 2:
+Firebase OTP and anonymous authentication.
+
+PHASE 3:
+Persistent login and safe account migration.
+
+PHASE 4:
+Centralised Jap and Mala synchronization.
+
+PHASE 5:
+Personal dashboard and personal Sankalp.
+
+PHASE 6:
+Public leaderboard and achievement tracking.
+
+PHASE 7:
+Secure administrator dashboard and analytics.
+
+PHASE 8:
+Certificates and WhatsApp sharing.
+
+PHASE 9:
+Live LED display and one crore completion celebration.
+
+PHASE 10:
+Security rules, privacy and anti-cheating controls.
+
+PHASE 11:
+Mobile PWA testing and performance optimization.
+
+PHASE 12:
+Production build, end-to-end verification and deployment report.
+
+Complete all phases within the available environment.
+
+Preserve completed work between phases.
+
+Maintain an implementation checklist.
+
+Do not mark a phase complete until the actual applicable code
+has been implemented and checked.
+
+If a genuine external dependency prevents a particular feature
+from being activated, implement the remaining code, document
+the blocker and continue with other independent features.
+
+FINAL EXPECTED OUTCOME:
+
+The exact same existing Amit Dube website and PWA with a fully
+integrated, secure, centralised Ram Naam Jap platform that includes:
+
+- Real Firebase SMS OTP verification.
+- Anonymous Jap without compulsory registration.
+- Existing Google Cloud billing compatibility.
+- Persistent authenticated accounts.
+- Secure cross-device recovery.
+- Anonymous-to-verified account conversion.
+- Centralised one crore Jap target.
+- Centralised Mala statistics.
+- Individual Jap memory.
+- Individual Mala memory.
+- Personal Sankalp.
+- Daily Jap history.
+- Daily activity streaks.
+- Public top 10 leaderboard.
+- Personal ranking.
+- Secure administrator dashboard.
+- Real-time analytics.
+- Devotee management.
+- Authorized reports and exports.
+- Digital achievement certificates.
+- Certificate verification QR.
+- WhatsApp achievement sharing.
+- Existing Share QR.
+- Live physical Ram Katha LED display.
+- Genuine active participant statistics.
+- One crore completion celebration.
+- Anti-cheating protection.
+- Offline Jap support.
+- Firebase cost optimization.
+- Secure database rules.
+- Hindi, Marathi and English functionality.
+- Existing mobile PWA compatibility.
+- Existing deployment compatibility.
+- Original untouched devotional UI and animations.
+
+Make the implementation reliable, maintainable, secure and ready
+for genuine production deployment.
+
+DO NOT CHANGE ANY OTHER SECTION OF THE WEBSITE.
+
+IMPLEMENT NOW.

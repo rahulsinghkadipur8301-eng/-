@@ -4,16 +4,42 @@
       "collectionGroup": "publicLeaderboards",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "consent", "order": "ASCENDING" },
-        { "fieldPath": "totalJap", "order": "DESCENDING" }
+        {
+          "fieldPath": "consent",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "totalJap",
+          "order": "DESCENDING"
+        }
       ]
     },
     {
       "collectionGroup": "publicLeaderboards",
       "queryScope": "COLLECTION",
       "fields": [
-        { "fieldPath": "consent", "order": "ASCENDING" },
-        { "fieldPath": "todayJap", "order": "DESCENDING" }
+        {
+          "fieldPath": "consent",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "todayJap",
+          "order": "DESCENDING"
+        }
+      ]
+    },
+    {
+      "collectionGroup": "publicRanks",
+      "queryScope": "COLLECTION",
+      "fields": [
+        {
+          "fieldPath": "day",
+          "order": "ASCENDING"
+        },
+        {
+          "fieldPath": "todayJap",
+          "order": "DESCENDING"
+        }
       ]
     }
   ],

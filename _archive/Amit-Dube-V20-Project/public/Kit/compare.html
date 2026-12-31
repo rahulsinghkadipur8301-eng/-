@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Amit Dube • Visual check</title>
+<style>body{margin:0;background:#0c172b;color:#fff5dd;font:16px system-ui}header{display:flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px;background:#192841}select,button,input{accent-color:#ffd985;padding:6px;border-radius:7px;border:0}main{margin:auto;position:relative;width:min(96vw,470px)}img{display:block;width:100%}#candidate{position:absolute;inset:0;height:100%;opacity:.5}#candidate:not([src]){display:none}p{text-align:center;font-size:14px}</style>
+<header><b>Visual check</b><select id="pick"></select><label>Build screenshot <input id="file" type="file" accept="image/*"></label><label>Opacity <input type="range" id="slider" value="50"></label><label><input type="checkbox" id="diff"> Difference</label><a style="color:#ffd985" href="component/demo.html">Mala test</a></header>
+<p id="msg"></p><main><img id="reference"><img id="candidate"></main>
+<script src="tools/list.js"></script><script>
+for(const s of screensList)pick.add(new Option(s,s))
+function change(){reference.src='screens/'+pick.value;candidate.removeAttribute('src');file.value=''}
+function info(){msg.textContent='Reference '+reference.naturalWidth+' × '+reference.naturalHeight+(candidate.naturalWidth?' • Build '+candidate.naturalWidth+' × '+candidate.naturalHeight+(Math.abs(candidate.naturalWidth/candidate.naturalHeight-reference.naturalWidth/reference.naturalHeight)>.002?' • Aspect mismatch. Retake before comparing.':''):' • Choose a matching build screenshot to overlay')}
+reference.onload=candidate.onload=info;pick.onchange=change;change()
+file.onchange=()=>{if(file.files[0])candidate.src=URL.createObjectURL(file.files[0])}
+slider.oninput=diff.onchange=()=>{candidate.style.opacity=diff.checked?1:slider.value/100;candidate.style.mixBlendMode=diff.checked?'difference':'normal'}
+</script>
