@@ -18,9 +18,12 @@
   --ut-cream: #fff1dc;
   --ut-ink: #3c1406;
   --ut-muted: #6c3a1f;
-  --ut-line: rgba(206, 130, 52, 0.34);
+  --ut-line: rgba(168, 92, 68, 0.34);
+  --ut-maroon-soft: rgba(56, 11, 35, 0.14);
+  --ut-maroon-mid: rgba(74, 16, 46, 0.24);
+  --ut-maroon-deep: #380b23;
   --ut-ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --v17-navy: #b83d08;
+  --v17-navy: #8f2d14;
 }
 
 /* ----------------------------------------------------------------------------
@@ -165,37 +168,37 @@ body .v17-lang-seg button.is-on,
   box-shadow: 0 2px 10px rgba(217, 93, 17, 0.38) !important;
 }
 
-/* Override the navy/blue Home shell cleanly */
+/* Warm saffron + subtle Jap plum-maroon blend on Home shell */
 html:has(#mShell),
 body:has(#mShell),
 #mShell {
-  background: linear-gradient(180deg, #b94a0c 0%, #c85210 55%, #8a2907 100%) !important;
+  background: linear-gradient(180deg, #6e231d 0%, #a53d15 36%, #943018 70%, #440d23 100%) !important;
 }
 #mOpening {
-  background: linear-gradient(180deg, #c25210 0%, #dd6e1c 40%, #c44c0d 72%, #8e2a07 100%) !important;
+  background: linear-gradient(180deg, #8b2e19 0%, #c85819 38%, #a63718 72%, #4a1026 100%) !important;
 }
 #mWall {
-  background: #c85614 !important;
+  background: #a43b18 !important;
 }
 #mWall .m-belt img {
-  border-right-color: #c85614 !important;
+  border-right-color: #a43b18 !important;
 }
 #mWall:after {
-  background: linear-gradient(transparent 22%, rgba(168, 62, 10, 0.24) 34%, transparent 42%) !important;
+  background: linear-gradient(transparent 22%, rgba(74, 16, 46, 0.22) 34%, transparent 42%) !important;
 }
 #mOpening:after {
   background:
-    radial-gradient(ellipse 56% 18% at 50% 17%, rgba(128, 38, 6, 0.62), transparent 72%),
-    radial-gradient(ellipse 70% 34% at 50% 62%, rgba(255, 186, 84, 0.32), transparent 70%),
+    radial-gradient(ellipse 56% 18% at 50% 17%, rgba(74, 16, 46, 0.52), transparent 72%),
+    radial-gradient(ellipse 70% 34% at 50% 62%, rgba(255, 186, 84, 0.28), transparent 70%),
     linear-gradient(
       180deg,
-      rgba(148, 48, 9, 0.48) 0%,
-      rgba(176, 62, 12, 0.28) 22%,
-      rgba(208, 84, 18, 0.1) 36%,
-      rgba(186, 68, 12, 0.3) 56%,
-      rgba(176, 62, 10, 0.84) 72%,
-      #aa3609 86%,
-      #882607 100%
+      rgba(90, 22, 34, 0.44) 0%,
+      rgba(148, 48, 18, 0.24) 22%,
+      rgba(186, 72, 18, 0.08) 38%,
+      rgba(128, 36, 30, 0.34) 58%,
+      rgba(98, 22, 34, 0.76) 74%,
+      #641628 88%,
+      #3d0b20 100%
     ) !important;
 }
 #mShell .m-title {
@@ -315,24 +318,24 @@ body:has(#mShell),
   background: rgba(255, 228, 168, 0.34) !important;
 }
 
-/* Warm Home header & bottom dock accent */
+/* Warm Home header & bottom dock accent with subtle maroon hairline */
 #mShell .m-header {
-  background: linear-gradient(180deg, #fffdf8 0%, #fff4e0 100%) !important;
-  border-bottom: 1px solid rgba(217, 130, 52, 0.36) !important;
+  background: linear-gradient(180deg, #fffdf9 0%, #fdf0e4 100%) !important;
+  border-bottom: 1px solid rgba(92, 22, 46, 0.22) !important;
 }
 #mBrand, #m-menu {
-  color: #6b1d07 !important;
+  color: #541423 !important;
 }
 #mDock.m-dock {
-  background: linear-gradient(180deg, #fffdf8 0%, #fff3de 100%) !important;
-  border: 1px solid rgba(217, 130, 52, 0.38) !important;
-  box-shadow: 0 10px 28px rgba(122, 34, 6, 0.22) !important;
+  background: linear-gradient(180deg, #fffdf9 0%, #fbeee2 100%) !important;
+  border: 1px solid rgba(92, 22, 46, 0.22) !important;
+  box-shadow: 0 10px 28px rgba(56, 11, 35, 0.22) !important;
 }
 #mDock.m-dock > * {
-  color: #6b1d07 !important;
+  color: #541423 !important;
 }
 #mDock.m-dock > a[href="jap.html"] svg {
-  filter: drop-shadow(0 4px 10px rgba(217, 98, 20, 0.45));
+  filter: drop-shadow(0 4px 10px rgba(154, 48, 22, 0.42));
 }
 
 /* Desktop Home warm saffron accents */
@@ -351,11 +354,20 @@ body:not([data-page]):not(.devotion) footer {
 }
 
 /* ============================================================================
- * 2. RAM NAAM JAP — Sacred Mandala, Pulse Rings, Tap Lotus Burst & Shimmer
+ * 2. RAM NAAM JAP — Single Clean Rudraksha Ring, Feathered Backdrop Plate,
+ *    Sacred Mandala, Pulse Rings, Halo Tap Spark & Feathered Portrait
  * ============================================================================ */
 body.devotion main .sanctum {
   position: relative;
   overflow: visible !important;
+}
+
+/* Neutralize mirrored var(--art) echo in .sanctum-rays so no ghost ring appears */
+body.devotion main .sanctum .sanctum-rays {
+  background: radial-gradient(circle at 48.8% 48%, transparent 29cqw, rgba(255, 138, 38, 0.16) 33cqw, transparent 42cqw) !important;
+  transform: none !important;
+  mask-image: none !important;
+  -webkit-mask-image: none !important;
 }
 
 .ut-jap-gfx {
@@ -364,6 +376,28 @@ body.devotion main .sanctum {
   pointer-events: none;
   z-index: 1;
   overflow: hidden;
+}
+
+/* Feathered radial backdrop plate concealing baked-in twin Rudraksha ring & petals in katha-art.webp */
+.ut-ring-plate {
+  position: absolute;
+  top: var(--ut-cy, 48.4%);
+  left: var(--ut-cx, 48.8%);
+  width: var(--ut-plate-d, 78cqw);
+  height: var(--ut-plate-d, 78cqw);
+  transform: translate3d(-50%, -50%, 0);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle closest-side,
+    #2e061b 0%,
+    #35081f 58%,
+    rgba(60, 12, 33, 0.96) 66%,
+    rgba(74, 16, 36, 0.78) 78%,
+    rgba(88, 22, 38, 0.28) 90%,
+    rgba(64, 14, 34, 0) 100%
+  );
+  z-index: 0;
+  pointer-events: none;
 }
 
 .ut-mandala {
@@ -406,16 +440,16 @@ body.devotion main .sanctum {
   position: absolute;
   top: var(--ut-cy, 48.4%);
   left: var(--ut-cx, 48.8%);
-  width: min(96cqw, 106%);
+  width: min(98cqw, 108%);
   aspect-ratio: 1;
   border-radius: 50%;
   background: repeating-conic-gradient(
     from 0deg,
-    rgba(255, 206, 98, 0.22) 0deg 6deg,
-    transparent 6deg 20deg
+    rgba(255, 206, 98, 0.20) 0deg 5deg,
+    transparent 5deg 20deg
   );
-  mask-image: radial-gradient(circle, transparent 34%, black 52%, transparent 74%);
-  -webkit-mask-image: radial-gradient(circle, transparent 34%, black 52%, transparent 74%);
+  mask-image: radial-gradient(circle closest-side, transparent 48%, rgba(0, 0, 0, 0.85) 64%, rgba(0, 0, 0, 0.38) 80%, transparent 98%);
+  -webkit-mask-image: radial-gradient(circle closest-side, transparent 48%, rgba(0, 0, 0, 0.85) 64%, rgba(0, 0, 0, 0.38) 80%, transparent 98%);
   animation: utRaysBreathe 4.2s ease-in-out infinite, utSunSpin 58s linear infinite;
   will-change: transform, opacity;
 }
@@ -438,35 +472,62 @@ body.devotion main .sanctum {
   animation: utEmberRise var(--ut-dur, 6s) linear var(--ut-delay, 0s) infinite;
 }
 
-/* Keep #ring's exact position:absolute coordinates from aarti24.css untouched! */
+/* Keep #ring's exact position:absolute coordinates, render clean Sita Ram Darbar art */
 body.devotion main #ring {
   z-index: 4;
 }
+body.devotion main #ring::before {
+  background: #2f0916 url(parivar.webp) 52% 41% / cover no-repeat !important;
+  box-shadow: 0 0 0 0.28cqw #ffd06d, 0 0 1.6cqw rgba(255, 168, 48, 0.78) !important;
+}
 
-/* Tap burst effects (spawned on every tap via motion-utsav.js) */
+/* Smooth edge-feather mask on Amit Dube ji portrait so zero seam box appears */
+body.devotion main .v19-organiser-cta .sign.v19-sign-left {
+  mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 100%) !important;
+  -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 100%) !important;
+  mask-composite: intersect !important;
+  -webkit-mask-composite: source-in !important;
+}
+
+/* Prevent duplicate/wrapping Share URL */
+body.devotion .v17-share-url {
+  white-space: nowrap !important;
+  font-size: clamp(11px, 3.05vw, 13.5px) !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  letter-spacing: -0.01em !important;
+}
+
+/* Tap burst effects (spawned ONCE per tap via motion-utsav.js along the ring halo) */
 .ut-tap-ripple {
   position: absolute;
-  width: min(58cqw, 240px);
+  width: min(56cqw, 224px);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 2.5px solid rgba(255, 224, 130, 0.92);
-  box-shadow: 0 0 24px rgba(255, 180, 62, 0.72), inset 0 0 18px rgba(255, 210, 108, 0.36);
+  border: 2.2px solid rgba(255, 224, 130, 0.9);
+  box-shadow: 0 0 22px rgba(255, 180, 62, 0.68), inset 0 0 16px rgba(255, 210, 108, 0.32);
   pointer-events: none;
   z-index: 6;
-  animation: utTapRipple 0.75s var(--ut-ease) forwards;
+  animation: utTapRipple 0.72s var(--ut-ease) forwards;
 }
 .ut-ram-spark {
   position: absolute;
-  font: 700 clamp(22px, 6.2cqw, 34px)/1 Eczar, serif;
-  color: #fff3bf;
+  font: 700 clamp(22px, 5.8cqw, 31px)/1 Eczar, serif;
+  color: #fff6cf;
   text-shadow:
-    0 0 10px rgba(255, 166, 38, 0.95),
-    0 0 24px rgba(232, 92, 18, 0.85),
-    0 2px 4px rgba(72, 12, 2, 0.9);
+    0 0 12px rgba(255, 178, 48, 0.98),
+    0 0 24px rgba(214, 72, 22, 0.9),
+    0 2px 4px rgba(56, 11, 35, 0.92);
   pointer-events: none;
-  z-index: 7;
+  z-index: 9;
   animation: utRamFloat 0.92s var(--ut-ease) forwards;
   white-space: nowrap;
+}
+
+/* Feather diya art edges inside Join & Share modals so zero faint box appears */
+body.devotion .v17-dlg-head {
+  mask-image: radial-gradient(ellipse 46% 64% at 50% 56%, #000 54%, transparent 98%) !important;
+  -webkit-mask-image: radial-gradient(ellipse 46% 64% at 50% 56%, #000 54%, transparent 98%) !important;
 }
 
 /* Animated `#tap` button liquid gold sheen & press spring */
@@ -501,52 +562,92 @@ body.devotion main .meter i {
 }
 
 /* ============================================================================
- * 3. RAMKATHA PAGE — Luminous Warm Saffron Palette & High-Level UI/UX
+ * 3. INNER PAGES (RAMKATHA, GALLERY, SEVA, INVITE) —
+ *    Warm Luminous Saffron + Subtle Jap Plum-Maroon Harmony
  * ============================================================================ */
-body[data-page="ramkatha"] {
-  --navy: #5c1f08;
-  --navy-soft: #7f2d0d;
-  --v17-navy: #b83d08;
+body[data-page="ramkatha"],
+body[data-page="gallery"],
+body[data-page="seva"],
+body[data-page="invite"] {
+  --navy: #4c1424;
+  --navy-soft: #6c1e2e;
+  --v17-navy: #8f2d14;
   background:
-    radial-gradient(ellipse 95% 42% at 50% 0%, rgba(248, 164, 58, 0.34), transparent 62%),
-    radial-gradient(ellipse 70% 38% at 90% 28%, rgba(232, 102, 24, 0.18), transparent 60%),
-    linear-gradient(180deg, #fff5e3 0%, #ffebd0 45%, #ffe6c4 100%) !important;
-  color: var(--ut-ink);
+    radial-gradient(ellipse 95% 42% at 50% 0%, rgba(248, 164, 58, 0.28), transparent 62%),
+    radial-gradient(ellipse 75% 40% at 88% 22%, rgba(74, 16, 46, 0.11), transparent 62%),
+    radial-gradient(ellipse 70% 36% at 10% 84%, rgba(56, 11, 35, 0.08), transparent 60%),
+    linear-gradient(180deg, #fff6ea 0%, #fcebd8 48%, #f8e2d0 100%) !important;
+  color: #3c140e;
 }
 
-body[data-page="ramkatha"] .s-header {
-  background: linear-gradient(180deg, #fffdf9 0%, #fff3df 100%) !important;
-  border-bottom: 1px solid rgba(217, 130, 52, 0.36) !important;
+body[data-page="ramkatha"] .s-header,
+body[data-page="gallery"] .s-header,
+body[data-page="seva"] .s-header,
+body[data-page="invite"] .s-header {
+  background: linear-gradient(180deg, #fffdf9 0%, #fceee2 100%) !important;
+  border-bottom: 1px solid rgba(92, 22, 46, 0.22) !important;
 }
 body[data-page="ramkatha"] .s-brand,
 body[data-page="ramkatha"] .s-menu-btn,
-body[data-page="ramkatha"] .s-hnav a {
-  color: #691f07 !important;
+body[data-page="ramkatha"] .s-hnav a,
+body[data-page="gallery"] .s-brand,
+body[data-page="gallery"] .s-menu-btn,
+body[data-page="gallery"] .s-hnav a,
+body[data-page="seva"] .s-brand,
+body[data-page="seva"] .s-menu-btn,
+body[data-page="seva"] .s-hnav a,
+body[data-page="invite"] .s-brand,
+body[data-page="invite"] .s-menu-btn,
+body[data-page="invite"] .s-hnav a {
+  color: #541423 !important;
 }
-body[data-page="ramkatha"] .s-hnav a[aria-current="page"] {
-  background: linear-gradient(180deg, #ffe7ba, #ffd48a) !important;
-  color: #5a1604 !important;
+body[data-page="ramkatha"] .s-hnav a[aria-current="page"],
+body[data-page="gallery"] .s-hnav a[aria-current="page"],
+body[data-page="seva"] .s-hnav a[aria-current="page"],
+body[data-page="invite"] .s-hnav a[aria-current="page"] {
+  background: linear-gradient(180deg, #ffe7ba, #f7ce96) !important;
+  color: #4b1020 !important;
 }
-body[data-page="ramkatha"] .s-dock {
-  background: linear-gradient(180deg, #fffdf9 0%, #fff3df 100%) !important;
-  border-top: 1px solid rgba(217, 130, 52, 0.36) !important;
+body[data-page="ramkatha"] .s-dock,
+body[data-page="gallery"] .s-dock,
+body[data-page="seva"] .s-dock,
+body[data-page="invite"] .s-dock {
+  background: linear-gradient(180deg, #fffdf9 0%, #fbeee2 100%) !important;
+  border-top: 1px solid rgba(92, 22, 46, 0.22) !important;
 }
 body[data-page="ramkatha"] .s-dock a,
-body[data-page="ramkatha"] .s-dock button {
-  color: #691f07 !important;
+body[data-page="ramkatha"] .s-dock button,
+body[data-page="gallery"] .s-dock a,
+body[data-page="gallery"] .s-dock button,
+body[data-page="seva"] .s-dock a,
+body[data-page="seva"] .s-dock button,
+body[data-page="invite"] .s-dock a,
+body[data-page="invite"] .s-dock button {
+  color: #541423 !important;
 }
 
-/* Warm luminous orange/saffron hero glow (not overly dark!) */
+body[data-page="seva"] .lx-hero {
+  background:
+    radial-gradient(circle at 82% 20%, rgba(255, 224, 130, 0.34), transparent 45%),
+    linear-gradient(155deg, #521428 0%, #9b3518 52%, #b84a16 100%) !important;
+}
+body[data-page="seva"] .s-card,
+body[data-page="gallery"] .v17-gal-card {
+  border-color: rgba(112, 30, 48, 0.22) !important;
+  box-shadow: 0 8px 24px rgba(56, 11, 35, 0.08) !important;
+}
+
+/* Warm luminous saffron + subtle maroon depth hero glow */
 body[data-page="ramkatha"] #kathaHero {
   background:
-    radial-gradient(circle at 82% 20%, rgba(255, 224, 130, 0.38), transparent 45%),
-    radial-gradient(circle at 12% 88%, rgba(242, 118, 22, 0.45), transparent 52%),
-    linear-gradient(160deg, #b83f0a 0%, #d95d14 48%, #a63408 100%) !important;
+    radial-gradient(circle at 82% 20%, rgba(255, 224, 130, 0.34), transparent 45%),
+    radial-gradient(circle at 12% 88%, rgba(74, 16, 46, 0.38), transparent 56%),
+    linear-gradient(158deg, #741e26 0%, #be4d16 48%, #82251c 100%) !important;
 }
 body[data-page="ramkatha"] .v17-rk-sankalp-box {
-  background: linear-gradient(125deg, rgba(140, 38, 6, 0.92), rgba(188, 66, 12, 0.88)) !important;
+  background: linear-gradient(125deg, rgba(64, 14, 34, 0.92), rgba(154, 52, 20, 0.88)) !important;
   border: 1.5px solid rgba(255, 224, 148, 0.72) !important;
-  box-shadow: 0 12px 30px rgba(122, 34, 6, 0.28) !important;
+  box-shadow: 0 12px 30px rgba(56, 11, 35, 0.3) !important;
 }
 body[data-page="ramkatha"] .v17-rk-cta-gold {
   position: relative;
@@ -1245,47 +1346,74 @@ body[data-page="ramkatha"] .s-card.rk-reveal.is-visible {
   body .v17-lang-seg button.is-on,
   #mShell .v17-lang-seg button.is-on,
   #mShell .m-hcontrols .v17-lang-seg button.is-on {
-    background: linear-gradient(135deg, #e06514 0%, #b83d08 100%) !important;
+    background: linear-gradient(135deg, #c95216 0%, #6e1c28 100%) !important;
     color: #fff8e6 !important;
-    box-shadow: 0 2px 10px rgba(217, 93, 17, 0.38) !important;
+    box-shadow: 0 2px 10px rgba(74, 16, 46, 0.34) !important;
   }
 
   html:has(#mShell),
   body:has(#mShell),
   #mShell {
-    background: linear-gradient(180deg, #b94a0c 0%, #c85210 55%, #8a2907 100%) !important;
+    background: linear-gradient(180deg, #6e231d 0%, #a53d15 36%, #943018 70%, #440d23 100%) !important;
+  }
+
+  body.devotion main .sanctum .sanctum-rays {
+    background: radial-gradient(circle at 48.8% 48%, transparent 29cqw, rgba(255, 138, 38, 0.16) 33cqw, transparent 42cqw) !important;
+    transform: none !important;
+    mask-image: none !important;
+    -webkit-mask-image: none !important;
+  }
+
+  body.devotion main #ring::before {
+    background: #2f0916 url(parivar.webp) 52% 41% / cover no-repeat !important;
+    box-shadow: 0 0 0 0.28cqw #ffd06d, 0 0 1.6cqw rgba(255, 168, 48, 0.78) !important;
+  }
+
+  body.devotion main .v19-organiser-cta .sign.v19-sign-left {
+    mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 100%) !important;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 80%, transparent 100%), linear-gradient(180deg, transparent 0%, #000 12%, #000 100%) !important;
+    mask-composite: intersect !important;
+    -webkit-mask-composite: source-in !important;
+  }
+
+  body.devotion .v17-share-url {
+    white-space: nowrap !important;
+    font-size: clamp(11px, 3.05vw, 13.5px) !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    letter-spacing: -0.01em !important;
   }
 
   @media (max-width: 820px) and (orientation: portrait) {
     #mShell {
-      background: linear-gradient(180deg, #b94a0c 0%, #c85210 55%, #8a2907 100%) !important;
+      background: linear-gradient(180deg, #6e231d 0%, #a53d15 36%, #943018 70%, #440d23 100%) !important;
     }
     #mOpening {
-      background: linear-gradient(180deg, #c25210 0%, #dd6e1c 40%, #c44c0d 72%, #8e2a07 100%) !important;
+      background: linear-gradient(180deg, #8b2e19 0%, #c85819 38%, #a63718 72%, #4a1026 100%) !important;
     }
     #mWall {
-      background: #c85614 !important;
+      background: #a43b18 !important;
     }
     #mWall .m-belt img {
-      border-right-color: #c85614 !important;
+      border-right-color: #a43b18 !important;
     }
     #mOpening:after {
       background:
-        radial-gradient(ellipse 56% 18% at 50% 17%, rgba(128, 38, 6, 0.62), transparent 72%),
-        radial-gradient(ellipse 70% 34% at 50% 62%, rgba(255, 186, 84, 0.32), transparent 70%),
+        radial-gradient(ellipse 56% 18% at 50% 17%, rgba(74, 16, 46, 0.52), transparent 72%),
+        radial-gradient(ellipse 70% 34% at 50% 62%, rgba(255, 186, 84, 0.28), transparent 70%),
         linear-gradient(
           180deg,
-          rgba(148, 48, 9, 0.48) 0%,
-          rgba(176, 62, 12, 0.28) 22%,
-          rgba(208, 84, 18, 0.1) 36%,
-          rgba(186, 68, 12, 0.3) 56%,
-          rgba(176, 62, 10, 0.84) 72%,
-          #aa3609 86%,
-          #882607 100%
+          rgba(90, 22, 34, 0.44) 0%,
+          rgba(148, 48, 18, 0.24) 22%,
+          rgba(186, 72, 18, 0.08) 38%,
+          rgba(128, 36, 30, 0.34) 58%,
+          rgba(98, 22, 34, 0.76) 74%,
+          #641628 88%,
+          #3d0b20 100%
         ) !important;
     }
     #mInviteBtn {
-      background: linear-gradient(125deg, #f79222 0%, #d95510 44%, #f2982e 74%, #c9460c 100%) !important;
+      background: linear-gradient(125deg, #f08922 0%, #c44418 44%, #e88e2e 74%, #7b1e28 100%) !important;
       background-size: 220% 220% !important;
       color: #fff9ec !important;
       border: 1.5px solid rgba(255, 232, 168, 0.88) !important;
@@ -1294,7 +1422,7 @@ body[data-page="ramkatha"] .s-card.rk-reveal.is-visible {
     }
     #mInviteBtn span {
       color: #fff9ec !important;
-      text-shadow: 0 1px 6px rgba(90, 22, 2, 0.45) !important;
+      text-shadow: 0 1px 6px rgba(56, 11, 35, 0.5) !important;
     }
     #mInviteBtn span:last-child {
       color: #fff3c7 !important;

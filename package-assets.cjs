@@ -31,7 +31,7 @@ const assets = fs
   .filter(s => s !== 'firebase-applet-config.json' && s !== 'sw.js' && fs.statSync(p + s).isFile())
   .sort();
 const hash=require('node:crypto').createHash('sha256')
-hash.update('offline-navigation-2')
+hash.update('offline-navigation-3')
 for(const file of assets)hash.update(file).update(fs.readFileSync(p+file))
 const rev=hash.digest('hex').slice(0,12)
 w(
@@ -49,8 +49,15 @@ self.addEventListener('fetch', e => {
   if (e.request.mode === 'navigate' || isHtmlFile(file)) {
     const htmlKey = files.includes(file) ? file : (files.includes(file + '.html') ? file + '.html' : '');
     if (htmlKey) {
-      // Never persist a response carrying a query string or mix versions on disk.
-      e.respondWith(fetch(e.request).catch(()=>caches.match(htmlKey,{cacheName:name})));
+      e.respondWith((async () => {
+        const cache = await caches.open(name);
+        const cached = await cache.match(htmlKey);
+        const fresh = fetch(e.request).then(res => {
+          if (res && res.ok && !u.search) cache.put(htmlKey, res.clone()).catch(() => {});
+          return res;
+        }).catch(() => cached);
+        return cached || fresh;
+      })());
     }
     return;
   }

@@ -32,4 +32,17 @@
 html.v19-large-text .devotion dialog [data-stage] :is(button,label,p){font-size:1.1rem!important;line-height:1.45!important}
 @media(prefers-reduced-motion:reduce){.devotion dialog .v19-welcome *,.devotion dialog .v19-otp-boxes.is-shake{animation:none!important}}
 body.devotion dialog article .v19-welcome button#v19WelGo{color:#420719!important;-webkit-text-fill-color:#420719!important;text-shadow:none!important;font-weight:800!important}
+.devotion dialog .otp-send-anim{margin:8px 0;padding:12px 12px 10px;border-radius:14px;background:radial-gradient(ellipse at 50% 0%,#6d1f1d88,#2b0314dd);border:1px solid #f5d58a55;text-align:center}
+.devotion dialog .otp-send-stage{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px}
+.devotion dialog .otp-node{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,#ffeaa6,#cf7a14);box-shadow:0 0 14px #ffb13399}
+.devotion dialog .otp-node svg{width:19px;height:19px;stroke:#3d0902;fill:none;stroke-width:2}
+.devotion dialog .otp-wave-track{position:relative;width:92px;height:4px;border-radius:99px;background:#f5d58a30;overflow:hidden}
+.devotion dialog .otp-pulse-dot{position:absolute;top:-3px;left:-10px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff8d2,#ff9d2b);box-shadow:0 0 10px #ffc34d;animation:pfTravel 1.35s cubic-bezier(.35,0,.25,1) infinite}
+.devotion dialog .otp-pulse-dot.d2{animation-delay:.45s}
+.devotion dialog .otp-pulse-dot.d3{animation-delay:.9s}
+.devotion dialog .otp-shimmer-bar{height:3px;border-radius:99px;background:#f5d58a24;overflow:hidden;margin:0 auto 7px;max-width:220px}
+.devotion dialog .otp-shimmer-bar i{display:block;height:100%;width:48%;border-radius:99px;background:linear-gradient(90deg,transparent,#ffe494,#ff9d2e,transparent);animation:pfShimmer 1.2s ease-in-out infinite}
+.devotion dialog .otp-send-copy{margin:0;font-size:13px;font-weight:600;color:#ffe8b0;line-height:1.4}
+@keyframes pfTravel{0%{transform:translateX(0) scale(.75);opacity:0}20%{opacity:1}80%{opacity:1}100%{transform:translateX(108px) scale(.95);opacity:0}}
+@keyframes pfShimmer{0%{transform:translateX(-110%)}100%{transform:translateX(220%)}}
 }

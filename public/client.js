@@ -180,6 +180,16 @@ async function adopt(mem) {
     return
   }
   await cacheProfile(mem)
+  try {
+    localStorage.setItem('jaiLastProfileMeta', JSON.stringify({
+      uid: mem.uid,
+      name: mem.name || '',
+      guest: !!mem.guest,
+      days: mem.days || {},
+      acks: mem.acks || {},
+      totalJap: Number(mem.totalJap || 0),
+    }))
+  } catch {}
   restoreFailed = false
   paint()
 }
@@ -248,7 +258,7 @@ const day = () => new Date(Date.now() + offset + 19800000).toISOString().slice(0
 const phase = d => (d < '2027-01-22' ? 'practice' : d <= '2027-01-30' ? 'event' : 'after')
 const phaseLabel = p =>
   p === 'practice'
-    ? t('अभ्यास', 'सराव', 'Practice')
+    ? t('राम नाम जप', 'रामनाम जप', 'Ram Naam Jap')
     : p === 'event'
       ? t('कथा', 'कथा', 'Katha')
       : t('उत्तर', 'नंतर', 'Post-event')
@@ -537,7 +547,7 @@ async function joinAnonymously(warnEl) {
   try {
     if (!auth) await reconnect()
     if (!auth?.hasFirestore) {
-      if (warnEl) warnEl.textContent = t('कनेक्ट हो रहा है। थोड़ी देर रुकें या नीचे से अभ्यास चुनें।', 'जोडले जात आहे.', 'Connecting. Please wait or practice locally.')
+      if (warnEl) warnEl.textContent = t('कनेक्ट हो रहा है। थोड़ी देर रुकें या नीचे से स्थानीय जप चुनें।', 'जोडले जात आहे. कृपया थांबा किंवा स्थानिक जप निवडा.', 'Connecting. Please wait or chant locally on this phone.')
       return
     }
     apiMode = 'firestore'
@@ -655,7 +665,7 @@ function enter() {
     '<div class="v17-join-stack">' +
       '<button type="button" id="member" class="v17-join-card is-gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M4 21v-2a8 7 0 0 1 16 0v2ZM16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><strong>' + t('नाम और मोबाइल से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number') + '</strong><small>' + t('OTP से आपका जप हर फोन पर सुरक्षित रहेगा', 'OTP ने तुमचा जप प्रत्येक फोनवर सुरक्षित राहील', 'Save verified history & certificates via OTP') + '</small></button>' +
       '<button type="button" id="guest" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M5 21a7 7 0 0 1 14 0M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M1 19q0-5 5-6M23 19q0-5-5-6M6 6a3 3 0 1 0 0 5M18 6a3 3 0 1 1 0 5"/></svg><strong>' + t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Chant without name') + '</strong><small>' + t('नाम या नंबर नहीं चाहिए — तुरंत शुरू करें', 'नाव किंवा नंबर नको — लगेच सुरू करा', 'No name or phone needed — start instantly') + '</small></button>' +
-      '<button type="button" id="practice" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M10 19h4"/></svg><strong>' + t('सिर्फ इस फोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this phone only') + '</strong><small>' + t('सिर्फ अभ्यास · मुख्य जप में नहीं जुड़ता', 'फक्त सराव · मुख्य जपात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
+      '<button type="button" id="practice" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M10 19h4"/></svg><strong>' + t('सिर्फ इस फोन पर जप', 'फक्त या फोनवर जप', 'Chant on this phone only') + '</strong><small>' + t('इस फ़ोन पर सुरक्षित • ऑनलाइन जुड़कर सिंक करें', 'या फोनवर सुरक्षित • ऑनलाइन जोडून सिंक करा', 'Saved on this device • sync when online') + '</small></button>' +
     '</div>' +
     '<p id="warn" role="status"></p>'
   )
@@ -665,7 +675,7 @@ function enter() {
   }
   const warnEl = $('#warn')
   const warn = () => {
-    if (warnEl) warnEl.textContent = t('कनेक्शन नहीं हुआ। फिर कोशिश करें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
+    if (warnEl) warnEl.textContent = t('कनेक्शन नहीं हुआ। फिर कोशिश करें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or chant locally.')
   }
   if (!canSign && !local && warnEl) {
     warn()
@@ -706,6 +716,7 @@ function enter() {
   if ($('#practice')) {
     $('#practice').onclick = () => {
       local = true
+      try { localStorage.setItem('jaiLocalMode', '1') } catch {}
       unsubGlobals?.();unsubGlobals=null
       person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
       $('dialog')?.close()
@@ -825,7 +836,8 @@ function count(evtOrX, maybeY) {
   }
   if (!memberId) window.japPlatform?.idbPutDay?.(d, queue[d])
   paint()
-  spawnFloatingRam(fx, fy)
+  // Floating "राम" spark & ripple are spawned once inside motion-utsav.js (fallback only when reduced/absent)
+  if (!document.querySelector('.ut-jap-gfx')) spawnFloatingRam(fx, fy)
   if (nextSum > 0 && nextSum % 108 === 0) {
     spawnMalaCelebration(() => showMalaCompleteModal(Math.floor(nextSum / 108)))
   }
@@ -936,7 +948,7 @@ function confirmSignOut(pending) {
     $('#confirmOut').onclick = () => {
       person = null
       memberId = ''
-      localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+      localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');localStorage.removeItem('jaiLastProfileMeta');localStorage.removeItem('jaiLocalMode');if(!local)auth?.leave().catch(()=>message(again))
       $('dialog')?.close()
       paint()
     }
@@ -972,7 +984,7 @@ if ($('#history')) {
           if (!local && pend > 0) return confirmSignOut(pend)
           person = null
           memberId = ''
-          localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+          localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');localStorage.removeItem('jaiLastProfileMeta');localStorage.removeItem('jaiLocalMode');if(!local)auth?.leave().catch(()=>message(again))
           $('dialog')?.close()
           paint()
         },
@@ -1074,7 +1086,7 @@ if ($('#history')) {
         if (!local && pending > 0) return confirmSignOut(pending)
         person = null
         memberId = ''
-        localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+        localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');localStorage.removeItem('jaiLastProfileMeta');localStorage.removeItem('jaiLocalMode');if(!local)auth?.leave().catch(()=>message(again))
         $('dialog')?.close()
         paint()
       }
@@ -1099,9 +1111,9 @@ if ($('#pledge')) {
       '<h2>' + ($('.eyebrow')?.textContent || titleJap) + '</h2>' + (window.sankalp?.detail() || '') +
       '<p>' +
       t(
-        '22–30 जनवरी 2027 · भारतीय समय (IST)। अभ्यास पहले अलग गिना जाता है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं।',
-        '22–30 जानेवारी 2027 · भारतीय वेळ (IST). सराव वेगळा मोजला जातो. 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात.',
-        '22–30 January 2027 IST. Practice before the event is counted separately. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal.'
+        '22–30 जनवरी 2027 · भारतीय समय (IST)। 108 जप से एक माला पूरी होती है। केवल सिंक हुए कथा जप मुख्य लक्ष्य में जुड़ते हैं।',
+        '22–30 जानेवारी 2027 · भारतीय वेळ (IST). 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात.',
+        '22–30 January 2027 IST. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal.'
       ) +
       '</p>' +
       languages +
@@ -1202,6 +1214,7 @@ async function initializeJap() {
             localStorage.removeItem('jaiMemberId')
             localStorage.removeItem('jaiMemberPhone')
             localStorage.removeItem('jaiMemberName')
+            localStorage.removeItem('jaiLastProfileMeta')
             sessionStorage.removeItem('japTransfer')
             if($('#pfSync'))$('dialog')?.close()
           }
@@ -1247,7 +1260,22 @@ async function initializeJap() {
   } catch (err) {console.warn('Jap initialization unavailable',err?.code||err?.name)}
 }
 
-if (local && !led) person = { memberId:'', guest:true, name:guestName, phone:'', days:{}, acks:{} }
+// Hydrate cached session immediately so returning to jap.html (online or offline) shows prior counts with zero 0/108 flash or Join loop
+if (!local && !led) {
+  try {
+    const cachedMeta = JSON.parse(localStorage.getItem('jaiLastProfileMeta') || 'null')
+    if (cachedMeta && cachedMeta.uid && (!cachedMeta.guest || localStorage.getItem('jaiMemberId') === cachedMeta.uid)) {
+      memberId = cachedMeta.uid
+      person = { memberId: cachedMeta.uid, uid: cachedMeta.uid, guest: !!cachedMeta.guest, name: cachedMeta.name || guestName, phone: '', days: cachedMeta.days || {}, acks: cachedMeta.acks || {}, totalJap: Number(cachedMeta.totalJap || 0) }
+      restoring = false
+    } else if (localStorage.getItem('jaiLocalMode') === '1' || (!navigator.onLine && localStorage.getItem('device-practice-v1'))) {
+      local = true
+      person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
+      restoring = false
+    }
+  } catch {}
+}
+if (local && !led && !person) person = { memberId:'', guest:true, name:guestName, phone:'', days:{}, acks:{} }
 reconnect().finally(()=>{restoring=false;paint();sync()})
 addEventListener('online', async () => {
   await reconnect()

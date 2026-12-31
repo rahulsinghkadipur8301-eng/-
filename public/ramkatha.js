@@ -196,7 +196,7 @@ function updateCountdown() {
 
   const today = todayISTString()
   if (today < '2027-01-21') {
-    txt('rkNowText', tr('अभी आप राम नाम जप की प्रैक्टिस कर सकते हैं।', 'कार्यक्रम सुरू होण्यापूर्वी रामनाम जप सराव सुरू आहे.', 'Pre-event preparation and daily Ram Naam Jap practice are active.'))
+    txt('rkNowText', tr('अभी आप राम नाम जप कर सकते हैं।', 'कार्यक्रम सुरू होण्यापूर्वी रामनाम जप सुरू आहे.', 'Daily Ram Naam Jap is open and active.'))
     txt('rkNextText', tr('अगला कार्यक्रम: 21 जनवरी 2027, शाम 4:00 बजे (IST) — भव्य कलश यात्रा।', 'पुढील मुख्य सोहळा: 21 जानेवारी 2027, सायं. 4:00 वाजता — भव्य कलश यात्रा.', 'Next major event: 21 January 2027, 4:00 PM IST — Kalash Yatra.'))
   } else if (today === '2027-01-21') {
     txt('rkNowText', tr('आज: भव्य कलश यात्रा (शाम 4:00 बजे IST से), नालासोपारा पूर्व।', 'आज: भव्य कलश यात्रा (सायं. 4:00 पासून), नालासोपारा पूर्व.', 'Today: Kalash Yatra (from 4:00 PM IST), Nalasopara East.'))

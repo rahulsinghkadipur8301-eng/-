@@ -41,6 +41,9 @@
     gfx.className = 'ut-jap-gfx'
     gfx.setAttribute('aria-hidden', 'true')
 
+    const plate = document.createElement('div')
+    plate.className = 'ut-ring-plate'
+
     const rays = document.createElement('div')
     rays.className = 'ut-sun-rays'
 
@@ -74,7 +77,7 @@
     const r2 = document.createElement('div')
     r2.className = 'ut-pulse-ring r2'
 
-    gfx.append(rays, outerSvg, innerSvg, r1, r2)
+    gfx.append(plate, rays, outerSvg, innerSvg, r1, r2)
     sanctum.prepend(gfx)
     spawnEmbers(sanctum, 12, 'ut-jap-embers')
 
@@ -86,8 +89,11 @@
       if (!sRect.width || !sRect.height || !rRect.width) return
       const cx = ((rRect.left + rRect.width / 2 - sRect.left) / sRect.width) * 100
       const cy = ((rRect.top + rRect.height / 2 - sRect.top) / sRect.height) * 100
+      // Cover the slightly wider baked-in Rudraksha ring & petals smoothly
+      const plateD = Math.max(rRect.width * 1.62, sRect.width * 0.9)
       gfx.style.setProperty('--ut-cx', cx.toFixed(2) + '%')
       gfx.style.setProperty('--ut-cy', cy.toFixed(2) + '%')
+      gfx.style.setProperty('--ut-plate-d', plateD.toFixed(1) + 'px')
     }
     alignCenter()
     requestAnimationFrame(alignCenter)
@@ -97,28 +103,39 @@
     }
 
     let lastBurst = 0
+    let sparkSide = 1
     const spawnTapBurst = (clientX, clientY) => {
       const now = performance.now()
       if (now - lastBurst < 120) return
       lastBurst = now
-      const rect = sanctum.getBoundingClientRect()
-      const x = clientX ? Math.min(Math.max(clientX - rect.left, 24), rect.width - 24) : rect.width / 2
-      const y = clientY ? Math.min(Math.max(clientY - rect.top, 24), rect.height - 24) : rect.height / 2
+      const sRect = sanctum.getBoundingClientRect()
+      const rRect = ringEl ? ringEl.getBoundingClientRect() : sRect
+      const rcx = rRect.left + rRect.width / 2 - sRect.left
+      const rcy = rRect.top + rRect.height / 2 - sRect.top
+      const rx = clientX ? Math.min(Math.max(clientX - sRect.left, 24), sRect.width - 24) : rcx
+      const ry = clientY ? Math.min(Math.max(clientY - sRect.top, 24), sRect.height - 24) : rcy
 
       const ripple = document.createElement('span')
       ripple.className = 'ut-tap-ripple'
-      ripple.style.left = x + 'px'
-      ripple.style.top = y + 'px'
+      ripple.style.left = rx + 'px'
+      ripple.style.top = ry + 'px'
       sanctum.append(ripple)
-      setTimeout(() => ripple.remove(), 780)
+      setTimeout(() => ripple.remove(), 760)
+
+      // Spawn ONE graceful golden "राम" spark near the upper halo arc (never over #tap or portrait)
+      sparkSide = -sparkSide
+      const angle = sparkSide > 0 ? -0.35 - Math.random() * 0.55 : -2.24 - Math.random() * 0.55
+      const rad = (rRect.width || sRect.width * 0.62) * 0.49
+      const sx = Math.min(Math.max(rcx + Math.cos(angle) * rad, 34), sRect.width - 34)
+      const sy = Math.min(Math.max(rcy + Math.sin(angle) * rad, 22), sRect.height * 0.58)
 
       const spark = document.createElement('span')
       spark.className = 'ut-ram-spark'
       spark.textContent = 'राम'
-      spark.style.left = x + 'px'
-      spark.style.top = y + 'px'
+      spark.style.left = sx + 'px'
+      spark.style.top = sy + 'px'
       sanctum.append(spark)
-      setTimeout(() => spark.remove(), 950)
+      setTimeout(() => spark.remove(), 920)
     }
 
     sanctum.addEventListener('pointerdown', e => {

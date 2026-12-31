@@ -540,7 +540,7 @@ window.japPlatform = (() => {
       ? trLocal('आपका फिर से स्वागत है। चलिए वहीं से जप आगे बढ़ाएं।', 'तुमचे पुन्हा स्वागत आहे. चला तिथूनच जप पुढे नेऊया.', 'Welcome back. Let us continue your Jap.')
       : isEventWindow
         ? trLocal('एक करोड़ राम नाम जप में जुड़ने के लिए धन्यवाद।', 'एक कोटी रामनाम जपात सहभागी झाल्याबद्दल धन्यवाद.', 'Thank you for joining the 1 Crore Ram Naam Jap.')
-        : trLocal('राम नाम जप में आपका स्वागत है।', 'सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.', 'Practice is open now. Official counting starts on 22 Jan.')
+        : trLocal('राम नाम जप में आपका स्वागत है।', 'रामनाम जपात तुमचे स्वागत आहे.', 'Welcome to Ram Naam Jap. Collective event counting runs 22–30 Jan.')
 
     const progressHtml = isReturning
       ? `<div class="v19-wel-stats"><div><b>${fmt(totalJap)}</b><span>${trLocal('आपके अब तक के जप', 'तुमचे आतापर्यंतचे जप', 'Your Jap so far')}</span></div><div><b>${fmt(malas)}</b><span>${trLocal('पूरी माला', 'पूर्ण माळा', 'Malas done')}</span></div></div>`
@@ -668,6 +668,20 @@ window.japPlatform = (() => {
         $('#pfVerBtn').disabled=lock || !confirmation || $('#pfCode').value.length!==6
         $('#pfCode').disabled=lock || !confirmation
       }
+      const animHost=$('#pfSendAnim')
+      if(animHost){
+        if(next==='INITIALIZING_AUTH'||next==='SENDING_OTP'){
+          const nm=esc((pendingName||$('#pfName')?.value||'').trim().replace(/(?:\s+(?:जी|ji))+$/i,'').trim())
+          const msg=nm
+            ? t(`प्रतीक्षा करें, राम भक्त ${nm} जी… आपका OTP भेजा जा रहा है`,`कृपया थांबा, राम भक्त ${nm} जी… तुमचा OTP पाठवला जात आहे`,`Please wait, Ram Bhakt ${nm} Ji… sending your OTP`)
+            : t('प्रतीक्षा करें… आपका OTP भेजा जा रहा है','कृपया थांबा… तुमचा OTP पाठवला जात आहे','Please wait… sending your OTP')
+          animHost.hidden=false
+          animHost.innerHTML=`<div class="otp-send-anim" role="status" aria-live="polite"><div class="otp-send-stage" aria-hidden="true"><span class="otp-node otp-diya-node"><svg viewBox="0 0 24 24"><path d="M12 3q4 4 0 8-4-4 0-8Z"/><path d="M4 14h16q-1 6-8 6t-8-6Z"/></svg></span><span class="otp-wave-track"><i class="otp-pulse-dot d1"></i><i class="otp-pulse-dot d2"></i><i class="otp-pulse-dot d3"></i></span><span class="otp-node otp-phone-node"><svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span></div><div class="otp-shimmer-bar" aria-hidden="true"><i></i></div><p class="otp-send-copy">${msg}</p></div>`
+        } else {
+          animHost.hidden=true
+          animHost.innerHTML=''
+        }
+      }
       if(lock){
         const btn=$('#pfRetry') || (next==='VERIFYING_OTP'?$('#pfVerBtn'):$('#pfResend') || $('#pfSendOtp'))
         btn.classList.add('waiting')
@@ -729,6 +743,7 @@ window.japPlatform = (() => {
           `<label class="pf-consent"><input type="checkbox" id="pfConsent" ${pendingConsent ? 'checked' : ''}><span>${trLocal('मैं प्राइवेसी नियमों से सहमत हूँ। मेरा नंबर पब्लिक नहीं दिखेगा।', 'मी गोपनीयता नियमांशी सहमत आहे. माझा नंबर कोणालाही दिसणार नाही.', 'I agree to the privacy terms. My mobile number will never be shown publicly.')} <button type="button" id="pfPrivacyBtn" class="v19-inline-link">${trLocal('पढ़ें', 'वाचा', 'Read')}</button></span></label>` +
           `<div id="pfPrivacyBox" class="v19-privacy-box" hidden>${trLocal('आपका मोबाइल नंबर सिर्फ आपके जप को सुरक्षित रखने और दूसरे फोन पर वापस पाने के लिए उपयोग होता है। यह किसी विज्ञापन या पब्लिक लिस्ट में कभी नहीं दिखाया जाता।', 'तुमचा नंबर फक्त तुमचा जप जतन करण्यासाठी वापरला जातो. तो सार्वजनिक यादीत कधीही दिसत नाही.', 'Your mobile number is only used to verify and restore your Jap across devices. It is never displayed publicly or sold.')}</div>` +
           `<p class="v19-fb-note">${trLocal('OTP किसी के साथ शेयर न करें।', 'OTP पाठवण्यासाठी सुरक्षित मोबाईल वेरिफिकेशन वापरले जाईल.', 'Secure phone verification is used to send your OTP.')}</p>` +
+          `<div id="pfSendAnim" hidden></div>` +
           `<div id="pfOtpErr" class="auth-err-text" role="alert"></div>` +
           `<button type="submit" id="pfSendOtp" class="primary v19-btn-full">${trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')}</button>` +
           `<button type="button" id="pfAnonJoin" class="v19-link-btn">${trLocal('बिना नंबर के जप करें', 'नंबरशिवाय जप करा', 'Chant without number')}</button>` +

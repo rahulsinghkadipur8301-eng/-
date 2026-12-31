@@ -1,6 +1,6 @@
-/* V26.1 — Personal Sadhana Dashboard ("मेरी साधना") */
+/* Keep personal stats visible during background sync/restore (no 0/108 blanking) */
 .sadhanaWaiting .v17-jap-stats {
-  visibility: hidden;
+  visibility: visible;
 }
 
 body.devotion dialog:has(#sd) {
@@ -986,3 +986,286 @@ dialog:has(#sd) article {
   stroke: #3d0902 !important;
   stroke-width: 2.2 !important;
 }
+
+/* Personalized Sita Ram Avatar + Upload Photo Button */
+.sd-avatar-wrap {
+  position: relative;
+  width: 96px;
+  height: 96px;
+  margin: 0 auto 10px;
+  display: grid;
+  place-items: center;
+}
+.sd-avatar {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: 52% 40%;
+  border: 2.5px solid var(--sd-gold);
+  background: #2f0916;
+  box-shadow: 0 0 0 4px #d9a44138, 0 0 26px #ff9e38aa;
+}
+.sd-avatar.is-custom {
+  object-position: center center;
+}
+#sd .sd-photo-btn {
+  position: absolute !important;
+  right: -2px;
+  bottom: -2px;
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 50% !important;
+  display: grid !important;
+  place-items: center !important;
+  background: linear-gradient(145deg, #ffeaa8, #df9122) !important;
+  border: 2px solid #260015 !important;
+  box-shadow: 0 3px 10px #0008 !important;
+}
+#sd .sd-photo-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+  stroke: #3c0904 !important;
+}
+#sd #sd-photo-input,
+#sd input[type="file"],
+#sd [hidden] {
+  display: none !important;
+  position: absolute !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+#sd .sd-photo-reset {
+  display: inline-block;
+  margin: 0 auto 6px;
+  padding: 3px 10px !important;
+  font-size: 11.5px !important;
+  color: #ffe29d !important;
+  text-decoration: underline;
+  background: #39051da8 !important;
+  border-radius: 999px !important;
+}
+.sd-photo-hint {
+  margin: 0 auto 6px;
+  font-size: 11.5px;
+  color: #f3dcae;
+  opacity: 0.9;
+}
+.sd-greet-sub {
+  margin: 0 auto 8px;
+  max-width: 300px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #f8e5c4;
+}
+
+/* Inline Profile Login Card & Signed-In Card */
+.sd-auth-sub {
+  margin: 0 0 12px;
+  font-size: 13px;
+  line-height: 1.48;
+  color: #f2dab9;
+}
+.sd-login-form {
+  display: grid;
+  gap: 10px;
+  text-align: left;
+}
+.sd-field-lbl {
+  display: grid !important;
+  gap: 5px;
+  font-size: 13px !important;
+  font-weight: 600;
+  color: #ffe7b0 !important;
+}
+.sd-phone-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  border: 1px solid var(--sd-edge);
+  border-radius: 11px;
+  background: #2b0414;
+  overflow: hidden;
+}
+.sd-phone-wrap span {
+  padding: 9px 10px;
+  font-weight: 700;
+  font-size: 14px;
+  color: #ffd982;
+  background: #3d091d;
+  border-right: 1px solid #d9a44140;
+}
+#sd .sd-phone-wrap input {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  width: 100% !important;
+}
+#sd .sd-consent-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px !important;
+  font-size: 12.5px !important;
+  color: #eed4b3 !important;
+  text-align: left !important;
+}
+#sd .sd-otp-input {
+  text-align: center !important;
+  font: 700 20px/1.2 Georgia, serif !important;
+  letter-spacing: 0.35em !important;
+}
+#sd .sd-full-btn {
+  width: 100% !important;
+  margin: 4px 0 0 !important;
+}
+.sd-auth-err {
+  font-size: 12.5px;
+  color: #ffab96;
+  min-height: 0;
+  text-align: center;
+}
+.sd-profile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  text-align: left;
+}
+.sd-profile-info {
+  min-width: 0;
+}
+.sd-profile-info strong {
+  display: block;
+  font: 700 17px/1.25 Eczar, Georgia, serif;
+  color: #ffe9b4;
+}
+.sd-profile-info span {
+  display: block;
+  font-size: 12.5px;
+  color: #ebd0a7;
+}
+#sd .sd-logout-pill {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  border: 1px solid #f5a08077 !important;
+  background: #470a1c !important;
+  color: #ffd8cb !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  flex-shrink: 0;
+}
+#sd .sd-logout-pill svg {
+  width: 14px !important;
+  height: 14px !important;
+  stroke: #ffd8cb !important;
+}
+
+/* Rich Animated OTP Sending Visual (shared between Sadhana & OTP modal) */
+.otp-send-anim {
+  margin: 6px 0;
+  padding: 12px 12px 10px;
+  border-radius: 14px;
+  background: radial-gradient(ellipse at 50% 0%, #6d1f1d88, #2b0314dd);
+  border: 1px solid #f5d58a55;
+  text-align: center;
+}
+.otp-send-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.otp-node {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 40% 35%, #ffeaa6, #cf7a14);
+  box-shadow: 0 0 14px #ffb13399;
+}
+.otp-node svg {
+  width: 19px !important;
+  height: 19px !important;
+  stroke: #3d0902 !important;
+  fill: none;
+  stroke-width: 2;
+}
+.otp-wave-track {
+  position: relative;
+  width: 92px;
+  height: 4px;
+  border-radius: 99px;
+  background: #f5d58a30;
+  overflow: hidden;
+}
+.otp-pulse-dot {
+  position: absolute;
+  top: -3px;
+  left: -10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff8d2, #ff9d2b);
+  box-shadow: 0 0 10px #ffc34d;
+  animation: otpTravel 1.35s cubic-bezier(0.35, 0, 0.25, 1) infinite;
+}
+.otp-pulse-dot.d2 { animation-delay: 0.45s; }
+.otp-pulse-dot.d3 { animation-delay: 0.9s; }
+.otp-shimmer-bar {
+  height: 3px;
+  border-radius: 99px;
+  background: #f5d58a24;
+  overflow: hidden;
+  margin: 0 auto 7px;
+  max-width: 220px;
+}
+.otp-shimmer-bar i {
+  display: block;
+  height: 100%;
+  width: 48%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #ffe494, #ff9d2e, transparent);
+  animation: otpShimmer 1.2s ease-in-out infinite;
+}
+.otp-send-copy {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffe8b0;
+  line-height: 1.4;
+}
+@keyframes otpTravel {
+  0% { transform: translateX(0) scale(0.75); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateX(108px) scale(0.95); opacity: 0; }
+}
+@keyframes otpShimmer {
+  0% { transform: translateX(-110%); }
+  100% { transform: translateX(220%); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .otp-phone-node {
+    animation: otpPhonePulse 1.35s ease-in-out infinite;
+  }
+  @keyframes otpPhonePulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 12px #ffb13388; }
+    50% { transform: scale(1.1); box-shadow: 0 0 22px #ffd466cc; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .otp-pulse-dot,
+  .otp-shimmer-bar i,
+  .otp-phone-node {
+    animation: none !important;
+  }
+}
+

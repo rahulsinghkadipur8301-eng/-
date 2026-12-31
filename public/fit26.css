@@ -12,11 +12,11 @@ body.devotion main:has(#ring){
 body.devotion main:has(#ring)>*{--trim:clamp(0px,(200cqw - var(--room))/27.6,1cqw);flex-shrink:0!important}
 body.devotion main:has(#ring) .sanctum{
  height:calc(70.5cqw - 10.1 * var(--trim))!important;
- background:linear-gradient(90deg,#31091e calc(7 * var(--trim)),transparent calc(11 * var(--trim)),transparent calc(100% - 11 * var(--trim)),#31091e calc(100% - 7 * var(--trim))),linear-gradient(#2b041b,transparent 2cqw,transparent 92%,#300619),var(--art) center calc(-58.1cqw + 8.13 * var(--trim))/calc(100cqw - 14 * var(--trim)) auto no-repeat,radial-gradient(ellipse at 50% 90%,#b65326,#400d22 70%,#2b041b)!important;
+ background:linear-gradient(90deg,#31091e calc(7 * var(--trim)),transparent calc(11 * var(--trim)),transparent calc(100% - 11 * var(--trim)),#31091e calc(100% - 7 * var(--trim))),linear-gradient(#2b041b,transparent 2cqw,transparent 92%,#300619),var(--art) center calc(-58.1cqw + 8.13 * var(--trim))/calc(100cqw - 14 * var(--trim)) auto no-repeat,radial-gradient(ellipse at 50% 90%,#9c3e24,#3c0b22 68%,#2b041b)!important;
 }
 body.devotion main:has(#ring) .sanctum #ring{
  --d:calc(63.9cqw - 8.946 * var(--trim));
- width:var(--d)!important;height:var(--d)!important;left:calc(48.8% - var(--d)/2)!important;top:3%!important
+ width:var(--d)!important;height:var(--d)!important;left:calc(50% - var(--d)/2)!important;top:3%!important
 }
 body.devotion main:has(#ring) .aartiLights{inset:0 calc(7 * var(--trim))!important}
 body.devotion main:has(#ring) .sanctum:before,body.devotion main:has(#ring) .sanctum:after{
@@ -29,7 +29,10 @@ body.devotion main:has(#ring) .v17-jap-stats{height:calc(12.3cqw - 1.3 * var(--t
 body.devotion main:has(#ring) .v19-organiser-cta{height:calc(38.4cqw - 10.5 * var(--trim))!important}
 body.devotion .v19-organiser-cta .sign.v19-sign-left{
  --portrait:calc(100cqw - 27.5 * var(--trim));
- width:calc(.4255 * var(--portrait))!important;background-size:var(--portrait) auto!important;background-position:0 calc(-1.411 * var(--portrait))!important
+ width:calc(.4255 * var(--portrait))!important;background-size:var(--portrait) auto!important;background-position:0 calc(-1.411 * var(--portrait))!important;
+ mask-image:linear-gradient(90deg,#000 0%,#000 80%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 12%,#000 100%);
+ -webkit-mask-image:linear-gradient(90deg,#000 0%,#000 80%,transparent 100%),linear-gradient(180deg,transparent 0%,#000 12%,#000 100%);
+ mask-composite:intersect;-webkit-mask-composite:source-in
 }
 body.devotion main:has(#ring) .v19-sign-meta,body.devotion main:has(#ring) .v19-cta-right{left:calc(42.7% - 9 * var(--trim))!important}
 body.devotion main:has(#ring) .v19-sign-meta{top:calc(3.3cqw - 2.5 * var(--trim))!important}
