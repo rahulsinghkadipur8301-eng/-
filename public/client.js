@@ -165,6 +165,14 @@ async function adopt(mem) {
   for (const [k, n] of Object.entries(row?.queue || {})) q[k] = Math.max(q[k] || 0, n)
   localStorage.setItem(cache(), JSON.stringify(q))
   localStorage.jaiMemberId = memberId
+  try {
+    localStorage.setItem('jaiLastProfileMeta', JSON.stringify({
+      uid: memberId,
+      guest: !!mem.guest,
+      name: mem.guest ? '' : String(mem.name || '').slice(0, 70),
+      totalJap: Number(mem.totalJap || 0),
+    }))
+  } catch {}
   const pref = mem.prefs || {}
   localStorage.removeItem('jaiMemberPhone')
   localStorage.removeItem('jaiMemberName')
@@ -243,7 +251,7 @@ const day = () => new Date(Date.now() + offset + 19800000).toISOString().slice(0
 const phase = d => (d < '2027-01-22' ? 'practice' : d <= '2027-01-30' ? 'event' : 'after')
 const phaseLabel = p =>
   p === 'practice'
-    ? t('अभ्यास', 'सराव', 'Practice')
+    ? t('दैनिक साधना', 'दैनिक साधना', 'Daily Sadhana')
     : p === 'event'
       ? t('कथा', 'कथा', 'Katha')
       : t('उत्तर', 'नंतर', 'Post-event')
@@ -532,7 +540,7 @@ async function joinAnonymously(warnEl) {
   try {
     if (!auth) await reconnect()
     if (!auth?.hasFirestore) {
-      if (warnEl) warnEl.textContent = t('कनेक्ट हो रहा है। थोड़ी देर रुकें या नीचे से अभ्यास चुनें।', 'जोडले जात आहे.', 'Connecting. Please wait or practice locally.')
+      if (warnEl) warnEl.textContent = t('कनेक्ट हो रहा है। कृपया कुछ क्षण प्रतीक्षा करें और फिर कोशिश करें।', 'जोडले जात आहे. कृपया थोडे थांबा आणि पुन्हा प्रयत्न करा.', 'Connecting. Please wait a moment and try again.')
       return
     }
     apiMode = 'firestore'
@@ -628,9 +636,44 @@ function registration() {
       soundEnabled: sound,
       onAnon: () => joinAnonymously($('#pfOtpErr')),
       onJoined: mem => {
+        const prevUid = memberId
+        const prevWasGuest = !!person?.guest
+        const prevPendingDays = {}
+        if (prevWasGuest && prevUid && prevUid !== mem.memberId && !sessionStorage.getItem('jaiAssocDone:' + mem.memberId)) {
+          try {
+            const oldQueue = JSON.parse(localStorage.getItem('queue-' + prevUid) || '{}')
+            const oldAcks = person?.acks || {}
+            for (const [d, n] of Object.entries(oldQueue)) {
+              const p = Math.max(0, Number(n || 0) - Number(oldAcks[d] || 0))
+              if (p > 0 && /^\d{4}-\d{2}-\d{2}$/.test(d)) prevPendingDays[d] = p
+            }
+          } catch {}
+        }
         memberId = mem.memberId
         person = mem
-        if (!local) localStorage.setItem('jaiMemberId', memberId)
+        if (!local) {
+          localStorage.setItem('jaiMemberId', memberId)
+          localStorage.removeItem('jaiLocalMode')
+          try {
+            localStorage.setItem('jaiLastProfileMeta', JSON.stringify({
+              uid: memberId,
+              guest: !!mem.guest,
+              name: mem.guest ? '' : String(mem.name || '').slice(0, 70),
+              totalJap: Number(mem.totalJap || 0),
+            }))
+          } catch {}
+          if (Object.keys(prevPendingDays).length && !sessionStorage.getItem('jaiAssocDone:' + memberId)) {
+            sessionStorage.setItem('jaiAssocDone:' + memberId, '1')
+            try {
+              const curQ = read()
+              for (const [d, extra] of Object.entries(prevPendingDays)) {
+                curQ[d] = Math.max(Number(curQ[d] || 0), Number(mem.acks?.[d] || 0)) + extra
+              }
+              localStorage.setItem(cache(), JSON.stringify(curQ))
+              idb(memberId, r => { Object.assign(r.queue, curQ) }).catch(() => {})
+            } catch {}
+          }
+        }
         apiMode = 'firestore'
         $('dialog')?.close()
         paint()
@@ -649,15 +692,14 @@ function enter() {
     '<h2>' + t('श्री राम नाम जप से जुड़ें', 'रामनाम जपात सहभागी व्हा', 'Join Ram Naam Jap') + '</h2>' +
     '<p class="v17-dlg-sub">' + t('आप कैसे जुड़ना चाहेंगे?', 'तुमचा जप सेव्ह करण्यासाठी खालीलपैकी एक निवडा.', 'Choose an option below to start chanting.') + '</p>' +
     '<div class="v17-join-stack">' +
-      '<button type="button" id="member" class="v17-join-card is-gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M4 21v-2a8 7 0 0 1 16 0v2ZM16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><strong>' + t('नाम और मोबाइल से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number') + '</strong><small>' + t('OTP से आपका जप हर फोन पर सुरक्षित रहेगा', 'OTP ने तुमचा जप प्रत्येक फोनवर सुरक्षित राहील', 'Save verified history & certificates via OTP') + '</small></button>' +
+      '<button type="button" id="member" class="v17-join-card is-gold"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M4 21v-2a8 7 0 0 1 16 0v2ZM16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0"/></svg><strong>' + t('नाम और मोबाइल नंबर से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number') + '</strong><small>' + t('OTP से आपका जप हर फोन पर सुरक्षित रहेगा', 'OTP ने तुमचा जप प्रत्येक फोनवर सुरक्षित राहील', 'Save verified history & certificates via OTP') + '</small></button>' +
       '<button type="button" id="guest" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M5 21a7 7 0 0 1 14 0M15 8a3 3 0 1 1-6 0 3 3 0 1 1 6 0M1 19q0-5 5-6M23 19q0-5-5-6M6 6a3 3 0 1 0 0 5M18 6a3 3 0 1 1 0 5"/></svg><strong>' + t('बिना नाम के जप करें', 'नावाशिवाय जप करा', 'Chant without name') + '</strong><small>' + t('नाम या नंबर नहीं चाहिए — तुरंत शुरू करें', 'नाव किंवा नंबर नको — लगेच सुरू करा', 'No name or phone needed — start instantly') + '</small></button>' +
-      '<button type="button" id="practice" class="v17-join-card"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"><path d="M7 2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2V4q0-2 2-2M10 19h4"/></svg><strong>' + t('सिर्फ इस फोन पर अभ्यास', 'फक्त या फोनवर सराव', 'Practice on this phone only') + '</strong><small>' + t('सिर्फ अभ्यास · मुख्य जप में नहीं जुड़ता', 'फक्त सराव · मुख्य जपात मोजला जात नाही', 'Local practice only · excluded from 1-crore counter') + '</small></button>' +
     '</div>' +
     '<p id="warn" role="status"></p>'
   )
   const warnEl = $('#warn')
   const warn = () => {
-    if (warnEl) warnEl.textContent = t('कनेक्शन नहीं हुआ। फिर कोशिश करें।', 'थेट डेटाबेस जोडणी सुरू आहे.', 'Connecting to live database. Please wait a moment or practice locally.')
+    if (warnEl) warnEl.textContent = t('कनेक्शन नहीं हुआ। कृपया फिर कोशिश करें।', 'थेट डेटाबेस जोडणी सुरू आहे. कृपया थोडे थांबा.', 'Connecting to live database. Please wait a moment and try again.')
   }
   if (!canSign && !local && warnEl) {
     warn()
@@ -684,15 +726,6 @@ function enter() {
       if (gBtn) gBtn.disabled = true
       await joinAnonymously(warnEl)
       if (gBtn) gBtn.disabled = false
-    }
-  }
-  if ($('#practice')) {
-    $('#practice').onclick = () => {
-      local = true
-      person = { memberId: '', guest: true, name: guestName, phone: '', days: {}, acks: {} }
-      $('dialog')?.close()
-      paint()
-      showFirstTimeGuideIfNeeded()
     }
   }
 }
@@ -746,6 +779,7 @@ async function runSyncLocked() {
       sync.fail = 0
       return
     }
+    if (sync.noSqlFallback) return
     const result = await request('total')
     if (local) return
     if (![result.now, result.event, result.practice].every(Number.isSafeInteger)) throw Error('invalid totals')
@@ -753,7 +787,8 @@ async function runSyncLocked() {
     offset = shared.now - Date.now()
     online = true
     sync.fail = 0
-  } catch {
+  } catch (err) {
+    if (err === 503) sync.noSqlFallback = true
     online = false
     sync.fail = Math.min(4, (sync.fail || 0) + 1)
     sync.retry = Date.now() + 2000 * 2 ** sync.fail + Math.floor(Math.random() * 600)
@@ -773,6 +808,7 @@ function sync() {
     runSyncLocked()
   }
 }
+window.syncJapNow = runSyncLocked
 
 function count(evtOrX, maybeY) {
   if (led || performance.now() - last < 150) return
@@ -922,10 +958,20 @@ function confirmSignOut(pending) {
   )
   if ($('#cancelOut')) $('#cancelOut').onclick = () => $('dialog')?.close()
   if ($('#confirmOut')) {
-    $('#confirmOut').onclick = () => {
+    $('#confirmOut').onclick = async () => {
+      try {
+        await changes
+        if (!local && online) await runSyncLocked()
+      } catch {}
       person = null
       memberId = ''
-      localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+      localStorage.removeItem('jaiMemberId')
+      localStorage.removeItem('jaiMemberName')
+      localStorage.removeItem('jaiMemberPhone')
+      localStorage.removeItem('jaiLastProfileMeta')
+      localStorage.removeItem('jaiLocalMode')
+      sessionStorage.removeItem('japTransfer')
+      if (!local) auth?.leave().catch(() => message(again))
       $('dialog')?.close()
       paint()
     }
@@ -961,7 +1007,13 @@ if ($('#history')) {
           if (!local && pend > 0) return confirmSignOut(pend)
           person = null
           memberId = ''
-          localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+          localStorage.removeItem('jaiMemberId')
+          localStorage.removeItem('jaiMemberName')
+          localStorage.removeItem('jaiMemberPhone')
+          localStorage.removeItem('jaiLastProfileMeta')
+          localStorage.removeItem('jaiLocalMode')
+          sessionStorage.removeItem('japTransfer')
+          if (!local) auth?.leave().catch(() => message(again))
           $('dialog')?.close()
           paint()
         },
@@ -1063,7 +1115,13 @@ if ($('#history')) {
         if (!local && pending > 0) return confirmSignOut(pending)
         person = null
         memberId = ''
-        localStorage.removeItem('jaiMemberId');localStorage.removeItem('jaiMemberName');localStorage.removeItem('jaiMemberPhone');if(!local)auth?.leave().catch(()=>message(again))
+        localStorage.removeItem('jaiMemberId')
+        localStorage.removeItem('jaiMemberName')
+        localStorage.removeItem('jaiMemberPhone')
+        localStorage.removeItem('jaiLastProfileMeta')
+        localStorage.removeItem('jaiLocalMode')
+        sessionStorage.removeItem('japTransfer')
+        if (!local) auth?.leave().catch(() => message(again))
         $('dialog')?.close()
         paint()
       }
@@ -1088,9 +1146,9 @@ if ($('#pledge')) {
       '<h2>' + ($('.eyebrow')?.textContent || titleJap) + '</h2>' + (window.sankalp?.detail() || '') +
       '<p>' +
       t(
-        '22–30 जनवरी 2027 · भारतीय समय (IST)। अभ्यास पहले अलग गिना जाता है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं।',
-        '22–30 जानेवारी 2027 · भारतीय वेळ (IST). सराव वेगळा मोजला जातो. 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात.',
-        '22–30 January 2027 IST. Practice before the event is counted separately. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal.'
+        '22–30 जनवरी 2027 · भारतीय समय (IST)। पूर्व दैनिक साधना अलग गिनी जाती है। 108 जाप से एक माला पूरी होती है। केवल सिंक हुए कथा जाप लक्ष्य में जुड़ते हैं।',
+        '22–30 जानेवारी 2027 · भारतीय वेळ (IST). पूर्व दैनिक साधना वेगळी मोजली जाते. 108 जप म्हणजे एक माळ. फक्त सिंक झालेले कथाकाळातील जप संकल्पात मोजले जातात.',
+        '22–30 January 2027 IST. Daily Sadhana before the event is counted separately. 108 Jap complete one Mala. Only synced event Jap count towards the one crore goal.'
       ) +
       '</p>' +
       languages +
@@ -1187,6 +1245,10 @@ async function initializeJap() {
           if(auth && person && !local && memberId!==auth.identity()){
             memberId='';person=null;restoreFailed=false
             localStorage.removeItem('jaiMemberId')
+            localStorage.removeItem('jaiMemberName')
+            localStorage.removeItem('jaiMemberPhone')
+            localStorage.removeItem('jaiLastProfileMeta')
+            localStorage.removeItem('jaiLocalMode')
             if(!auth.identity()||!$('#pfCode'))$('dialog')?.close()
             paint()
           }
@@ -1218,6 +1280,15 @@ async function initializeJap() {
 }
 
 if (local && !led) person = { memberId:'', guest:true, name:guestName, phone:'', days:{}, acks:{} }
+if (!local && !led && localStorage.jaiMemberId) {
+  try {
+    const meta = JSON.parse(localStorage.getItem('jaiLastProfileMeta') || 'null')
+    if (meta && meta.uid === localStorage.jaiMemberId) {
+      memberId = meta.uid
+      person = { memberId: meta.uid, uid: meta.uid, guest: !!meta.guest, name: meta.name || '', phone: '', totalJap: Number(meta.totalJap || 0), days: {}, acks: {} }
+    }
+  } catch {}
+}
 reconnect().finally(()=>{restoring=false;paint();sync()})
 addEventListener('online', async () => {
   await reconnect()

@@ -103,12 +103,24 @@
       return `<button type="button" data-date="${d}" class="${cls}" aria-label="${d} · ${fmt(dc)} ${copy('जप', 'जप', 'Jap')}">${i + 1}</button>`
     }).join('')
 
-    const human = verified ? esc(record.name) : copy('राम भक्त', 'रामभक्त', 'Devotee')
+    const cleanHuman = verified
+      ? esc(String(record.name || '').replace(/\s+(?:जी|ji)\s*$/iu, '').trim() || copy('राम भक्त', 'रामभक्त', 'Ram Bhakt'))
+      : ''
+    const human = verified ? cleanHuman : copy('राम भक्त', 'रामभक्त', 'Devotee')
+    const photoKey = record.uid || memberId || 'guest'
+    const photoStorageKey = 'jaiProfilePhoto:' + photoKey
+    const savedPhoto = (() => {
+      try {
+        const v = localStorage.getItem(photoStorageKey) || ''
+        return /^data:image\/(jpeg|png|webp);base64,/.test(v) ? v : ''
+      } catch {
+        return ''
+      }
+    })()
+    const avatarSrc = savedPhoto || 'parivar.webp'
     const safeLabel = verified
       ? copy('आपका अकाउंट सुरक्षित है', 'तुमचे खाते सुरक्षित आहे', 'Your account is verified')
-      : local
-        ? copy('इस फ़ोन पर सुरक्षित अभ्यास', 'या फोनवर सुरक्षित सराव', 'Saved locally on this phone')
-        : copy('अतिथि साधना', 'अतिथी साधना', 'Guest practice')
+      : copy('अतिथि साधना', 'अतिथी साधना', 'Guest Sadhana')
     const phoneDigits = String(record.phone || '').replace(/\D/g, '')
     const phoneMasked = verified && phoneDigits.length >= 4 ? '+91 •••••• ' + phoneDigits.slice(-4) : ''
 
@@ -125,13 +137,25 @@
       `<button type="button" id="sd-options" aria-label="${settings ? copy('बंद करें', 'बंद करा', 'Close') : settingsLabel}">${settings ? ICONS.close : ICONS.gear}</button>` +
       `</div>`
 
+    const greetingLine = verified
+      ? copy(`राम भक्त ${cleanHuman} जी, जय श्री राम।`, `राम भक्त ${cleanHuman} जी, जय श्री राम.`, `Ram Bhakt ${cleanHuman} Ji, Jai Shri Ram.`)
+      : copy('राम भक्त जी, जय श्री राम।', 'राम भक्त जी, जय श्री राम.', 'Ram Bhakt Ji, Jai Shri Ram.')
+
     const hero =
       `<div class="sd-hero">` +
       `<div class="sd-particles" aria-hidden="true"></div>` +
       `<div class="sd-lamp" aria-hidden="true"></div>` +
       `<div class="sd-lamp right" aria-hidden="true"></div>` +
-      `<div class="sd-om-wrap"><div class="sd-om-ring" aria-hidden="true"></div><div class="sd-sun">${ICONS.om}</div></div>` +
-      `<h2>${copy('जय श्री राम, ', 'जय श्रीराम, ', 'Jai Shri Ram, ')}${human}${verified ? copy(' जी', ' जी', '') : ''}</h2>` +
+      `<div class="sd-om-wrap sd-avatar-wrap">` +
+        `<div class="sd-om-ring" aria-hidden="true"></div>` +
+        `<img id="sd-avatar-img" class="sd-avatar-img" src="${avatarSrc}" alt="${copy('श्री सीताराम दरबार', 'श्री सीताराम दरबार', 'Shri Sita Ram Darbar')}" onerror="this.src='parivar.webp'">` +
+      `</div>` +
+      `<div class="sd-photo-actions">` +
+        `<input type="file" id="sd-photo-input" accept="image/*" hidden aria-hidden="true" tabindex="-1">` +
+        `<button type="button" id="sd-photo-upload" class="sd-photo-btn">${savedPhoto ? copy('फ़ोटो बदलें', 'फोटो बदला', 'Change photo') : copy('फ़ोटो लगाएं', 'फोटो लावा', 'Add photo')}</button>` +
+        (savedPhoto ? `<button type="button" id="sd-photo-remove" class="sd-photo-btn is-muted">${copy('हटाएं', 'काढा', 'Remove')}</button>` : '') +
+      `</div>` +
+      `<h2>${greetingLine}</h2>` +
       `<div class="sd-safe">${verified ? ICONS.check : ICONS.lotus}<span>${safeLabel}</span></div>` +
       (phoneMasked ? `<div class="sd-number">${ICONS.lock}<span>${copy('मोबाइल नंबर', 'मोबाईल क्रमांक', 'Mobile')}: ${phoneMasked}</span></div>` : '') +
       `</div>`
@@ -215,7 +239,7 @@
       `<progress max="${targetMalas * 108}" value="${Math.min(targetMalas * 108, sankalpProgress)}"></progress>` +
       `<div style="font-size:12.5px;color:#f5d58a">${fmt(sankalpProgress)} / ${fmt(targetMalas * 108)} ${japWord}</div>` +
       `<div class="sd-split">` +
-      `<div class="sd-pill-stat"><b>${fmt(practiceTotal)}</b>${copy('अभ्यास जप', 'सराव जप', 'Practice Jap')}</div>` +
+      `<div class="sd-pill-stat"><b>${fmt(practiceTotal)}</b>${copy('दैनिक साधना जप', 'दैनिक साधना जप', 'Daily Sadhana Jap')}</div>` +
       `<div class="sd-pill-stat"><b>${fmt(eventTotal)}</b>${copy('आयोजन जप', 'कथा जप', 'Event Jap')}</div>` +
       `</div>` +
       `</div>` +
@@ -286,6 +310,56 @@
     $('#sd-options').onclick = () => (settings ? closeWithHistory(dlg) : openSadhana(targetMonth, true))
 
     if (!settings) {
+      const photoInput = $('#sd-photo-input')
+      const photoBtn = $('#sd-photo-upload')
+      const photoRemove = $('#sd-photo-remove')
+      const avatarImg = $('#sd-avatar-img')
+      if (photoBtn && photoInput) {
+        photoBtn.onclick = () => photoInput.click()
+        photoInput.onchange = () => {
+          const file = photoInput.files?.[0]
+          photoInput.value = ''
+          if (!file) return
+          if (!/^image\//.test(file.type || '')) {
+            return note(copy('कृपया एक सही फोटो चुनें।', 'कृपया योग्य फोटो निवडा.', 'Please select a valid image file.'))
+          }
+          if (file.size > 10 * 1024 * 1024) {
+            return note(copy('फोटो 10MB से छोटा होना चाहिए।', 'फोटो 10MB पेक्षा लहान असावा.', 'Please choose a photo smaller than 10MB.'))
+          }
+          const reader = new FileReader()
+          reader.onload = () => {
+            const img = new Image()
+            img.onload = () => {
+              try {
+                const size = 256
+                const canvas = document.createElement('canvas')
+                canvas.width = size
+                canvas.height = size
+                const ctx = canvas.getContext('2d')
+                const minSide = Math.min(img.width, img.height)
+                const sx = (img.width - minSide) / 2
+                const sy = (img.height - minSide) / 2
+                ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size)
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
+                localStorage.setItem(photoStorageKey, dataUrl)
+                if (avatarImg) avatarImg.src = dataUrl
+                openSadhana(targetMonth, false)
+              } catch {
+                note(copy('फोटो सेव नहीं हो पाया।', 'फोटो सेव्ह झाला नाही.', 'Could not save photo.'))
+              }
+            }
+            img.onerror = () => note(copy('फोटो पढ़ा नहीं जा सका।', 'फोटो वाचता आला नाही.', 'Could not read image.'))
+            img.src = String(reader.result || '')
+          }
+          reader.readAsDataURL(file)
+        }
+      }
+      if (photoRemove) {
+        photoRemove.onclick = () => {
+          try { localStorage.removeItem(photoStorageKey) } catch {}
+          openSadhana(targetMonth, false)
+        }
+      }
       $('#sd-return').onclick = () => closeWithHistory(dlg)
       $('#sd-prev').onclick = () => openSadhana(shift(-1), false)
       $('#sd-next').onclick = () => openSadhana(shift(1), false)
@@ -301,10 +375,10 @@
       if ($('#sd-join')) {
         $('#sd-join').onclick = async () => {
           if (local) {
-            return note(copy('स्थानीय अभ्यास इसी डिवाइस पर रहता है। ऑनलाइन साइट खोलकर OTP से जुड़ें।', 'स्थानिक सराव याच उपकरणावर राहतो. ऑनलाइन साइटवरून OTP ने जोडा.', 'Local practice stays on this device. Open online site to save with OTP.'))
+            return note(copy('ऑनलाइन साइट खोलकर OTP से जुड़ें।', 'ऑनलाइन साइटवरून OTP ने जोडा.', 'Open the online site to join with OTP.'))
           }
           try {
-            await window.flushGuest?.()
+            await window.flushGuest?.().catch(() => {})
             closeWithHistory(dlg)
             registration()
           } catch {
@@ -360,10 +434,21 @@
       $('#sd-lo-yes').onclick = async () => {
         try {
           await window.japPendingChanges?.()
+          if (!local && typeof window.syncJapNow === 'function') {
+            await window.syncJapNow().catch(() => {})
+          }
           await auth.leave()
+          person = null
+          memberId = ''
           localStorage.removeItem('jaiMemberId')
+          localStorage.removeItem('jaiMemberName')
+          localStorage.removeItem('jaiMemberPhone')
+          localStorage.removeItem('jaiLastProfileMeta')
+          localStorage.removeItem('jaiLocalMode')
           sessionStorage.removeItem('japTransfer')
-          location.reload()
+          closeWithHistory(dlg)
+          if (typeof paint === 'function') paint()
+          if (typeof enter === 'function') enter()
         } catch {
           fail()
         }

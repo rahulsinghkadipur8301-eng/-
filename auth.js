@@ -302,33 +302,231 @@ export function login(config, cb, language) {
     }
   }
 
+  let profileApiUnavailable = false
+
+  function istToday(ms = Date.now()) {
+    return new Date(ms + 19800000).toISOString().slice(0, 10)
+  }
+
+  function safeInt(v) {
+    const n = Math.floor(Number(v))
+    return Number.isSafeInteger(n) && n >= 0 ? n : 0
+  }
+
+  function computeLocalMilestones(p, today) {
+    const days = p.days && typeof p.days === 'object' ? p.days : {}
+    p.completedMalas = Math.floor(safeInt(p.totalJap) / 108)
+    let t = Date.parse(today) - (safeInt(days[today]) ? 0 : 86400000)
+    let streak = 0
+    while (safeInt(days[new Date(t).toISOString().slice(0, 10)])) {
+      streak++
+      t -= 86400000
+    }
+    p.streak = streak
+    const earned = []
+    if (p.totalJap >= 108) earned.push('first-mala')
+    if (p.totalJap >= 1008) earned.push('naam-sadhak')
+    if (p.totalJap >= 10800) earned.push('ram-bhakt')
+    if (streak >= 7) earned.push('streak-7')
+    if (streak >= 30) earned.push('streak-30')
+    if (p.totalJap >= 100000) earned.push('laksh-jap')
+    if (p.totalJap >= 1000000) earned.push('mahasadhana')
+    p.achievements = earned
+  }
+
+  function ensureDeviceId() {
+    try {
+      let id = localStorage.getItem('jaiDevice')
+      if (!id || !/^[a-zA-Z0-9_-]{8,128}$/.test(id)) {
+        id = crypto.randomUUID()
+        localStorage.setItem('jaiDevice', id)
+      }
+      return id
+    } catch {
+      return 'web-' + Date.now().toString(36)
+    }
+  }
+
+  async function clientProfileTxn(op, fields = {}) {
+    const u = auth.currentUser
+    if (!u) throw Error('Signed out')
+    const uid = u.uid
+    const guest = !!u.isAnonymous
+    const phone = guest ? '' : String(u.phoneNumber || '')
+    const device = ensureDeviceId()
+    const now = Date.now()
+    const today = istToday(now)
+    const ref = doc(db, 'japProfiles', uid)
+    const cursorRef = doc(db, 'japProfiles', uid, 'devices', device)
+    const globalRef = doc(db, 'counters', 'global')
+
+    return runTransaction(db, async tx => {
+      const pSnap = await tx.get(ref)
+      const cSnap = await tx.get(cursorRef)
+      const exists = pSnap.exists()
+      let p = exists ? { ...pSnap.data() } : null
+      const ack = cSnap.exists() && cSnap.data()?.acks && typeof cSnap.data().acks === 'object'
+        ? { ...cSnap.data().acks }
+        : {}
+
+      if (!p) {
+        const incomingName = typeof fields.name === 'string' ? fields.name.trim().slice(0, 70) : ''
+        if (!guest && !/\p{L}/u.test(incomingName) && op === 'restore') {
+          return { needsName: true }
+        }
+        p = {
+          uid,
+          phone,
+          guest,
+          name: guest ? '' : (incomingName || 'Ram Bhakt'),
+          createdAt: now,
+          lastLogin: now,
+          days: {},
+          totalJap: 0,
+          eventJap: 0,
+          practiceJap: 0,
+          completedMalas: 0,
+          streak: 0,
+          achievements: [],
+          prefs: {
+            goal: 1,
+            language: 'hi',
+            sound: false,
+            vibration: true,
+            rank: false,
+            sankalp: 11,
+            startSum: 0,
+          },
+        }
+      }
+
+      if (!exists) {
+        p.uid = uid
+        p.guest = guest
+        p.phone = phone
+        p.createdAt = now
+      }
+      p.days = p.days && typeof p.days === 'object' ? { ...p.days } : {}
+      p.totalJap = safeInt(p.totalJap)
+      p.eventJap = safeInt(p.eventJap)
+      p.practiceJap = safeInt(p.practiceJap)
+
+      if (op === 'join' && !guest && !exists && typeof fields.name === 'string' && /\p{L}/u.test(fields.name.trim())) {
+        p.name = fields.name.trim().slice(0, 70)
+      }
+
+      let cursorDirty = false
+      if (op === 'count') {
+        const d = String(fields.day || '')
+        const upto = safeInt(fields.upto)
+        if (/^\d{4}-\d{2}-\d{2}$/.test(d) && d <= today && upto > 0 && upto <= 600000) {
+          const delta = upto - safeInt(ack[d])
+          if (delta > 0 && delta <= 32) {
+            const gSnap = await tx.get(globalRef)
+            const g = gSnap.exists() ? gSnap.data() : {}
+            const evt = d >= '2027-01-22' && d <= '2027-01-30'
+            const prac = d < '2027-01-22'
+            p.days[d] = safeInt(p.days[d]) + delta
+            p.totalJap += delta
+            if (prac) p.practiceJap += delta
+            else if (evt) p.eventJap += delta
+            ack[d] = upto
+            cursorDirty = true
+            tx.set(globalRef, {
+              eventTotal: safeInt(g.eventTotal) + (evt ? delta : 0),
+              practiceTotal: safeInt(g.practiceTotal) + (prac ? delta : 0),
+              updatedAt: serverTimestamp(),
+            })
+          }
+        }
+      }
+
+      if (op === 'settings' && fields.prefs && typeof fields.prefs === 'object') {
+        const v = fields.prefs
+        p.prefs = p.prefs && typeof p.prefs === 'object'
+          ? { ...p.prefs }
+          : { goal: 1, language: 'hi', sound: false, vibration: true, rank: false, sankalp: 11, startSum: 0 }
+        if (Number.isInteger(v.goal) && v.goal >= 1 && v.goal <= 1000) p.prefs.goal = v.goal
+        if (['hi', 'mr', 'en'].includes(v.language)) p.prefs.language = v.language
+        if (typeof v.sound === 'boolean') p.prefs.sound = v.sound
+        if (typeof v.vibration === 'boolean') p.prefs.vibration = v.vibration
+        if (typeof v.rank === 'boolean' && !guest) p.prefs.rank = v.rank
+        if (Number.isInteger(v.sankalp) && v.sankalp > 0 && v.sankalp <= 100000) {
+          p.prefs.sankalp = v.sankalp
+          p.prefs.startSum = p.totalJap
+        }
+      }
+
+      if (op === 'correct' && !guest && typeof fields.name === 'string' && /\p{L}/u.test(fields.name.trim())) {
+        p.name = fields.name.trim().slice(0, 70)
+      }
+
+      p.lastLogin = now
+      computeLocalMilestones(p, today)
+      if (op !== 'ticket') {
+        tx.set(ref, p)
+        if (cursorDirty) tx.set(cursorRef, { acks: ack })
+      }
+      return {
+        ...p,
+        memberId: uid,
+        isNewMember: !exists,
+        phone: guest ? '' : '+91 •••••• ' + phone.slice(-4),
+        acks: ack,
+      }
+    })
+  }
+
   async function profile(op, fields = {}) {
     const u = auth.currentUser
     if (!u) throw Error('Signed out')
-    const token = await u.getIdToken()
-    const result = await fetch('/api/profile', {
-      method: 'POST',
-      cache: 'no-store',
-      headers: {
-        Authorization: 'Bearer ' + token,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ ...fields, op, device: localStorage.jaiDevice }),
-    })
-    if (u.uid !== identity()) throw Error('Session changed')
-    if (result.status === 401) {
-      await signOut(auth)
-      throw Error('Session expired')
+    const device = ensureDeviceId()
+    if (!profileApiUnavailable) {
+      try {
+        const token = await u.getIdToken()
+        const result = await fetch('/api/profile', {
+          method: 'POST',
+          cache: 'no-store',
+          headers: {
+            Authorization: 'Bearer ' + token,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ ...fields, op, device }),
+        })
+        if (u.uid !== identity()) throw Error('Session changed')
+        if (result.status === 401) {
+          await signOut(auth)
+          throw Error('Session expired')
+        }
+        const errBody = !result.ok ? await result.json().catch(() => ({})) : null
+        const isPermanentAdminUnavailable =
+          result.status === 503 ||
+          (result.status === 403 && errBody?.error === 'admin_permission_denied')
+        if (isPermanentAdminUnavailable) {
+          profileApiUnavailable = true
+        } else if (!result.ok) {
+          throw Object.assign(Error('Profile unavailable'), { status: result.status, code: errBody?.error })
+        } else {
+          const data = await result.json()
+          if (data.uid && data.uid !== u.uid) throw Error('Profile mismatch')
+          if (data.uid && !data.guest && ['join', 'restore'].includes(op)) {
+            sessionStorage.removeItem('japTransfer')
+          }
+          return data
+        }
+      } catch (err) {
+        if (err?.message === 'Session changed' || err?.message === 'Session expired' || err?.message === 'Profile mismatch' || (err?.status && err.status !== 503)) {
+          throw err
+        }
+        profileApiUnavailable = true
+      }
     }
-    if (!result.ok) {
-      throw Object.assign(Error('Profile unavailable'), { status: result.status })
-    }
-    const data = await result.json()
-    if (data.uid && data.uid !== u.uid) throw Error('Profile mismatch')
-    if (data.uid && !data.guest && ['join', 'restore'].includes(op)) {
+
+    const fallback = await clientProfileTxn(op, fields)
+    if (fallback?.uid && !fallback.guest && ['join', 'restore'].includes(op)) {
       sessionStorage.removeItem('japTransfer')
     }
-    return data
+    return fallback
   }
 
   async function getMember(id) {

@@ -272,11 +272,23 @@ export async function profileRoute(req, out, web, admin, body) {
     requireValue(req.method === 'POST', 405)
     const token = /^Bearer (\S+)$/.exec(req.headers.authorization || '')?.[1]
     requireValue(token, 401)
-    const user = await admin.verifyIdToken(token, true).catch(() => null)
+    const user = await admin.verifyIdToken(token, false).catch(() => null)
     requireValue(user, 401)
     const data = await profileTxn(getProfileDb(web), user, await body(req))
     return out(200, data)
   } catch (e) {
-    return out(e?.status || 503, { error: 'profile_unavailable' })
+    const code = e?.code
+    const msg = String(e?.message || '')
+    if (code === 7 || code === 'permission-denied' || /PERMISSION_DENIED/i.test(msg)) {
+      return out(403, { error: 'admin_permission_denied' })
+    }
+    if (code === 16 || code === 'unauthenticated' || /UNAUTHENTICATED/i.test(msg)) {
+      return out(401, { error: 'unauthenticated' })
+    }
+    if (code === 8 || code === 'resource-exhausted' || /RESOURCE_EXHAUSTED/i.test(msg)) {
+      return out(429, { error: 'rate_limited' })
+    }
+    const status = e?.status || 503
+    return out(status, { error: status === 503 ? 'profile_unavailable' : 'profile_request_rejected' })
   }
 }

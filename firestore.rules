@@ -122,12 +122,77 @@ service cloud.firestore {
         && data.createdAt is timestamp;
     }
 
-    // Admin SDK is the only writer. Client reads of private records go through /api/profile.
+    function isValidJapProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'guest', 'phone', 'name', 'createdAt', 'lastLogin', 'days', 'totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'streak', 'achievements', 'prefs'])
+        && data.keys().hasOnly(['uid', 'guest', 'phone', 'name', 'createdAt', 'lastLogin', 'days', 'totalJap', 'eventJap', 'practiceJap', 'completedMalas', 'streak', 'achievements', 'prefs', 'rankId', 'legacyImported', 'mergedInto'])
+        && data.uid == uid
+        && data.guest is bool
+        && data.phone is string
+        && (
+          (data.guest == true && request.auth.token.firebase.sign_in_provider == 'anonymous' && data.phone == '') ||
+          (data.guest == false && request.auth.token.firebase.sign_in_provider == 'phone' && data.phone == request.auth.token.get('phone_number', '') && data.phone.matches('^\\+91[6-9]\\d{9}$'))
+        )
+        && data.name is string && data.name.size() <= 70
+        && data.createdAt is int && data.createdAt >= 0
+        && data.lastLogin is int && data.lastLogin >= 0
+        && data.days is map && data.days.size() <= 400
+        && data.totalJap is int && data.totalJap >= 0 && data.totalJap <= 10000000
+        && data.eventJap is int && data.eventJap >= 0 && data.eventJap <= 10000000
+        && data.practiceJap is int && data.practiceJap >= 0 && data.practiceJap <= 10000000
+        && data.completedMalas is int && data.completedMalas >= 0 && data.completedMalas <= 100000
+        && data.streak is int && data.streak >= 0 && data.streak <= 10000
+        && data.achievements is list && data.achievements.size() <= 20
+        && data.prefs is map;
+    }
+
+    // Strict owner-scoped client writes for japProfiles when Admin SDK IAM is unavailable.
     match /counters/{id} {
       allow get: if id == 'global';
-      allow list, write: if false;
+      allow list: if false;
+      allow create: if isSignedIn() && id == 'global'
+        && isValidCounter(incoming())
+        && incoming().eventTotal <= 32
+        && incoming().practiceTotal <= 32
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && id == 'global'
+        && isValidCounter(incoming())
+        && incoming().eventTotal >= existing().eventTotal
+        && incoming().practiceTotal >= existing().practiceTotal
+        && (incoming().eventTotal - existing().eventTotal) <= 32
+        && (incoming().practiceTotal - existing().practiceTotal) <= 32
+        && ((incoming().eventTotal - existing().eventTotal) + (incoming().practiceTotal - existing().practiceTotal)) <= 32
+        && incoming().updatedAt == request.time;
+      allow delete: if false;
     }
-    match /japProfiles/{path=**} { allow read, write: if false; }
+    match /japProfiles/{uid} {
+      allow get: if isOwner(uid);
+      allow list, delete: if false;
+      allow create: if isOwner(uid)
+        && isValidJapProfile(incoming(), uid)
+        && incoming().totalJap == 0
+        && incoming().eventJap == 0
+        && incoming().practiceJap == 0;
+      allow update: if isOwner(uid)
+        && isValidJapProfile(incoming(), uid)
+        && incoming().uid == existing().uid
+        && incoming().guest == existing().guest
+        && incoming().phone == existing().phone
+        && incoming().createdAt == existing().createdAt
+        && incoming().totalJap >= existing().totalJap
+        && (incoming().totalJap - existing().totalJap) <= 32
+        && incoming().eventJap >= existing().eventJap
+        && (incoming().eventJap - existing().eventJap) <= 32
+        && incoming().practiceJap >= existing().practiceJap
+        && (incoming().practiceJap - existing().practiceJap) <= 32;
+    }
+    match /japProfiles/{uid}/devices/{deviceId} {
+      allow get: if isOwner(uid) && isValidId(deviceId);
+      allow list, delete: if false;
+      allow create, update: if isOwner(uid) && isValidId(deviceId)
+        && incoming().keys().hasAll(['acks'])
+        && incoming().keys().hasOnly(['acks'])
+        && incoming().acks is map && incoming().acks.size() <= 400;
+    }
     match /japMembers/{path=**} { allow read, write: if false; }
     match /devotees/{path=**} { allow read, write: if false; }
     match /japPhones/{id} { allow read, write: if false; }

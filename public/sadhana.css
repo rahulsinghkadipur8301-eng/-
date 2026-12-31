@@ -1,6 +1,6 @@
 /* V26.1 — Personal Sadhana Dashboard ("मेरी साधना") */
 .sadhanaWaiting .v17-jap-stats {
-  visibility: hidden;
+  visibility: visible;
 }
 
 body.devotion dialog:has(#sd) {
@@ -986,3 +986,254 @@ dialog:has(#sd) article {
   stroke: #3d0902 !important;
   stroke-width: 2.2 !important;
 }
+
+/* V30.3 — Strictly hide file input & style circular Sita Ram avatar */
+#sd #sd-photo-input,
+#sd input[type="file"],
+#sd [hidden] {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  position: absolute !important;
+}
+
+#sd .sd-avatar-wrap {
+  width: 82px;
+  height: 82px;
+  margin: 0 auto 8px;
+}
+
+#sd .sd-avatar-img {
+  width: 74px !important;
+  height: 74px !important;
+  border-radius: 50% !important;
+  object-fit: cover !important;
+  object-position: center 22% !important;
+  border: 2px solid var(--sd-gold) !important;
+  box-shadow: 0 0 0 3px #d9a44140, 0 0 22px #ff9e3866 !important;
+  background: #39051d !important;
+  display: block !important;
+}
+
+#sd .sd-photo-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0 auto 6px;
+}
+
+#sd .sd-photo-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 4px 11px !important;
+  min-height: 28px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  color: #ffe8ad !important;
+  background: #380b23cc !important;
+  border: 1px solid #d9a4417a !important;
+}
+
+#sd .sd-photo-btn.is-muted {
+  color: #f3c4b5 !important;
+  border-color: #f5a08055 !important;
+  background: #2b041b99 !important;
+}
+
+/* V30.3 — Authorized OTP Sending, Verification & Welcome Animations */
+.v30-auth-anim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  margin: 12px 0;
+  padding: 14px 12px 12px;
+  border-radius: 16px;
+  border: 1px solid #d9a44166;
+  background: radial-gradient(ellipse at 50% 0%, #530922dd, #2b041bf2 78%);
+  box-shadow: inset 0 1px 0 #ffe39a26, 0 8px 22px #14000988;
+  text-align: center;
+}
+
+.v30-anim-svg {
+  width: 96px;
+  height: 58px;
+  overflow: visible;
+}
+
+.v30-anim-svg.is-verifying,
+.v30-anim-svg.is-verified {
+  width: 58px;
+  height: 58px;
+}
+
+.v30-pulse-ring {
+  fill: none;
+  stroke: #ffd473;
+  stroke-width: 1.5;
+  opacity: 0;
+  transform-origin: 60px 36px;
+}
+
+.v30-phone {
+  fill: #380b23;
+  stroke: #f5d58a;
+  stroke-width: 1.8;
+}
+
+.v30-phone-dot {
+  fill: #f5d58a;
+}
+
+.v30-envelope rect {
+  fill: #ffd473;
+  stroke: #fff3c4;
+  stroke-width: 1.2;
+}
+
+.v30-envelope path {
+  fill: none;
+  stroke: #3d0902;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v30-ring-track {
+  fill: #260015aa;
+  stroke: #d9a44138;
+  stroke-width: 3.5;
+}
+
+.v30-ring-spin {
+  fill: none;
+  stroke: #ffd473;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 56 120;
+  transform-origin: 36px 36px;
+}
+
+.v30-shield {
+  fill: #4b0c22;
+  stroke: #f5d58a;
+  stroke-width: 1.6;
+}
+
+.v30-shield-chk {
+  fill: none;
+  stroke: #fff3c4;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.v30-ver-base {
+  fill: #3d0a20;
+  stroke: #ffd87d;
+  stroke-width: 2.5;
+}
+
+.v30-ver-check {
+  fill: none;
+  stroke: #fff5c8;
+  stroke-width: 3.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 48;
+  stroke-dashoffset: 0;
+}
+
+.v30-anim-title {
+  color: #fff0c2;
+  font: 600 13.5px/1.35 Jai, system-ui, sans-serif;
+}
+
+.v30-anim-sub {
+  color: #f0d098;
+  font-size: 12px;
+  line-height: 1.3;
+}
+
+.v30-shimmer {
+  position: relative;
+  width: 78%;
+  height: 4px;
+  margin-top: 4px;
+  border-radius: 99px;
+  overflow: hidden;
+  background: #230112;
+  border: 1px solid #d9a44144;
+}
+
+.v30-shimmer i {
+  display: block;
+  width: 44%;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, transparent, #ffd87d, #fff5c8, transparent);
+}
+
+.v30-wel-check {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 8px;
+}
+
+.v30-wel-check svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 12px #ffbf4788);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .v30-envelope {
+    animation: v30Glide 1.6s ease-in-out infinite;
+  }
+  .v30-pulse-ring {
+    animation: v30Pulse 1.8s ease-out infinite;
+  }
+  .v30-pulse-ring.r2 {
+    animation-delay: 0.9s;
+  }
+  .v30-ring-spin {
+    animation: sdTurn 1.05s linear infinite;
+  }
+  .v30-shimmer i {
+    animation: v30Shimmer 1.35s ease-in-out infinite;
+  }
+  .v30-ver-check {
+    animation: v30DrawChk 0.55s ease-out both;
+  }
+  @keyframes v30Glide {
+    0% { transform: translateX(-6px) scale(0.92); opacity: 0.25; }
+    35% { opacity: 1; }
+    75% { transform: translateX(46px) scale(0.84); opacity: 0.95; }
+    100% { transform: translateX(52px) scale(0.75); opacity: 0; }
+  }
+  @keyframes v30Pulse {
+    0% { transform: scale(0.6); opacity: 0.7; }
+    100% { transform: scale(1.75); opacity: 0; }
+  }
+  @keyframes v30Shimmer {
+    0% { transform: translateX(-110%); }
+    100% { transform: translateX(240%); }
+  }
+  @keyframes v30DrawChk {
+    from { stroke-dashoffset: 48; }
+    to { stroke-dashoffset: 0; }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v30-auth-anim *,
+  .v30-wel-check * {
+    animation: none !important;
+  }
+}
+

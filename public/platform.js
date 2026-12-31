@@ -533,19 +533,16 @@ window.japPlatform = (() => {
   // Personalised Animated Welcome Screen (shown once per explicit OTP login, never on refresh/restore)
   function showWelcomeScreen({ modal, $, member, clockOffset = 0, soundEnabled = false, onContinue }) {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const name = esc(String(member?.name || trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt')).slice(0, 48))
+    const rawName = String(member?.name || '').replace(/\s+(?:जी|ji)\s*$/iu, '').trim()
+    const name = esc((rawName || trLocal('राम भक्त', 'राम भक्त', 'Ram Bhakt')).slice(0, 48))
     const totalJap = Number(member?.totalJap || 0)
     const malas = Math.floor(totalJap / 108)
     const isReturning = !member?.isNewMember && totalJap > 0
-    const todayD = istDay(0, clockOffset)
-    const isEventWindow = todayD >= '2027-01-22' && todayD <= '2027-01-30'
 
-    const greeting = trLocal(`जय श्री राम, ${name} जी!`, `जय श्री राम, ${name} जी!`, `Jai Shri Ram, ${name}!`)
+    const greeting = trLocal(`राम भक्त ${name} जी, जय श्री राम!`, `राम भक्त ${name} जी, जय श्री राम!`, `Ram Bhakt ${name} Ji, Jai Shri Ram!`)
     const subline = isReturning
       ? trLocal('आपका फिर से स्वागत है। चलिए वहीं से जप आगे बढ़ाएं।', 'तुमचे पुन्हा स्वागत आहे. चला तिथूनच जप पुढे नेऊया.', 'Welcome back. Let us continue your Jap.')
-      : isEventWindow
-        ? trLocal('एक करोड़ राम नाम जप में जुड़ने के लिए धन्यवाद।', 'एक कोटी रामनाम जपात सहभागी झाल्याबद्दल धन्यवाद.', 'Thank you for joining the 1 Crore Ram Naam Jap.')
-        : trLocal('राम नाम जप में आपका स्वागत है।', 'सध्या सराव सुरू आहे. 22 जानेवारीपासून मुख्य जप सुरू होईल.', 'Practice is open now. Official counting starts on 22 Jan.')
+      : trLocal('आपकी साधना में आपका हार्दिक स्वागत है।', 'तुमच्या साधनेत तुमचे हार्दिक स्वागत आहे.', 'Warm welcome to your Sadhana.')
 
     const progressHtml = isReturning
       ? `<div class="v19-wel-stats"><div><b>${fmt(totalJap)}</b><span>${trLocal('आपके अब तक के जप', 'तुमचे आतापर्यंतचे जप', 'Your Jap so far')}</span></div><div><b>${fmt(malas)}</b><span>${trLocal('पूरी माला', 'पूर्ण माळा', 'Malas done')}</span></div></div>`
@@ -575,8 +572,8 @@ window.japPlatform = (() => {
         `<div class="v19-wel-glow" aria-hidden="true"></div>` +
         `<div class="v19-wel-mandala" aria-hidden="true"></div>` +
         petalsHtml +
-        `<div class="v19-wel-diya" aria-hidden="true">` +
-          `<svg viewBox="0 0 120 68"><path d="M20 44Q60 64 100 44Q80 34 60 36Q40 34 20 44Z" fill="#e8a43b" stroke="#ffe5a5" stroke-width="2"/><path d="M60 34Q48 19 60 4Q72 19 60 34Z" fill="#fff6be"/></svg>` +
+        `<div class="v30-wel-check" aria-hidden="true">` +
+          `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#3a071d" stroke="#ffd87d" stroke-width="2"/><path d="M14 24.5l7 7L34.5 18" fill="none" stroke="#fff3c4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
         `</div>` +
         `<h2 class="v19-wel-title">${greeting}</h2>` +
         `<p class="v19-wel-sub">${subline}</p>` +
@@ -594,6 +591,39 @@ window.japPlatform = (() => {
     if ($('#v19WelSkip')) $('#v19WelSkip').onclick = done
   }
 
+  function renderAuthAnim(mode, titleTxt, subTxt) {
+    const icon = mode === 'sending'
+      ? `<svg class="v30-anim-svg is-sending" viewBox="0 0 120 72" aria-hidden="true">` +
+          `<circle class="v30-pulse-ring" cx="60" cy="36" r="22"/>` +
+          `<circle class="v30-pulse-ring r2" cx="60" cy="36" r="22"/>` +
+          `<rect class="v30-phone" x="78" y="14" width="26" height="44" rx="5"/>` +
+          `<circle class="v30-phone-dot" cx="91" cy="51" r="1.8"/>` +
+          `<g class="v30-envelope">` +
+            `<rect x="16" y="24" width="34" height="24" rx="4"/>` +
+            `<path d="M18 27l15 11 15-11"/>` +
+          `</g>` +
+        `</svg>`
+      : mode === 'verified'
+        ? `<svg class="v30-anim-svg is-verified" viewBox="0 0 72 72" aria-hidden="true">` +
+            `<circle class="v30-ver-base" cx="36" cy="36" r="26"/>` +
+            `<path class="v30-ver-check" d="M23 36.5l8.5 8.5L49 27"/>` +
+          `</svg>`
+        : `<svg class="v30-anim-svg is-verifying" viewBox="0 0 72 72" aria-hidden="true">` +
+            `<circle class="v30-ring-track" cx="36" cy="36" r="26"/>` +
+            `<circle class="v30-ring-spin" cx="36" cy="36" r="26"/>` +
+            `<path class="v30-shield" d="M36 21l11 4.5v9c0 7.4-4.8 12.6-11 15-6.2-2.4-11-7.6-11-15v-9L36 21z"/>` +
+            `<path class="v30-shield-chk" d="M31.5 35.5l3 3 6-6"/>` +
+          `</svg>`
+    return (
+      `<div class="v30-auth-anim is-${mode}" role="status" aria-live="polite">` +
+        icon +
+        `<strong class="v30-anim-title">${esc(titleTxt)}</strong>` +
+        `<span class="v30-anim-sub">${esc(subTxt)}</span>` +
+        `<div class="v30-shimmer" aria-hidden="true"><i></i></div>` +
+      `</div>`
+    )
+  }
+
   function openOtpModal({ modal, $, auth, reconnect, local, onJoined, onAnon, clockOffset = 0, soundEnabled = false }) {
     const savedName = localStorage.getItem('jaiMemberName') || ''
     const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
@@ -604,6 +634,13 @@ window.japPlatform = (() => {
     let cooldownTimer = null
     let verifyBusy = false
     let resendBusy = false
+    let authState = 'IDLE'
+
+    const setAuthState = next => {
+      authState = next
+      const dlg = $('dialog')
+      if (dlg) dlg.dataset.authState = next
+    }
 
     const stopTimer = () => {
       if (cooldownTimer) {
@@ -614,6 +651,7 @@ window.japPlatform = (() => {
 
     const showStep1 = (prefillErr = '') => {
       stopTimer()
+      setAuthState('IDLE')
       modal(
         diyaHeaderSvg() +
         `<h2>${trLocal('श्री राम नाम जप से जुड़ें', 'मोबाईल नंबरने जोडा', 'Join with Mobile Number')}</h2>` +
@@ -626,6 +664,7 @@ window.japPlatform = (() => {
           `<label class="pf-consent"><input type="checkbox" id="pfConsent" ${pendingConsent ? 'checked' : ''}><span>${trLocal('मैं प्राइवेसी नियमों से सहमत हूँ। मेरा नंबर पब्लिक नहीं दिखेगा।', 'मी गोपनीयता नियमांशी सहमत आहे. माझा नंबर कोणालाही दिसणार नाही.', 'I agree to the privacy terms. My mobile number will never be shown publicly.')} <button type="button" id="pfPrivacyBtn" class="v19-inline-link">${trLocal('पढ़ें', 'वाचा', 'Read')}</button></span></label>` +
           `<div id="pfPrivacyBox" class="v19-privacy-box" hidden>${trLocal('आपका मोबाइल नंबर सिर्फ आपके जप को सुरक्षित रखने और दूसरे फोन पर वापस पाने के लिए उपयोग होता है। यह किसी विज्ञापन या पब्लिक लिस्ट में कभी नहीं दिखाया जाता।', 'तुमचा नंबर फक्त तुमचा जप जतन करण्यासाठी वापरला जातो. तो सार्वजनिक यादीत कधीही दिसत नाही.', 'Your mobile number is only used to verify and restore your Jap across devices. It is never displayed publicly or sold.')}</div>` +
           `<p class="v19-fb-note">${trLocal('OTP किसी के साथ शेयर न करें।', 'OTP पाठवण्यासाठी सुरक्षित मोबाईल वेरिफिकेशन वापरले जाईल.', 'Secure phone verification is used to send your OTP.')}</p>` +
+          `<div id="pfAnimSlot"></div>` +
           `<div id="pfOtpErr" class="auth-err-text" role="alert">${esc(prefillErr)}</div>` +
           `<button type="submit" id="pfSendOtp" class="primary v19-btn-full">${trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')}</button>` +
           `<button type="button" id="pfAnonJoin" class="v19-link-btn">${trLocal('बिना नंबर के जप करें', 'नंबरशिवाय जप करा', 'Chant without number')}</button>` +
@@ -633,6 +672,7 @@ window.japPlatform = (() => {
       )
 
       const errEl = $('#pfOtpErr')
+      const animSlot = $('#pfAnimSlot')
       const privBtn = $('#pfPrivacyBtn')
       const privBox = $('#pfPrivacyBox')
       if (privBtn && privBox) {
@@ -701,12 +741,20 @@ window.japPlatform = (() => {
 
           if (form.dataset.busy) return
           form.dataset.busy = '1'
+          setAuthState('SENDING_OTP')
           const sendBtn = $('#pfSendOtp')
           if (sendBtn) {
             sendBtn.disabled = true
             sendBtn.textContent = trLocal('OTP भेज रहे हैं…', 'OTP पाठवत आहोत…', 'Sending OTP…')
           }
           if (errEl) errEl.textContent = ''
+          if (animSlot) {
+            animSlot.innerHTML = renderAuthAnim(
+              'sending',
+              trLocal('आपके मोबाइल नंबर पर OTP भेजा जा रहा है...', 'तुमच्या मोबाईल नंबरवर OTP पाठवला जात आहे...', 'Sending OTP to your mobile number...'),
+              trLocal('कृपया कुछ क्षण प्रतीक्षा करें।', 'कृपया काही क्षण प्रतीक्षा करा.', 'Please wait a moment.')
+            )
+          }
           try {
             if (!auth) auth = await reconnect()
             const container = document.getElementById('recaptcha-container')
@@ -715,6 +763,8 @@ window.japPlatform = (() => {
             startOtpResendCooldown()
             showStep2()
           } catch (err) {
+            setAuthState('IDLE')
+            if (animSlot) animSlot.innerHTML = ''
             if (sendBtn) {
               sendBtn.disabled = false
               sendBtn.textContent = trLocal('OTP भेजें', 'OTP पाठवा', 'Send OTP')
@@ -732,6 +782,7 @@ window.japPlatform = (() => {
     const showStep2 = () => {
       stopTimer()
       verifyBusy = false
+      setAuthState('WAITING_FOR_OTP')
       const remNow = getOtpResendRemainingSec()
       const initSecs = remNow > 0 ? remNow : 60
 
@@ -744,6 +795,7 @@ window.japPlatform = (() => {
             `<input id="pfCode" class="v19-otp-real" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" maxlength="6" aria-label="${trLocal('6 अंकों का OTP', '6 अंकी OTP', '6-digit OTP')}">` +
             `<div class="v19-otp-visual" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>` +
           `</div>` +
+          `<div id="pfVerAnimSlot"></div>` +
           `<div id="pfVerErr" class="auth-err-text" role="alert"></div>` +
           `<button type="submit" id="pfVerBtn" class="primary v19-btn-full">${trLocal('OTP चेक करें', 'वेरिफाय करा', 'Verify OTP')}</button>` +
           `<div class="v19-otp-links">` +
@@ -757,6 +809,7 @@ window.japPlatform = (() => {
       const codeInput = $('#pfCode')
       const boxesWrap = $('#pfOtpBoxes')
       const slots = Array.from(document.querySelectorAll('.v19-otp-visual span'))
+      const verAnimSlot = $('#pfVerAnimSlot')
       const verErr = $('#pfVerErr')
       const verBtn = $('#pfVerBtn')
       const resendBtn = $('#pfResend')
@@ -801,16 +854,36 @@ window.japPlatform = (() => {
         verifyBusy = true
         if (verBtn) {
           verBtn.disabled = true
-          verBtn.textContent = trLocal('जांच रहे हैं…', 'तपासत आहोत…', 'Verifying…')
+          verBtn.textContent = confirmation?.verified
+            ? trLocal('साधना सहेज रहे हैं…', 'साधना जतन होत आहे…', 'Saving profile…')
+            : trLocal('जांच रहे हैं…', 'तपासत आहोत…', 'Verifying…')
         }
         if (verErr) verErr.textContent = ''
         try {
           if (!confirmation.verified) {
+            setAuthState('VERIFYING_OTP')
+            if (verAnimSlot) {
+              verAnimSlot.innerHTML = renderAuthAnim(
+                'verifying',
+                trLocal('आपके OTP की पुष्टि की जा रही है...', 'तुमच्या OTP ची पडताळणी सुरू आहे...', 'Verifying your OTP...'),
+                trLocal('कृपया कुछ क्षण प्रतीक्षा करें।', 'कृपया काही क्षण प्रतीक्षा करा.', 'Please wait a moment.')
+              )
+            }
             await auth.confirmPhoneOtp(confirmation, code)
             confirmation.verified = true
+            setAuthState('AUTHENTICATED')
+          }
+          setAuthState('PROFILE_SYNC')
+          if (verAnimSlot) {
+            verAnimSlot.innerHTML = renderAuthAnim(
+              'verified',
+              trLocal('आपका मोबाइल नंबर सत्यापित हो गया है।', 'तुमचा मोबाईल नंबर सत्यापित झाला आहे.', 'Your mobile number is verified.'),
+              trLocal('आपकी साधना तैयार की जा रही है...', 'तुमची साधना तयार केली जात आहे...', 'Preparing your Sadhana profile...')
+            )
           }
           const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
           if (!mem) throw new Error('profile-missing')
+          setAuthState('PROFILE_READY')
           localStorage.setItem('jaiMemberName', mem.name || pendingName)
           localStorage.setItem('jaiMemberPhone', pendingPhone10)
           stopTimer()
@@ -824,6 +897,14 @@ window.japPlatform = (() => {
           })
         } catch (err) {
           verifyBusy = false
+          setAuthState(confirmation?.verified ? 'AUTHENTICATED' : 'WAITING_FOR_OTP')
+          if (verAnimSlot) verAnimSlot.innerHTML = confirmation?.verified
+            ? renderAuthAnim(
+                'verified',
+                trLocal('आपका मोबाइल नंबर सत्यापित हो गया है।', 'तुमचा मोबाईल नंबर सत्यापित झाला आहे.', 'Your mobile number is verified.'),
+                trLocal('खाता सहेजने के लिए नीचे दबाएं।', 'खाते जतन करण्यासाठी खाली दाबा.', 'Tap below to retry saving your profile.')
+              )
+            : ''
           if (verBtn) {
             verBtn.disabled = false
             verBtn.textContent = confirmation?.verified
@@ -837,7 +918,7 @@ window.japPlatform = (() => {
           }
           const l = typeof lang !== 'undefined' ? lang : 'hi'
           if (confirmation?.verified) {
-            if (verErr) verErr.textContent = trLocal('OTP सही है, पर अकाउंट सेव नहीं हुआ। फिर से सेव करें दबाएं।', 'OTP बरोबर आहे, पण खाते सेव्ह झाले नाही. पुन्हा प्रयत्न करा.', 'OTP verified, but profile save failed. Tap Retry save.')
+            if (verErr) verErr.textContent = trLocal('आपका मोबाइल नंबर सत्यापित है, पर साधना अभी सेव नहीं हुई। फिर से सेव करें दबाएं।', 'तुमचा नंबर सत्यापित आहे, पण साधना सेव्ह झाली नाही. पुन्हा प्रयत्न करा.', 'Your mobile number is verified, but profile save failed. Tap Retry save.')
           } else {
             if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('गलत OTP है। फिर कोशिश करें।', 'चुकीचा OTP आहे. पुन्हा प्रयत्न करा.', 'Wrong OTP. Please try again.')
           }
@@ -869,19 +950,31 @@ window.japPlatform = (() => {
         resendBtn.onclick = async () => {
           if (resendBusy || getOtpResendRemainingSec() > 0) return
           resendBusy = true
+          setAuthState('SENDING_OTP')
           resendBtn.disabled = true
           resendBtn.textContent = trLocal('भेज रहे हैं…', 'पाठवत आहोत…', 'Sending…')
           if (verErr) verErr.textContent = ''
+          if (verAnimSlot) {
+            verAnimSlot.innerHTML = renderAuthAnim(
+              'sending',
+              trLocal('आपके मोबाइल नंबर पर OTP भेजा जा रहा है...', 'तुमच्या मोबाईल नंबरवर OTP पाठवला जात आहे...', 'Sending OTP to your mobile number...'),
+              trLocal('कृपया कुछ क्षण प्रतीक्षा करें।', 'कृपया काही क्षण प्रतीक्षा करा.', 'Please wait a moment.')
+            )
+          }
           try {
             if (!auth) auth = await reconnect()
             const container = document.getElementById('recaptcha-container')
             if (!auth?.sendPhoneOtp || !container) throw Object.assign(new Error('no-otp'), { code: 'auth/operation-not-allowed' })
             confirmation = await auth.sendPhoneOtp(pendingPhone10, container)
+            setAuthState('WAITING_FOR_OTP')
+            if (verAnimSlot) verAnimSlot.innerHTML = ''
             startOtpResendCooldown()
             if (codeInput) { codeInput.value = ''; paintBoxes(); codeInput.focus() }
             if (verErr) verErr.textContent = trLocal('नया OTP भेज दिया गया है।', 'नवीन OTP पाठवला आहे.', 'New OTP sent.')
             startTimer()
           } catch (err) {
+            setAuthState('WAITING_FOR_OTP')
+            if (verAnimSlot) verAnimSlot.innerHTML = ''
             const l = typeof lang !== 'undefined' ? lang : 'hi'
             if (verErr) verErr.textContent = auth?.mapAuthError ? auth.mapAuthError(err, l) : trLocal('OTP फिर से नहीं जा पाया।', 'OTP पुन्हा गेला नाही.', 'Could not resend OTP.')
             resendBtn.disabled = false

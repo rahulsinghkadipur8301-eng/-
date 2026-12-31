@@ -29,6 +29,7 @@ const assets = fs
   .filter(s => s !== 'firebase-applet-config.json' && s !== 'sw.js' && fs.statSync(p + s).isFile())
   .sort();
 const hash=require('node:crypto').createHash('sha256')
+hash.update('v30-3-offline-1')
 for(const file of assets)hash.update(file).update(fs.readFileSync(p+file))
 const rev=hash.digest('hex').slice(0,12)
 w(
@@ -47,15 +48,19 @@ self.addEventListener('fetch', e => {
     const htmlKey = files.includes(file) ? file : (files.includes(file + '.html') ? file + '.html' : '');
     if (htmlKey) {
       e.respondWith(
-        fetch(e.request)
-          .then(res => {
-            if (res && res.ok) {
-              const copy = res.clone();
-              caches.open(name).then(c => c.put(htmlKey, copy)).catch(() => {});
-            }
-            return res;
+        caches.open(name).then(c =>
+          c.match(htmlKey).then(cached => {
+            const net = fetch(e.request)
+              .then(res => {
+                if (res && res.ok) {
+                  c.put(htmlKey, res.clone()).catch(() => {});
+                }
+                return res;
+              })
+              .catch(() => cached);
+            return cached || net;
           })
-          .catch(() => caches.open(name).then(c => c.match(htmlKey)))
+        )
       );
     }
     return;
