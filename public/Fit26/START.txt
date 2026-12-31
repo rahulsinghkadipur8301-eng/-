@@ -1,0 +1,21 @@
+Apply the attached Amit-Dube-Fit26.zip to my CURRENT project in Google AI Studio. Use the code inside it. This is a frontend-only update for the existing Aarti Jap and invitation build. Never reinstall older packages or replace the app with a demo. Preview/ is visual evidence only. Never serve the installer, ZIP or screenshots.
+
+1. Create a private checkpoint of the current working tree. Extract Fit26/ beside package.json outside public/. Move it out of public/ if needed. Confirm this is the source that actually serves the five pages. Inspect existing Jap layout overrides, particularly any Jap-Edge or Jap-Width rules. Preserve all newer features. No changes to Firebase, auth, phone OTP, saved profile, admin, API, database, rules, credentials, environment, deployment config or counting logic. Do not rewrite handlers or change actual dates. Run locally in isolation without production credentials. No SMS, live counts, real writes or deployment.
+
+2. Use installed dependencies or npm ci if missing. Execute in order from the project root. Stop on any failure and show the exact error and paths. Keep the snapshot path private. Never bypass checks or force an overwrite.
+
+node Fit26/install.mjs check
+node Fit26/install.mjs apply
+npm run build
+node Fit26/install.mjs verify
+npm run lint
+npm test
+node test-api.mjs
+
+Run the project's existing isolated panel and profile unit tests if present. Review the diff. Only fit26.css, fit26.js and a loader in index.html, jap.html, ramkatha.html, invite.html and gallery.html under public/ are expected, plus build-generated cache changes. Do not edit sw.js by hand. Stop if a protected source file or its functionality changes. If preflight detects a different page structure, report the exact difference before adapting the loader. Never replace a page with a file from an older build.
+
+3. Restart Preview online. Confirm both fit26 files load and the newly generated worker activates without clearing existing user storage. Inspect actual routes at 320×568, 360×640, 375×667, 393×680, 390×780, 390×844 with and without safe areas, 430×932 and desktop. Test Hindi, Marathi, English, large text and reduced motion. At default portrait size check header, round mala, portraits, stats, Jap button and all three original nav actions simultaneously visible. If a newer stylesheet still wins, inspect computed rules and resolve the specific layout conflict in a separate reviewed frontend edit. Do not shrink or distort faces or hide controls.
+
+Check Home shows 21–31 January 2027 and Jap shows २२–३० जनवरी २०२७. Check photo rows move in opposite directions with stationary portrait. Verify menu close, contact copy/tel, gallery last tile, event controls, invitation creation, full preview, Home, Jap, actual personalized 2000×3000 PNG and all controls above the dock after scrolling. In isolated local practice verify 54 outer + 54 inner, burst fades before prompt, tap 109, sound disabled by default, female audio when enabled and no increment from dialogs. Confirm installed-PWA upgrade and offline reopening preserve profile and counts without clearing storage.
+
+Report actual changed files, screenshots, command results, cache revision, conflicts and anything unverified. Never claim production deployment or real OTP verification from preview. Rollback if required using node Fit26/install.mjs rollback SNAPSHOT_DIRECTORY followed by npm run build. Use the private checkpoint if files have changed since installation.
