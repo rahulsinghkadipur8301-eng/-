@@ -34,12 +34,16 @@ button.ghost,a.ghost{background:transparent;color:#ffe6aa;border:1px solid #ffd5
     <a href="index.html" class="ghost">होम</a>
   </nav>
 </main>
-<script src="invite.js"></script>
+<script src="invite-v3.js"></script>
 <script>
 const card = document.querySelector('#patraWrap')
 const c = document.querySelector('#patra')
-const guest = new URLSearchParams(location.search).get('name') || ''
-invitation.render(c, guest).then(() => invitation.animate(card))
+const hashParams = new URLSearchParams(location.hash.slice(1))
+const searchParams = new URLSearchParams(location.search)
+const guest = (hashParams.get('name') || searchParams.get('name') || '').replace(/\s+/g, ' ').trim().slice(0, 50)
+const inviter = (hashParams.get('from') || searchParams.get('from') || '').replace(/\s+/g, ' ').trim().slice(0, 50)
+const hostLabel = inviter || 'आयुष सिंह'
+invitation.render(c, guest, { fullPoster: true, inviter }).then(() => invitation.animate(card))
 const motionEl = document.querySelector('#motion')
 if (motionEl) {
   motionEl.onclick = e => {
@@ -51,7 +55,7 @@ if (motionEl) {
 const saveEl = document.querySelector('#save')
 if (saveEl) {
   saveEl.onclick = async () => {
-    await invitation.render(c, guest)
+    await invitation.render(c, guest, { fullPoster: true, inviter })
     const a = document.createElement('a')
     a.href = c.toDataURL('image/png')
     a.download = 'shri-ramkatha-2027-invitation.png'
@@ -64,7 +68,9 @@ if (waEl) {
     'https://wa.me/?text=' +
     encodeURIComponent(
       (guest ? 'प्रिय ' + guest + ' जी, ' : '') +
-        'आप सपरिवार श्री रामकथा 2027 (21–31 जनवरी, नालासोपारा पूर्व) में सादर आमंत्रित हैं। आयोजक: अमित ओमप्रकाश दुबे। ' +
+        'आप सपरिवार श्री रामकथा 2027 (21–31 जनवरी, नालासोपारा पूर्व) में सादर आमंत्रित हैं। सादर आमंत्रक: ' +
+        hostLabel +
+        '। आयोजक: अमित ओमप्रकाश दुबे। ' +
         location.href
     )
 }

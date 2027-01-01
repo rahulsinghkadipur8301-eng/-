@@ -166,9 +166,9 @@ function openPosterInvitation() {
   const wrap = q('#openPatraWrap')
   const getZoomSrc = () => {
     try {
-      return ic && ic.width >= 1365 ? ic.toDataURL('image/png') : 'card22.webp'
+      return ic && ic.width >= 1365 ? ic.toDataURL('image/png') : 'card22-v3.webp'
     } catch {
-      return 'card22.webp'
+      return 'card22-v3.webp'
     }
   }
   if (window.invitation && ic && wrap) {
@@ -178,10 +178,10 @@ function openPosterInvitation() {
         window.invitation.animate(wrap)
       })
       .catch(() => {
-        wrap.innerHTML = '<img src="card22.webp" alt="' + posterAlt + '">'
+        wrap.innerHTML = '<img src="card22-v3.webp" alt="' + posterAlt + '">'
       })
   } else if (wrap) {
-    wrap.innerHTML = '<img src="card22.webp" alt="' + posterAlt + '">'
+    wrap.innerHTML = '<img src="card22-v3.webp" alt="' + posterAlt + '">'
   }
 
   const pausePatraBtn = q('#pauseOpenPatra')
@@ -389,12 +389,12 @@ function eventInfo() {
     '</div>' +
     '<p id="shareFeedback" role="status" style="margin:4px 0;font-size:14px;text-align:center;color:#6e160a"></p>' +
     contactPhones +
-    '<button type="button" class="poster-btn" id="eventPosterZoom" aria-label="' + tr('कार्ड बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') + '" style="width:100%;padding:0;border:0;background:transparent;cursor:zoom-in"><img src="card22.webp" alt="' + posterAlt + '"></button>'
+    '<button type="button" class="poster-btn" id="eventPosterZoom" aria-label="' + tr('कार्ड बड़ा करके देखें', 'पत्रक मोठे करून पहा', 'Zoom full poster') + '" style="width:100%;padding:0;border:0;background:transparent;cursor:zoom-in"><img src="card22-v3.webp" alt="' + posterAlt + '"></button>'
   )
   if (q('#reopenPoster')) q('#reopenPoster').onclick = openPosterInvitation
   if (q('#saveCal')) q('#saveCal').onclick = downloadCalendar
   if (q('#shareProg')) q('#shareProg').onclick = shareProgramme
-  if (q('#eventPosterZoom')) q('#eventPosterZoom').onclick = () => openZoom('card22.webp', posterAlt, eventInfo)
+  if (q('#eventPosterZoom')) q('#eventPosterZoom').onclick = () => openZoom('card22-v3.webp', posterAlt, eventInfo)
 }
 
 function openAbout() {

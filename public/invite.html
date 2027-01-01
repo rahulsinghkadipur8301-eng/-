@@ -26,7 +26,8 @@ body[data-page=invite]{background:#fff3e0;color:#470819}
 #inv24 h1{font:700 clamp(23px,6.6vw,34px)/1.32 Eczar;color:#730413;margin:4px 0}
 #inv24 p{font:500 15px/1.45 Jai;margin:0 auto 16px;color:#45272b}
 #makeInvite{display:grid;gap:12px;margin-bottom:14px}#makeInvite label{display:block;text-align:left;font:700 16px Jai}
-#inv24 #invName{width:100%;min-height:48px!important;max-height:56px;font:500 17px Jai;padding:10px 14px;margin-top:5px;color:#301422;border:1px solid #bd904e;background:#fffdf9;border-radius:12px}
+#inv24 #invName,#inv24 #invHost{width:100%;min-height:48px!important;max-height:56px;font:500 17px Jai;padding:10px 14px;margin-top:5px;color:#301422;border:1px solid #bd904e;background:#fffdf9;border-radius:2vw!important}
+@media (min-width:821px){#inv24 #invName,#inv24 #invHost{border-radius:12px!important}}
 #inv24 .s-btn{display:flex;align-items:center;justify-content:center;min-height:46px;line-height:1.35;font-family:Jai;font-size:16px;font-weight:600;padding:9px 6px;border-radius:16px;border:1px solid #c99d51;background:linear-gradient(#fff6de,#ffe1aa);color:#620918;text-decoration:none;box-shadow:none}
 #inv24 #invGenBtn{width:100%!important;margin:12px 0 16px!important;min-height:48px!important;background:linear-gradient(#921129,#5d0414);color:#fff0bc}
 #inv24 #rkPatra{max-width:100%;margin:0 auto;background:#650617;box-shadow:0 3px 10px #5d00151a;scroll-margin-top:calc(70px + env(safe-area-inset-top))}
@@ -47,8 +48,8 @@ body[data-page=invite]{background:#fff3e0;color:#470819}
       <h1 id="rkCardH">अपने नाम का कार्ड बनाएँ</h1>
       <p id="rkCardP"></p>
       <form id="makeInvite">
-        <label><span id="invNameL">अपना शुभ नाम लिखें</span><input id="invName" enterkeyhint="done" maxlength="50" placeholder="उदा. श्री राजेश शर्मा" autocomplete="name"></label>
-        
+        <label><span id="invNameL">अतिथि का नाम</span><input id="invName" enterkeyhint="next" maxlength="50" placeholder="उदा. राहुल शर्मा" autocomplete="off"></label>
+        <label><span id="invHostL">आमंत्रक का नाम</span><input id="invHost" enterkeyhint="done" maxlength="50" placeholder="उदा. आयुष सिंह" autocomplete="name"></label>
           <button type="submit" class="s-btn saffron" id="invGenBtn">कार्ड बनाएँ</button>
 </form>
       <div class="patra" id="rkPatra"><canvas id="invCanvas"></canvas></div>
@@ -66,7 +67,7 @@ body[data-page=invite]{background:#fff3e0;color:#470819}
 </main>
 <script src="site-nav.js"></script>
 <script src="v17-ui.js"></script>
-<script src="invite.js"></script>
+<script src="invite-v3.js"></script>
 <script>
 ;(()=>{
  const $id=id=>document.getElementById(id)
@@ -78,8 +79,10 @@ txt('rkCardP', tr(
   'तुमचे शुभ नाव लिहून 2000×3000 उच्च-दर्जाचे श्रीरामकथा 2027 आमंत्रण पत्र तयार करा.',
   'Enter your name to create a high-resolution 2000×3000 personalised invitation card locally on your device.'
 ))
-txt('invNameL', tr('अपना नाम लिखें', 'तुमचे शुभ नाव लिहा', 'Enter your auspicious name'))
-$id('invName').placeholder = tr('उदा. श्री राजेश शर्मा', 'उदा. श्री राजेश शर्मा', 'e.g. Shri Rajesh Sharma')
+txt('invNameL', tr('अतिथि का नाम', 'अतिथीचे नाव', 'Guest name'))
+$id('invName').placeholder = tr('उदा. राहुल शर्मा', 'उदा. राहुल शर्मा', 'e.g. Rahul Sharma')
+txt('invHostL', tr('आमंत्रक का नाम', 'आमंत्रकाचे नाव', 'Inviter name'))
+$id('invHost').placeholder = tr('उदा. आयुष सिंह', 'उदा. आयुष सिंह', 'e.g. Ayush Singh')
 txt('invGenBtn', tr('कार्ड बनाएँ', 'आमंत्रण पत्र तयार करा', 'Create invitation'))
 txt('invDlBtn', tr('आमंत्रण डाउनलोड करें', 'आमंत्रण डाउनलोड करा', 'Download invitation'))
 txt('invWaBtn', tr('WhatsApp पर शेयर करें', 'WhatsApp वर शेअर करा', 'Share on WhatsApp'))
@@ -92,6 +95,7 @@ applyDocumentMeta($id('rkCardH').textContent+' | Shri Ramkatha 2027')
 const invCanvas = $id('invCanvas')
 const rkPatra = $id('rkPatra')
 const invNameInput = $id('invName')
+const invHostInput = $id('invHost')
 const invGenBtn = $id('invGenBtn')
 const invDlBtn = $id('invDlBtn')
 const invWaBtn = $id('invWaBtn')
@@ -109,44 +113,60 @@ if (pausePatraBtn) {
     : tr('एनिमेशन रोकें', 'गती थांबवा', 'Pause motion')
 }
 
-function getInviteUrl(name) {
+function getInviteUrl(name, host = '') {
   const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 50)
-  return location.origin + '/invite.html' + (clean ? '#name=' + encodeURIComponent(clean) : '')
+  const cleanHost = String(host || '').replace(/\s+/g, ' ').trim().slice(0, 50)
+  const p = new URLSearchParams()
+  if (clean) p.set('name', clean)
+  if (cleanHost) p.set('from', cleanHost)
+  const qs = p.toString()
+  return location.origin + '/invite.html' + (qs ? '#' + qs : '')
 }
 
-function updateInviteLinks(name) {
+function updateInviteLinks(name, host = '') {
   const clean = String(name || '').replace(/\s+/g, ' ').trim().slice(0, 50)
-  const link = getInviteUrl(clean)
+  const cleanHost = String(host || '').replace(/\s+/g, ' ').trim().slice(0, 50)
+  const link = getInviteUrl(clean, cleanHost)
+  const hostLabel = cleanHost || tr('आयुष सिंह', 'आयुष सिंह', 'Ayush Singh')
+  const fromHi = ` सादर आमंत्रक: ${hostLabel}। `
+  const fromMr = ` सादर आमंत्रक: ${hostLabel}. `
+  const fromEn = ` Invited by: ${hostLabel}. `
   const shareText = clean
     ? tr(
-        `प्रिय ${clean} जी, आप सपरिवार श्री रामकथा 2027 में सादर आमंत्रित हैं। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी कथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। `,
-        `प्रिय ${clean} जी, आपण सपरिवार श्रीरामकथा 2027 साठी सस्नेह निमंत्रित आहात. 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या. `,
-        `Dear ${clean}, you and your family are warmly invited to Shri Ramkatha 2027 (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha. `
+        `प्रिय ${clean} जी, आप सपरिवार श्री रामकथा 2027 में सादर आमंत्रित हैं। 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी कथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व।${fromHi}`,
+        `प्रिय ${clean} जी, आपण सपरिवार श्रीरामकथा 2027 साठी सस्नेह निमंत्रित आहात. 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या.${fromMr}`,
+        `Dear ${clean}, you and your family are warmly invited to Shri Ramkatha 2027 (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha.${fromEn}`
       )
     : tr(
-        '॥ श्री रामकथा 2027 · आपका स्वागत है ॥ 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व। ',
-        '॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या. ',
-        'Shri Ramkatha 2027 · Cordial Invitation (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha. '
+        `॥ श्री रामकथा 2027 · आपका स्वागत है ॥ 21 जनवरी कलश यात्रा (शाम 4 बजे), 22–30 जनवरी श्री रामकथा, 31 जनवरी महाप्रसाद और भजन संध्या। जय ॐ सेवा संस्था, नालासोपारा पूर्व।${fromHi}`,
+        `॥ श्रीरामकथा 2027 · सस्नेह निमंत्रण ॥ 21 जानेवारी कलश यात्रा, 22–30 जानेवारी कथा, 31 जानेवारी महाप्रसाद व भजन संध्या.${fromMr}`,
+        `Shri Ramkatha 2027 · Cordial Invitation (21–31 Jan 2027, Nalasopara East). Jai Om Seva Sanstha.${fromEn}`
       )
   if (invWaBtn) invWaBtn.href = 'https://wa.me/?text=' + encodeURIComponent(shareText + link)
   return link
 }
 
+let renderToken = 0
+let inputTimer = 0
 async function makeCard(showMessage = false) {
+  const token = ++renderToken
   const name = invNameInput ? invNameInput.value.trim() : ''
-  updateInviteLinks(name)
+  const host = invHostInput ? invHostInput.value.trim() : ''
+  updateInviteLinks(name, host)
   if (!window.invitation || !invCanvas || !rkPatra) return
   try {
-    await window.invitation.render(invCanvas, name, {fullPoster:true})
+    await window.invitation.render(invCanvas, name, {fullPoster:true, inviter:host})
+    if (token !== renderToken) return
     window.invitation.animate(rkPatra)
     if (invDlBtn) invDlBtn.hidden = false
     if (showMessage && invStatus) {
       invStatus.className = 's-status ok'
-      invStatus.textContent = name
+      invStatus.textContent = name || host
         ? tr('आपका इनवाइट कार्ड तैयार है।', 'तुमचे वैयक्तिक आमंत्रण पत्र तयार आहे.', 'Your personalised invitation card is ready.')
-        : tr('आमंत्रण पत्र तैयार है। अपना नाम लिखकर फिर बना सकते हैं।', 'आमंत्रण पत्र तयार आहे.', 'Invitation card is ready.')
+        : tr('आमंत्रण पत्र तैयार है। नाम लिखकर फिर बना सकते हैं।', 'आमंत्रण पत्र तयार आहे.', 'Invitation card is ready.')
     }
   } catch {
+    if (token !== renderToken) return
     if (invStatus) {
       invStatus.className = 's-status'
       invStatus.textContent = tr('कार्ड बनाने में दिक्कत आई। कृपया फिर कोशिश करें।', 'पत्रक तयार करताना त्रुटी आली.', 'Could not render invitation card.')
@@ -156,15 +176,20 @@ async function makeCard(showMessage = false) {
 
 $id('makeInvite').onsubmit = async e=>{
   e.preventDefault()
+  clearTimeout(inputTimer)
   invNameInput.blur()
+  invHostInput?.blur()
   await makeCard(true)
   rkPatra.scrollIntoView({block:'start',behavior:reducedInvite?'instant':'smooth'})
 }
-invNameInput.oninput=()=>{
-  invDlBtn.hidden=true
-  invStatus.textContent=''
-  updateInviteLinks(invNameInput.value)
+const onFieldInput = () => {
+  invStatus.textContent = ''
+  updateInviteLinks(invNameInput.value, invHostInput?.value || '')
+  clearTimeout(inputTimer)
+  inputTimer = setTimeout(() => { makeCard(false) }, 90)
 }
+invNameInput.oninput = onFieldInput
+if (invHostInput) invHostInput.oninput = onFieldInput
 if (invDlBtn) invDlBtn.onclick = async () => {
   if (invCanvas.width < 1365 || invDlBtn.hidden) return
   const clean = (invNameInput?.value || '').trim().replace(/[^\p{L}\p{N}_-]+/gu, '-').slice(0, 30)
@@ -176,7 +201,7 @@ if (invDlBtn) invDlBtn.onclick = async () => {
   a.remove()
 }
 if (invCopyBtn) invCopyBtn.onclick = async () => {
-  const url = updateInviteLinks(invNameInput?.value || '')
+  const url = updateInviteLinks(invNameInput?.value || '', invHostInput?.value || '')
   if (navigator.clipboard) {
     try {
       await navigator.clipboard.writeText(url)
@@ -202,13 +227,18 @@ if (pausePatraBtn) pausePatraBtn.onclick = () => {
 }
 if (invResetBtn) invResetBtn.onclick = () => {
   if (invNameInput) invNameInput.value = ''
+  if (invHostInput) invHostInput.value = ''
   if (invStatus) invStatus.textContent = ''
   history.replaceState(null,'',location.pathname)
   invNameInput.focus()
   makeCard(false)
 }
-const qname=new URLSearchParams(location.hash.slice(1)).get('name')||new URLSearchParams(location.search).get('name')||''
-invNameInput.value=qname.slice(0,50)
+const hashParams = new URLSearchParams(location.hash.slice(1))
+const searchParams = new URLSearchParams(location.search)
+const qname = hashParams.get('name') || searchParams.get('name') || ''
+const qfrom = hashParams.get('from') || searchParams.get('from') || ''
+invNameInput.value = qname.slice(0, 50)
+if (invHostInput) invHostInput.value = qfrom.slice(0, 50)
 makeCard(false)
 
 })()

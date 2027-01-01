@@ -1,71 +1,165 @@
-/* V30.3 — Authorized Subtle Maroon Ambient & Button Accents (homepage ONLY)
- * Exact maroon palette extracted from jap.html (#2b041b / #380b23 / #4a102e).
- * Strictly preserves cream header/dock contrast, portrait brightness, moving
- * background imagery, layout, typography, spacing, dimensions, and positions.
+/* Strictly scoped Homepage Midnight Royal Navy Palette (index.html ONLY).
+ * Exact user-specified palette:
+ *   Primary background:  #102544
+ *   Bottom gradient:     #0B1932
+ *   Navigation:          #FFF2DC
+ *   Buttons:             #FFD580
+ *   Saffron highlights:  #FF931E
+ *
+ * Moving background collage has NO color wash over it (0%-56% fully transparent)
+ * so the moving photos stay vivid and clear; bottom gradient fades cleanly into
+ * #0B1932 behind the date and buttons.
  */
-@media (max-width: 820px) and (orientation: portrait) {
-  #mShell {
-    background-image:
-      radial-gradient(ellipse 92% 48% at 50% 100%, rgba(74, 16, 46, 0.08), transparent 68%),
-      radial-gradient(circle at 0% 50%, rgba(43, 4, 27, 0.06), transparent 46%),
-      radial-gradient(circle at 100% 50%, rgba(43, 4, 27, 0.06), transparent 46%);
-  }
+@layer reference {
+  @media (max-width: 820px) and (orientation: portrait) {
+    :root {
+      --paper: #FFF2DC !important;
+      --ink: #102544 !important;
+    }
 
-  #mOpening::after {
-    content: '' !important;
-    display: block !important;
-    position: absolute !important;
-    inset: 0 !important;
-    pointer-events: none !important;
-    z-index: 2 !important;
-    background:
-      linear-gradient(180deg, rgba(43, 4, 27, 0.04) 0%, transparent 18%, transparent 74%, rgba(56, 11, 35, 0.08) 100%),
-      radial-gradient(ellipse 100% 100% at 50% 42%, transparent 62%, rgba(43, 4, 27, 0.06) 100%) !important;
-  }
+    #mShell {
+      background: #0B1932 !important;
+    }
 
-  #mShell .m-foot {
-    z-index: 4 !important;
-  }
+    #mShell .m-header {
+      background: #FFF2DC !important;
+      color: #102544 !important;
+    }
 
-  #mInviteBtn {
-    border-color: rgba(74, 16, 46, 0.28) !important;
-    box-shadow: 0 3px 12px rgba(43, 4, 27, 0.22), inset 0 1px 0 rgba(255, 245, 224, 0.72) !important;
-    transition: transform 0.14s ease, box-shadow 0.18s ease !important;
-  }
+    #mOpening {
+      background: #102544 !important;
+    }
 
-  #mInviteBtn:active {
-    transform: scale(0.985) !important;
-    box-shadow: 0 1px 6px rgba(43, 4, 27, 0.34), inset 0 1px 3px rgba(56, 11, 35, 0.22) !important;
-  }
+    #mWall {
+      background: #102544 !important;
+      opacity: 1 !important;
+    }
 
-  #mInsta,
-  #m-send {
-    border-color: rgba(237, 214, 166, 0.88) !important;
-    box-shadow: 0 2px 10px rgba(43, 4, 27, 0.28), inset 0 0 0 1px rgba(74, 16, 46, 0.16) !important;
-    transition: transform 0.14s ease, background-color 0.18s ease !important;
-  }
+    #mWall .m-belt img {
+      border-right-color: #102544 !important;
+    }
 
-  #mInsta:hover,
-  #m-send:hover,
-  #mInsta:active,
-  #m-send:active {
-    background: rgba(56, 11, 35, 0.24) !important;
-  }
+    /* NO color tint on top of the moving collage */
+    #mWall:after {
+      background: none !important;
+    }
 
-  .v17-lang-seg button.is-on {
-    box-shadow: 0 1px 4px rgba(43, 4, 27, 0.24), inset 0 0 0 1px rgba(74, 16, 46, 0.28) !important;
-  }
-}
+    /* Clear moving background (0%-58% transparent); only bottom fade to #0B1932 */
+    #mOpening:after {
+      background:
+        linear-gradient(
+          180deg,
+          rgba(16, 37, 68, 0) 0%,
+          rgba(16, 37, 68, 0) 56%,
+          rgba(16, 37, 68, .72) 74%,
+          #0B1932 92%,
+          #0B1932 100%
+        ) !important;
+    }
 
-@media (min-width: 821px) {
-  main::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-    z-index: 1;
-    background:
-      linear-gradient(180deg, rgba(43, 4, 27, 0.03) 0%, transparent 22%, transparent 78%, rgba(56, 11, 35, 0.05) 100%),
-      radial-gradient(ellipse 100% 100% at 50% 45%, transparent 65%, rgba(43, 4, 27, 0.04) 100%);
+    .m-opening::after {
+      background: linear-gradient(
+        rgba(16, 37, 68, 0) 0%,
+        rgba(16, 37, 68, 0) 56%,
+        rgba(16, 37, 68, .72) 74%,
+        #0B1932 92%,
+        #0B1932 100%
+      );
+    }
+
+    #mShell .m-title {
+      text-shadow: 0 2px 10px rgba(11, 25, 50, .95), 0 0 22px rgba(11, 25, 50, .82) !important;
+    }
+
+    #mDisplayName {
+      text-shadow: 0 2px 2px #0B1932, 0 6px 18px rgba(11, 25, 50, .95) !important;
+    }
+
+    /* Saffron highlights */
+    #mSubtitle em:last-child {
+      color: #FF931E !important;
+    }
+
+    .service-date svg {
+      color: #FF931E !important;
+    }
+
+    /* Navigation & dock (#FFF2DC + #FF931E saffron highlights) */
+    #mDock.m-dock {
+      background: #FFF2DC !important;
+    }
+
+    #mDock.m-dock > * {
+      color: #102544 !important;
+    }
+
+    #mDock.m-dock [aria-current] {
+      color: #FF931E !important;
+    }
+
+    #mDock.m-dock [aria-current] svg {
+      background: rgba(255, 147, 30, .18) !important;
+      box-shadow: 0 0 0 4px rgba(255, 147, 30, .18) !important;
+    }
+
+    #mDock.m-dock > a:nth-child(3) svg {
+      border-color: #102544 !important;
+      box-shadow: 0 0 0 2px #FFF2DC !important;
+      background: #FF931E !important;
+    }
+
+    /* Buttons (#FFD580) & language toggle */
+    .v17-lang-seg button.is-on {
+      background: #102544 !important;
+      color: #FFF2DC !important;
+      box-shadow: 0 1px 4px rgba(11, 25, 50, .28) !important;
+    }
+
+    #mInviteBtn {
+      background: #FFD580 !important;
+      color: #102544 !important;
+      border-color: #FF931E !important;
+      box-shadow: 0 3px 12px rgba(11, 25, 50, .35) !important;
+    }
+
+    #mInviteBtn span {
+      color: #102544 !important;
+    }
+
+    #mInsta,
+    #m-send {
+      color: #FFD580 !important;
+      border-color: #FFD580 !important;
+      box-shadow: 0 2px 10px rgba(11, 25, 50, .3) !important;
+    }
+
+    #mInsta:hover,
+    #m-send:hover,
+    #mInsta:active,
+    #m-send:active {
+      background: rgba(255, 213, 128, .18) !important;
+    }
+
+    .m-invite {
+      background: #FFD580;
+      color: #102544;
+    }
+
+    .m-quick a::before,
+    .m-quick button::before {
+      background: rgba(16, 37, 68, .9);
+    }
+
+    .m-toast {
+      background: rgba(16, 37, 68, .95);
+    }
+
+    dialog::backdrop {
+      background: rgba(11, 25, 50, .74);
+    }
+
+    #info.poster .m-enter {
+      background: rgba(11, 25, 50, .74);
+    }
   }
 }

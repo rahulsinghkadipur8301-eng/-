@@ -567,20 +567,21 @@ window.japPlatform = (() => {
       } catch {}
     }
 
+    ensureAuthAnimStyles()
     modal(
       `<div class="v19-welcome${reduced ? ' is-still' : ''}" role="region" aria-label="${greeting}">` +
         `<div class="v19-wel-glow" aria-hidden="true"></div>` +
         `<div class="v19-wel-mandala" aria-hidden="true"></div>` +
         petalsHtml +
         `<div class="v30-wel-check" aria-hidden="true">` +
-          `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#3a071d" stroke="#ffd87d" stroke-width="2"/><path d="M14 24.5l7 7L34.5 18" fill="none" stroke="#fff3c4" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
+          `<svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21" fill="#3a071d" stroke="#ffd87d" stroke-width="2.2"/><path class="v30-wel-check-path" d="M14 24.5l7 7L34.5 18" fill="none" stroke="#fff3c4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>` +
         `</div>` +
         `<h2 class="v19-wel-title">${greeting}</h2>` +
         `<p class="v19-wel-sub">${subline}</p>` +
         progressHtml +
         `<div class="v19-wel-host" aria-hidden="true"><img src="portrait.webp" alt=""><span>${trLocal('आयोजक: अमित ओमप्रकाश दुबे जी', 'आयोजक: अमित ओमप्रकाश दुबे जी', 'Organiser: Amit Omprakash Dube Ji')}</span></div>` +
         `<div class="v19-wel-actions">` +
-          `<button type="button" id="v19WelGo" class="v19-wel-cta">${isReturning ? trLocal('जप जारी रखें', 'जप सुरू ठेवा', 'Continue Jap') : trLocal('जप शुरू करें', 'जप सुरू करा', 'Start Jap')}</button>` +
+          `<button type="button" id="v19WelGo" class="v19-wel-cta primary">${isReturning ? trLocal('जप जारी रखें', 'जप सुरू ठेवा', 'Continue Jap') : trLocal('जप शुरू करें', 'जप सुरू करा', 'Start Jap')}</button>` +
           `<button type="button" id="v19WelSkip" class="v19-wel-skip">${trLocal('आगे बढ़ें', 'पुढे जा', 'Skip')}</button>` +
         `</div>` +
       `</div>`
@@ -591,40 +592,120 @@ window.japPlatform = (() => {
     if ($('#v19WelSkip')) $('#v19WelSkip').onclick = done
   }
 
+  function ensureAuthAnimStyles() {
+    if (document.getElementById('v30-otp-anim-style')) return
+    const st = document.createElement('style')
+    st.id = 'v30-otp-anim-style'
+    st.textContent = `
+      .v30-auth-anim{
+        display:flex;flex-direction:column;align-items:center;gap:6px;
+        margin:12px 0;padding:15px 14px 13px;border-radius:16px;
+        border:1px solid rgba(217,164,65,.48);
+        background:radial-gradient(ellipse at 50% 0%,rgba(83,9,34,.92),rgba(43,4,27,.97) 78%);
+        box-shadow:inset 0 1px 0 rgba(255,227,154,.18),0 8px 22px rgba(20,0,9,.52);
+        text-align:center;
+      }
+      .v30-anim-svg{width:118px;height:68px;overflow:visible;flex:none}
+      .v30-anim-svg.is-verifying,.v30-anim-svg.is-profile,.v30-anim-svg.is-verified{width:64px;height:64px}
+      .v30-pulse-ring{fill:none;stroke:#ffd473;stroke-width:1.4;opacity:0;transform-origin:88px 36px}
+      .v30-phone{fill:#380b23;stroke:#f5d58a;stroke-width:1.9}
+      .v30-phone-screen{fill:#240316;stroke:rgba(245,213,138,.28);stroke-width:.8}
+      .v30-phone-bar{fill:rgba(255,212,115,.55)}
+      .v30-phone-dot{fill:#f5d58a}
+      .v30-notif-dot{fill:#ffd87d;stroke:#fff6d0;stroke-width:1;transform-origin:101px 17px}
+      .v30-envelope rect{fill:#ffd473;stroke:#fff3c4;stroke-width:1.2}
+      .v30-envelope path{fill:none;stroke:#3d0902;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+      .v30-ring-track{fill:rgba(38,0,21,.72);stroke:rgba(217,164,65,.24);stroke-width:3.5}
+      .v30-ring-spin{fill:none;stroke:#ffd473;stroke-width:3.5;stroke-linecap:round;stroke-dasharray:62 110;transform-origin:36px 36px}
+      .v30-shield{fill:#4b0c22;stroke:#f5d58a;stroke-width:1.6}
+      .v30-shield-chk{fill:none;stroke:#fff3c4;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+      .v30-ver-halo{fill:none;stroke:rgba(255,212,115,.45);stroke-width:1.8;transform-origin:36px 36px}
+      .v30-ver-base{fill:#3d0a20;stroke:#ffd87d;stroke-width:2.4}
+      .v30-ver-check{fill:none;stroke:#fff5c8;stroke-width:3.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:48;stroke-dashoffset:0}
+      .v30-anim-title{color:#fff0c2;font:600 13.5px/1.38 Jai,system-ui,sans-serif;letter-spacing:.01em}
+      .v30-anim-sub{color:#f0d098;font:400 12px/1.35 Jai,system-ui,sans-serif}
+      .v30-shimmer{position:relative;width:82%;height:4px;margin-top:4px;border-radius:99px;overflow:hidden;background:#230112;border:1px solid rgba(217,164,65,.3)}
+      .v30-shimmer i{display:block;width:44%;height:100%;border-radius:99px;background:linear-gradient(90deg,transparent,#ffd87d,#fff5c8,transparent)}
+      .v30-wel-check{width:62px;height:62px;margin:0 auto 10px}
+      .v30-wel-check svg{width:100%;height:100%;filter:drop-shadow(0 0 14px rgba(255,191,71,.62))}
+      .v30-wel-check-path{stroke-dasharray:42;stroke-dashoffset:0}
+      @media (prefers-reduced-motion: no-preference){
+        .v30-auth-anim{animation:v30FadeUp .26s cubic-bezier(.22,.9,.3,1) both}
+        .v30-envelope{animation:v30EnvGlide 1.65s cubic-bezier(.4,0,.2,1) infinite}
+        .v30-pulse-ring{animation:v30NotifPulse 1.85s ease-out infinite}
+        .v30-pulse-ring.r2{animation-delay:.92s}
+        .v30-notif-dot{animation:v30DotBlink 1.85s ease-in-out infinite}
+        .v30-ring-spin{animation:v30Spin 1s linear infinite}
+        .v30-ver-halo{animation:v30Halo 1.7s ease-out infinite}
+        .v30-shimmer i{animation:v30Shimmer 1.3s ease-in-out infinite}
+        .v30-ver-check{animation:v30DrawChk .5s ease-out both}
+        .v30-wel-check{animation:v30PopIn .45s cubic-bezier(.2,1.2,.3,1) both}
+        .v30-wel-check-path{animation:v30DrawChk .55s .15s ease-out both}
+        @keyframes v30FadeUp{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+        @keyframes v30EnvGlide{0%{transform:translate(-8px,2px) scale(.92);opacity:.2}28%{opacity:1}72%{transform:translate(38px,-1px) scale(.86);opacity:1}100%{transform:translate(50px,-2px) scale(.76);opacity:0}}
+        @keyframes v30NotifPulse{0%{transform:scale(.62);opacity:.78}100%{transform:scale(1.68);opacity:0}}
+        @keyframes v30DotBlink{0%,100%{transform:scale(.85);opacity:.65}50%{transform:scale(1.22);opacity:1}}
+        @keyframes v30Spin{to{transform:rotate(360deg)}}
+        @keyframes v30Halo{0%{transform:scale(.85);opacity:.75}100%{transform:scale(1.3);opacity:0}}
+        @keyframes v30Shimmer{0%{transform:translateX(-110%)}100%{transform:translateX(240%)}}
+        @keyframes v30DrawChk{from{stroke-dashoffset:48}to{stroke-dashoffset:0}}
+        @keyframes v30PopIn{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
+      }
+      @media (prefers-reduced-motion: reduce){
+        .v30-auth-anim,.v30-auth-anim *,.v30-wel-check,.v30-wel-check *{animation:none!important}
+      }
+    `
+    document.head.appendChild(st)
+  }
+
   function renderAuthAnim(mode, titleTxt, subTxt) {
+    ensureAuthAnimStyles()
     const icon = mode === 'sending'
-      ? `<svg class="v30-anim-svg is-sending" viewBox="0 0 120 72" aria-hidden="true">` +
-          `<circle class="v30-pulse-ring" cx="60" cy="36" r="22"/>` +
-          `<circle class="v30-pulse-ring r2" cx="60" cy="36" r="22"/>` +
-          `<rect class="v30-phone" x="78" y="14" width="26" height="44" rx="5"/>` +
-          `<circle class="v30-phone-dot" cx="91" cy="51" r="1.8"/>` +
+      ? `<svg class="v30-anim-svg is-sending" viewBox="0 0 124 72" aria-hidden="true">` +
+          `<circle class="v30-pulse-ring" cx="88" cy="36" r="21"/>` +
+          `<circle class="v30-pulse-ring r2" cx="88" cy="36" r="21"/>` +
+          `<rect class="v30-phone" x="74" y="13" width="28" height="46" rx="6"/>` +
+          `<rect class="v30-phone-screen" x="78" y="19" width="20" height="30" rx="2"/>` +
+          `<rect class="v30-phone-bar" x="82" y="25" width="12" height="2.4" rx="1.2"/>` +
+          `<rect class="v30-phone-bar" x="82" y="30" width="9" height="2.2" rx="1.1"/>` +
+          `<circle class="v30-phone-dot" cx="88" cy="53.5" r="1.9"/>` +
+          `<circle class="v30-notif-dot" cx="101" cy="17" r="4"/>` +
           `<g class="v30-envelope">` +
-            `<rect x="16" y="24" width="34" height="24" rx="4"/>` +
-            `<path d="M18 27l15 11 15-11"/>` +
+            `<rect x="14" y="24" width="34" height="24" rx="4"/>` +
+            `<path d="M16 27l15 11 15-11"/>` +
           `</g>` +
         `</svg>`
-      : mode === 'verified'
-        ? `<svg class="v30-anim-svg is-verified" viewBox="0 0 72 72" aria-hidden="true">` +
-            `<circle class="v30-ver-base" cx="36" cy="36" r="26"/>` +
-            `<path class="v30-ver-check" d="M23 36.5l8.5 8.5L49 27"/>` +
-          `</svg>`
-        : `<svg class="v30-anim-svg is-verifying" viewBox="0 0 72 72" aria-hidden="true">` +
+      : mode === 'profile'
+        ? `<svg class="v30-anim-svg is-profile" viewBox="0 0 72 72" aria-hidden="true">` +
+            `<circle class="v30-ver-halo" cx="36" cy="36" r="26"/>` +
             `<circle class="v30-ring-track" cx="36" cy="36" r="26"/>` +
             `<circle class="v30-ring-spin" cx="36" cy="36" r="26"/>` +
-            `<path class="v30-shield" d="M36 21l11 4.5v9c0 7.4-4.8 12.6-11 15-6.2-2.4-11-7.6-11-15v-9L36 21z"/>` +
-            `<path class="v30-shield-chk" d="M31.5 35.5l3 3 6-6"/>` +
+            `<path class="v30-ver-check" d="M25 36.5l7.5 7.5L47 28"/>` +
           `</svg>`
+        : mode === 'verified'
+          ? `<svg class="v30-anim-svg is-verified" viewBox="0 0 72 72" aria-hidden="true">` +
+              `<circle class="v30-ver-base" cx="36" cy="36" r="26"/>` +
+              `<path class="v30-ver-check" d="M23 36.5l8.5 8.5L49 27"/>` +
+            `</svg>`
+          : `<svg class="v30-anim-svg is-verifying" viewBox="0 0 72 72" aria-hidden="true">` +
+              `<circle class="v30-ring-track" cx="36" cy="36" r="26"/>` +
+              `<circle class="v30-ring-spin" cx="36" cy="36" r="26"/>` +
+              `<path class="v30-shield" d="M36 21l11 4.5v9c0 7.4-4.8 12.6-11 15-6.2-2.4-11-7.6-11-15v-9L36 21z"/>` +
+              `<path class="v30-shield-chk" d="M31.5 35.5l3 3 6-6"/>` +
+            `</svg>`
+    const showBar = mode !== 'verified'
     return (
       `<div class="v30-auth-anim is-${mode}" role="status" aria-live="polite">` +
         icon +
         `<strong class="v30-anim-title">${esc(titleTxt)}</strong>` +
         `<span class="v30-anim-sub">${esc(subTxt)}</span>` +
-        `<div class="v30-shimmer" aria-hidden="true"><i></i></div>` +
+        (showBar ? `<div class="v30-shimmer" aria-hidden="true"><i></i></div>` : '') +
       `</div>`
     )
   }
 
   function openOtpModal({ modal, $, auth, reconnect, local, onJoined, onAnon, clockOffset = 0, soundEnabled = false }) {
+    ensureAuthAnimStyles()
     const savedName = localStorage.getItem('jaiMemberName') || ''
     const savedPhone = localStorage.getItem('jaiMemberPhone') || ''
     let confirmation = null
@@ -754,6 +835,7 @@ window.japPlatform = (() => {
               trLocal('आपके मोबाइल नंबर पर OTP भेजा जा रहा है...', 'तुमच्या मोबाईल नंबरवर OTP पाठवला जात आहे...', 'Sending OTP to your mobile number...'),
               trLocal('कृपया कुछ क्षण प्रतीक्षा करें।', 'कृपया काही क्षण प्रतीक्षा करा.', 'Please wait a moment.')
             )
+            try { animSlot.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) } catch {}
           }
           try {
             if (!auth) auth = await reconnect()
@@ -876,9 +958,9 @@ window.japPlatform = (() => {
           setAuthState('PROFILE_SYNC')
           if (verAnimSlot) {
             verAnimSlot.innerHTML = renderAuthAnim(
-              'verified',
-              trLocal('आपका मोबाइल नंबर सत्यापित हो गया है।', 'तुमचा मोबाईल नंबर सत्यापित झाला आहे.', 'Your mobile number is verified.'),
-              trLocal('आपकी साधना तैयार की जा रही है...', 'तुमची साधना तयार केली जात आहे...', 'Preparing your Sadhana profile...')
+              'profile',
+              trLocal('आपकी साधना तैयार की जा रही है...', 'तुमची साधना तयार केली जात आहे...', 'Preparing your Sadhana profile...'),
+              trLocal('आपका मोबाइल नंबर सत्यापित हो गया है।', 'तुमचा मोबाईल नंबर सत्यापित झाला आहे.', 'Your mobile number is verified.')
             )
           }
           const mem = await auth.upsertMember({ name: pendingName, phone: pendingPhone10 })
@@ -960,6 +1042,7 @@ window.japPlatform = (() => {
               trLocal('आपके मोबाइल नंबर पर OTP भेजा जा रहा है...', 'तुमच्या मोबाईल नंबरवर OTP पाठवला जात आहे...', 'Sending OTP to your mobile number...'),
               trLocal('कृपया कुछ क्षण प्रतीक्षा करें।', 'कृपया काही क्षण प्रतीक्षा करा.', 'Please wait a moment.')
             )
+            try { verAnimSlot.scrollIntoView({ block: 'nearest', behavior: 'smooth' }) } catch {}
           }
           try {
             if (!auth) auth = await reconnect()

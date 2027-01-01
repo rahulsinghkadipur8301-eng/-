@@ -731,7 +731,7 @@ function enter() {
 }
 
 async function runSyncLocked() {
-  if (local || busy || document.hidden || Date.now() < (sync.retry || 0)) return
+  if (local || busy || connection || document.hidden || Date.now() < (sync.retry || 0)) return
   busy = true
   try {
     if (auth?.hasFirestore) {

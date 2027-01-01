@@ -15,6 +15,7 @@ import {
 } from 'firebase/auth'
 import {
   getFirestore,
+  initializeFirestore,
   doc,
   getDoc,
   getDocFromServer,
@@ -42,9 +43,34 @@ const OperationType = {
   WRITE: 'write',
 }
 
+let firestoreConnectionTested = false
+
 function makeFirestoreErrorHandler(auth) {
   return function handleFirestoreError(error, operationType, path) {
-    console.error('Firestore request failed',operationType,error?.code||'unknown')
+    const code = error?.code || ''
+    const message = error instanceof Error ? error.message : String(error)
+    if (code === 'unavailable' || /the client is offline/i.test(message)) {
+      console.warn('Firestore temporarily unavailable', operationType, code || 'offline')
+      throw error
+    }
+    const errInfo = {
+      error: message,
+      authInfo: {
+        userId: auth.currentUser?.uid,
+        email: auth.currentUser?.email,
+        emailVerified: auth.currentUser?.emailVerified,
+        isAnonymous: auth.currentUser?.isAnonymous,
+        tenantId: auth.currentUser?.tenantId,
+        providerInfo:
+          auth.currentUser?.providerData?.map(provider => ({
+            providerId: provider.providerId,
+            email: provider.email,
+          })) || [],
+      },
+      operationType,
+      path,
+    }
+    console.error('Firestore Error:', JSON.stringify(errInfo))
     throw error
   }
 }
@@ -149,10 +175,31 @@ export function mapAuthError(err, lang = 'hi') {
 export function login(config, cb, language) {
   const app = getApps().length ? getApps()[0] : initializeApp(config)
   const auth = getAuth(app)
-  const db = config.firestoreDatabaseId
-    ? getFirestore(app, config.firestoreDatabaseId)
-    : getFirestore(app)
+  const dbId = config.firestoreDatabaseId
+  let db
+  try {
+    db = dbId
+      ? initializeFirestore(app, { experimentalAutoDetectLongPolling: true }, dbId)
+      : initializeFirestore(app, { experimentalAutoDetectLongPolling: true })
+  } catch {
+    db = dbId ? getFirestore(app, dbId) : getFirestore(app)
+  }
   if (language) auth.languageCode = language
+
+  if (!firestoreConnectionTested) {
+    firestoreConnectionTested = true
+    ;(async () => {
+      try {
+        await getDocFromServer(doc(db, 'test', 'connection'))
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('the client is offline')) {
+          console.warn('Firestore client is offline; continuing until connectivity returns.')
+        } else if (error?.code === 'unavailable') {
+          console.warn('Firestore backend temporarily unavailable; operating in offline mode until reconnected.')
+        }
+      }
+    })()
+  }
 
   const ready = setPersistence(auth,browserLocalPersistence).catch(()=>console.warn('Local persistence unavailable')).then(()=>auth.authStateReady())
   const handleFirestoreError = makeFirestoreErrorHandler(auth)
