@@ -99,5 +99,87 @@
 <script src="sadhana.js"></script>
 <script src="client.js" defer></script>
 <script src="jap-aura.js" defer></script>
+<style>
+body.devotion main .v17-jap-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+body.devotion main .v17-jap-stats .v17-stat-cell{min-width:0;padding-inline:4px}
+body.devotion main .v17-jap-stats .v17-stat-val{display:block;height:7.05cqw;line-height:7.05cqw;white-space:nowrap;font-variant-numeric:tabular-nums;text-align:center;width:100%}
+body.devotion main .v17-jap-stats .v17-stat-val b{white-space:nowrap}
+</style>
+<script>
+(()=>{
+  const cache=new WeakMap();
+  const baseCache=new WeakMap();
+  const measure=(el)=>{
+    const r=document.createRange();
+    r.selectNodeContents(el);
+    const b=r.getBoundingClientRect();
+    return b.width||0;
+  };
+  const fitVal=(el)=>{
+    const cell=el.closest('.v17-stat-cell');
+    if(!cell)return;
+    const cs=getComputedStyle(cell);
+    const cellW=Math.floor(cell.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0));
+    if(cellW<=0)return;
+    const avail=Math.max(20,cellW-6);
+    const txt=(el.textContent||'').replace(/\s+/g,' ').trim();
+    const key=txt+'|'+avail;
+    if(cache.get(el)===key&&el.dataset.fitDone==='1')return;
+    el.style.fontSize='';
+    const basePx=parseFloat(getComputedStyle(el).fontSize)||16;
+    baseCache.set(el,basePx);
+    let w=measure(el);
+    if(w>avail){
+      let px=Math.max(9,Math.floor(basePx*(avail/w)*10)/10);
+      el.style.fontSize=px+'px';
+      let tries=0;
+      while(measure(el)>avail&&px>9&&tries<14){
+        px=Math.max(9,Math.round((px-0.4)*10)/10);
+        el.style.fontSize=px+'px';
+        tries++;
+      }
+    }
+    cache.set(el,key);
+    el.dataset.fitDone='1';
+  };
+  let raf=0;
+  const fitAll=(now)=>{
+    const run=()=>{
+      raf=0;
+      document.querySelectorAll('.v17-jap-stats .v17-stat-val').forEach(fitVal);
+    };
+    if(now){if(raf){cancelAnimationFrame(raf);raf=0;}run();}
+    else if(!raf){raf=requestAnimationFrame(run);}
+  };
+  const invalidate=()=>{
+    document.querySelectorAll('.v17-jap-stats .v17-stat-val').forEach(el=>{
+      cache.delete(el);el.dataset.fitDone='';
+    });
+  };
+  const attach=()=>{
+    const bar=document.querySelector('.v17-jap-stats');
+    if(!bar)return false;
+    fitAll(true);
+    new MutationObserver(()=>fitAll(true)).observe(bar,{childList:true,characterData:true,subtree:true});
+    if('ResizeObserver' in window){
+      new ResizeObserver(()=>{invalidate();fitAll(false);}).observe(bar);
+    }
+    return true;
+  };
+  if(!attach()){
+    const wait=new MutationObserver(()=>{if(attach())wait.disconnect();});
+    wait.observe(document.documentElement,{childList:true,subtree:true});
+    document.addEventListener('DOMContentLoaded',()=>{if(attach())wait.disconnect();},{once:true});
+  }
+  if(document.fonts&&document.fonts.ready){
+    document.fonts.ready.then(()=>{invalidate();fitAll(true);});
+  }
+  window.addEventListener('load',()=>{invalidate();fitAll(true);});
+  window.addEventListener('resize',()=>{invalidate();fitAll(false);},{passive:true});
+  window.addEventListener('orientationchange',()=>{invalidate();fitAll(false);setTimeout(()=>{invalidate();fitAll(true);},120);},{passive:true});
+  window.addEventListener('pageshow',()=>{invalidate();fitAll(true);});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){invalidate();fitAll(true);}});
+})();
+</script>
 </body>
 </html>
